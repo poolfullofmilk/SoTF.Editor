@@ -33,7 +33,7 @@
 
 ## Technical details
 - .NET 10, WPF, Blazor and MudBlazor, one self-contained exe
-- GPL-3.0, builds on SOTFEdit and map point data that are both MIT, see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)
+- MIT, builds on SOTFEdit and map point data that are both MIT too, see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)
 
 ## Screenshots
 

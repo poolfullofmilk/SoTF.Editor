@@ -245,7 +245,7 @@ Update Now asks to discard edits and hides the X and Escape until the download f
 - The save holds no length per season, only the custom `SeasonLength` for all of them. Season Day Offset (`_startingDayOffset`) shifts where the year stands: tested in game, day 36 at offset 5 showed spring, at 15 autumn. The season is `floor((days + offset) / days per season) mod 4` from Spring (`SeasonCalendar`: Default 5, Long 10, Realistic 90; Short is unknown). `_startingDayOffset` is a `Decimal` setting saved as `5.0` holding a `double`; an `int` made every save a change.
 - Max Health is `100 + 2` per Strength Level above 1; a save storing 100 at level 41 showed half health in game. `TargetHealth` is written only when Current Health changed. `PlayerState.CurrentHealth` reads capped by `MaxHealth` but keeps the value set. Moving the player clears `player.localToRaftUniqueId`, or the game puts them back on the raft.
 - The log holds events, not lists: no line per World Object State, unchanged storage or nameless joined save.
-- The static map points come from `lmachens/sons-of-the-forest-map` (MIT), and much of the save handling started from SOTFEdit by codengine (MIT), both credited in `THIRD-PARTY-NOTICES.txt`; keep it while either ships. The editor itself is GPL-3.0.
+- The static map points come from `lmachens/sons-of-the-forest-map` (MIT), and much of the save handling started from SOTFEdit by codengine (MIT), both credited in `THIRD-PARTY-NOTICES.txt`; keep it while either ships. The editor itself is MIT (GPL-3.0 until 4.2.x).
 
 ## Verify
 
