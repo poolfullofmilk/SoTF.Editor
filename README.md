@@ -1,5 +1,7 @@
 # SoTF Editor
 
+![SoTF Editor](Screenshots/Overview.png)
+
 ## Features
 - Edit your stats, armour, outfit and inventory
 - Export your inventory to a small text file and import it into any save
@@ -29,43 +31,8 @@
 ## ⚠️ Important
 - Start the game and stay in the main menu while you edit, then load the save, so Steam Cloud cannot overwrite your changes
 - Every save makes a backup first, which you can restore from the app, even when the save no longer opens
-- Windows may warn on the first run because the app is not signed: click More info, then Run anyway
+- Windows may warn on the first run since the app is not signed: More info, then Run anyway
 
 ## Technical details
-- .NET 10, WPF, Blazor and MudBlazor, one self-contained exe
-- MIT, builds on SOTFEdit and map point data that are both MIT too, see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)
-
-## Screenshots
-
-### Player
-![Player](Screenshots/Overview.png)
-
-### Inventory
-![Inventory](Screenshots/Inventory.png)
-
-### Progress
-![Progress](Screenshots/Progress.png)
-
-### Storage
-![Storage](Screenshots/Storage.png)
-
-### Followers
-![Followers](Screenshots/Followers.png)
-
-### Game
-![Game](Screenshots/Game.png)
-
-### NPCs
-![NPCs](Screenshots/Npcs.png)
-
-### Structures
-![Structures](Screenshots/Structures.png)
-
-### Map
-![Map](Screenshots/Map.png)
-
-### Tools
-![Tools](Screenshots/Tools.png)
-
-### Backups
-![Backups](Screenshots/Backups.png)
+- .NET 10, WPF, Blazor and MudBlazor in one self-contained exe
+- MIT, see [LICENSE.txt](LICENSE.txt); it builds on SOTFEdit and map point data, both MIT too, see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)
