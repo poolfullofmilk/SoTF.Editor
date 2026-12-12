@@ -360,10 +360,9 @@ public sealed class MapViewModel
         // A Waiting Zipline Takes The Point Clicked, Or The Spot
         if (PickFrom is { } from)
         {
-            var spot =
-                hits.FirstOrDefault(poi =>
-                    poi != from && poi != PickLineStart && poi.Position != null
-                )?.Position
+            var spot = hits.FirstOrDefault(poi =>
+                poi != from && poi != PickLineStart && poi.Position != null
+            )?.Position
                 ?? SpotAt(left, top).Spot;
 
             // Both Ends On One Spot Is No Zipline, Keep Waiting

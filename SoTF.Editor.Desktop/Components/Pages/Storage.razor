@@ -158,14 +158,14 @@
                                     <MudElement HtmlTag="div"
                                                 Class="fixed-width"
                                                 Style="width:220px">
-                                        <MudSelect T="ItemWrapper"
-                                                   Variant="Variant.Outlined"
-                                                   Value="_fillItem"
-                                                   ValueChanged="SelectFillItem"
-                                                   Placeholder="@AppText.Get("FillAllWith")"
-                                                   ToStringFunc="item => item?.Name ?? string.Empty"
-                                                   Dense
-                                                   Margin="Margin.Dense">
+                                        <RoundedSelect T="ItemWrapper"
+                                                       Variant="Variant.Outlined"
+                                                       Value="_fillItem"
+                                                       ValueChanged="SelectFillItem"
+                                                       Placeholder="@AppText.Get("FillAllWith")"
+                                                       ToStringFunc="item => item?.Name ?? string.Empty"
+                                                       Dense
+                                                       Margin="Margin.Dense">
                                             @foreach (var item in selected.SupportedItems.OrderBy(item => item.Name))
                                             {
                                                 <MudSelectItem Value="item">
@@ -179,7 +179,7 @@
                                                     </MudStack>
                                                 </MudSelectItem>
                                             }
-                                        </MudSelect>
+                                        </RoundedSelect>
                                     </MudElement>
                                     @* Fill Count *@
                                     <NumberField T="int"

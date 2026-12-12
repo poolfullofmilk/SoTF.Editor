@@ -435,13 +435,13 @@ public partial class Game : EditorPageBase
     {
         // The Game Page Label, The Mode Has Its Own
         return s_setupGroups
-                .SelectMany(group =>
-                    group
-                        .Selects.Select(setting => (setting.Key, setting.LabelKey))
-                        .Concat(group.Toggles.Select(toggle => (toggle.Key, toggle.LabelKey)))
-                )
-                .FirstOrDefault(setting => setting.Key == key)
-                .LabelKey
+            .SelectMany(group =>
+                group
+                    .Selects.Select(setting => (setting.Key, setting.LabelKey))
+                    .Concat(group.Toggles.Select(toggle => (toggle.Key, toggle.LabelKey)))
+            )
+            .FirstOrDefault(setting => setting.Key == key)
+            .LabelKey
             ?? (key == GameSetupKeys.Mode ? "Mode" : key);
     }
 

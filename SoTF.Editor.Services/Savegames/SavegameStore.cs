@@ -257,10 +257,8 @@ public sealed class SavegameStore
             if (_fromLooseFile.GetValueOrDefault(fileType))
             {
                 writes.Add(
-                    (
-                        ResolvePath(fileName),
-                        true,
-                        temporary => File.WriteAllText(temporary, json, SaveJson.Encoding)
+                    (ResolvePath(fileName), true, temporary =>
+                        File.WriteAllText(temporary, json, SaveJson.Encoding)
                     )
                 );
             }
@@ -273,10 +271,8 @@ public sealed class SavegameStore
         if (archiveEntries.Count > 0)
         {
             writes.Add(
-                (
-                    archivePath,
-                    true,
-                    temporary => WriteArchive(archivePath, temporary, archiveEntries)
+                (archivePath, true, temporary =>
+                    WriteArchive(archivePath, temporary, archiveEntries)
                 )
             );
         }
@@ -302,8 +298,7 @@ public sealed class SavegameStore
         foreach (var (fileName, json) in entries)
         {
             // An Entry Gone Since Loading Fails, Never Added Anew
-            var entry =
-                archive.GetEntry(fileName)
+            var entry = archive.GetEntry(fileName)
                 ?? throw new IOException($"Found No {fileName} In The Archive");
             entry.Delete();
             using var streamWriter = new StreamWriter(archive.CreateEntry(fileName).Open());

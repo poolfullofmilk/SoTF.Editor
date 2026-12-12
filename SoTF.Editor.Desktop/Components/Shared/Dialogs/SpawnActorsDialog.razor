@@ -12,12 +12,12 @@
                         <MudStack Spacing="3">
                             <MudText Typo="Typo.subtitle2">@AppText.Get("SpawnWhat")</MudText>
                             @* Actor Type *@
-                            <MudSelect T="ActorType"
-                                       Variant="Variant.Outlined"
-                                       @bind-Value="_viewModel.SelectedActorType"
-                                       Label="@AppText.Get("ActorType")"
-                                       ToStringFunc="actorType => actorType?.Name ?? string.Empty"
-                                       Dense>
+                            <RoundedSelect T="ActorType"
+                                           Variant="Variant.Outlined"
+                                           @bind-Value="_viewModel.SelectedActorType"
+                                           Label="@AppText.Get("ActorType")"
+                                           ToStringFunc="actorType => actorType?.Name ?? string.Empty"
+                                           Dense>
                                 @foreach (var actorType in _viewModel.AllActorTypes)
                                 {
                                     <MudSelectItem Value="actorType">
@@ -26,7 +26,7 @@
                                                    Round />
                                     </MudSelectItem>
                                 }
-                            </MudSelect>
+                            </RoundedSelect>
                             <MudStack Row
                                       Spacing="2">
                                 @* Count *@
@@ -37,12 +37,12 @@
                                              Label="@AppText.Get("Count")"
                                              Style="width:110px" />
                                 @* Family *@
-                                <MudSelect T="int?"
-                                           Variant="Variant.Outlined"
-                                           @bind-Value="_viewModel.FamilyId"
-                                           Label="@AppText.Get("Family")"
-                                           ToStringFunc="FamilyName"
-                                           Dense>
+                                <RoundedSelect T="int?"
+                                               Variant="Variant.Outlined"
+                                               @bind-Value="_viewModel.FamilyId"
+                                               Label="@AppText.Get("Family")"
+                                               ToStringFunc="FamilyName"
+                                               Dense>
                                     @foreach (var familyId in _viewModel.AllFamilyIds)
                                     {
                                         <MudSelectItem T="int?"
@@ -50,7 +50,7 @@
                                             @FamilyName(familyId)
                                         </MudSelectItem>
                                     }
-                                </MudSelect>
+                                </RoundedSelect>
                             </MudStack>
                         </MudStack>
                     </MudPaper>
@@ -84,6 +84,7 @@
                             {
                                 @* Guessed Height Warning *@
                                 <MudAlert Severity="Severity.Warning"
+                                          Icon="@Icons.Material.Rounded.Warning"
                                           Dense
                                           Elevation="4"
                                           Class="rounded-panel mud-warning-text">
@@ -103,17 +104,17 @@
                                 <MudStack Row
                                           Spacing="2">
                                     @* Spawn Pattern *@
-                                    <MudSelect T="SpawnPattern"
-                                               Variant="Variant.Outlined"
-                                               @bind-Value="_viewModel.SelectedSpawnPattern"
-                                               Label="@AppText.Get("SpawnPattern")"
-                                               ToStringFunc="PatternName"
-                                               Dense>
+                                    <RoundedSelect T="SpawnPattern"
+                                                   Variant="Variant.Outlined"
+                                                   @bind-Value="_viewModel.SelectedSpawnPattern"
+                                                   Label="@AppText.Get("SpawnPattern")"
+                                                   ToStringFunc="PatternName"
+                                                   Dense>
                                         @foreach (var pattern in Enum.GetValues<SpawnPattern>())
                                         {
                                             <MudSelectItem Value="pattern">@PatternName(pattern)</MudSelectItem>
                                         }
-                                    </MudSelect>
+                                    </RoundedSelect>
                                     @* Space Between *@
                                     <NumberField T="int"
                                                  @bind-Value="_viewModel.SpaceBetween"

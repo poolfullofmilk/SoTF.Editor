@@ -99,12 +99,12 @@
                     @* Select All *@
                     <Tooltip Text="@AppText.Get("SelectAll")"
                              RootClass="d-flex">
-                        <MudCheckBox T="bool?"
-                                     Value="StateOf(MapViewModel.AllGroups())"
-                                     ValueChanged="ToggleAll"
-                                     TriState
-                                     Color="Color.Info"
-                                     Dense />
+                        <RoundedCheckBox T="bool?"
+                                         Value="StateOf(MapViewModel.AllGroups())"
+                                         ValueChanged="ToggleAll"
+                                         TriState
+                                         Color="Color.Info"
+                                         Dense />
                     </Tooltip>
                 </MudStack>
 
@@ -191,12 +191,12 @@
                                           Spacing="0"
                                           Class="@MatchClass(collection.PoiGroups)">
                                     @* Collection Checkbox *@
-                                    <MudCheckBox T="bool?"
-                                                 Value="StateOf(collection.PoiGroups)"
-                                                 ValueChanged="() => SetEnabled(collection, StateOf(collection.PoiGroups) != true)"
-                                                 TriState
-                                                 Color="Color.Info"
-                                                 Dense />
+                                    <RoundedCheckBox T="bool?"
+                                                     Value="StateOf(collection.PoiGroups)"
+                                                     ValueChanged="() => SetEnabled(collection, StateOf(collection.PoiGroups) != true)"
+                                                     TriState
+                                                     Color="Color.Info"
+                                                     Dense />
                                     @* Collection Button *@
                                     <MudElement HtmlTag="div"
                                                 Class="list-row rounded-inner d-flex align-center align-self-stretch gap-1 flex-grow-1 px-1"
@@ -225,11 +225,11 @@
                                           Spacing="2"
                                           Class="@RowClass(poiGroup, grouper)">
                                     @* Group Checkbox *@
-                                    <MudCheckBox T="bool"
-                                                 Value="poiGroup.Enabled"
-                                                 ValueChanged="value => SetEnabled(poiGroup, value)"
-                                                 Color="Color.Info"
-                                                 Dense>
+                                    <RoundedCheckBox T="bool"
+                                                     Value="poiGroup.Enabled"
+                                                     ValueChanged="value => SetEnabled(poiGroup, value)"
+                                                     Color="Color.Info"
+                                                     Dense>
                                         <MudStack Row
                                                   AlignItems="AlignItems.Center"
                                                   Spacing="2">
@@ -239,7 +239,7 @@
                                                       Height="20" />
                                             <MudText Typo="Typo.body2">@poiGroup.Title</MudText>
                                         </MudStack>
-                                    </MudCheckBox>
+                                    </RoundedCheckBox>
                                     <MudSpacer />
                                     <MudText Typo="Typo.body2"
                                              Class="mud-text-secondary pr-1">

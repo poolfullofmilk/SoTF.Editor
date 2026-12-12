@@ -16,53 +16,39 @@ public partial class Tools : EditorPageBase
             "ToolsWorld",
             [
                 DialogTool<RegrowTreesDialog>("RegrowTrees", Icons.Material.Rounded.Forest),
-                ConfirmedTool(
-                    "EternalFires",
-                    Icons.Material.Rounded.LocalFireDepartment,
-                    page => WorldTools.EternalFires(page.MainViewModel.SelectedSavegame)
+                ConfirmedTool("EternalFires", Icons.Material.Rounded.LocalFireDepartment, page =>
+                    WorldTools.EternalFires(page.MainViewModel.SelectedSavegame)
                 ),
-                ConfirmedTool(
-                    "ResetFires",
-                    Icons.Material.Rounded.Fireplace,
-                    page => WorldTools.ResetFires(page.MainViewModel.SelectedSavegame)
+                ConfirmedTool("ResetFires", Icons.Material.Rounded.Fireplace, page =>
+                    WorldTools.ResetFires(page.MainViewModel.SelectedSavegame)
                 ),
                 ConfirmedTool(
                     "ResetStructureDamage",
                     Icons.Material.Rounded.HomeRepairService,
                     page => WorldTools.ResetStructureDamage(page.MainViewModel.SelectedSavegame)
                 ),
-                ConfirmedTool(
-                    "ResetTraps",
-                    Icons.Material.Rounded.PestControl,
-                    page => WorldTools.ResetTraps(page.MainViewModel.SelectedSavegame)
+                ConfirmedTool("ResetTraps", Icons.Material.Rounded.PestControl, page =>
+                    WorldTools.ResetTraps(page.MainViewModel.SelectedSavegame)
                 ),
-                ConfirmedTool(
-                    "ResetContainers",
-                    Icons.Material.Rounded.Inventory2,
-                    page => page.GameStatePage.ResetContainers()
+                ConfirmedTool("ResetContainers", Icons.Material.Rounded.Inventory2, page =>
+                    page.GameStatePage.ResetContainers()
                 ),
                 DialogTool<CannibalAngerDialog>(
                     "CannibalAnger",
                     Icons.Material.Rounded.SentimentVeryDissatisfied
                 ),
-                ConfirmedTool(
-                    "SetToEndgame",
-                    Icons.Material.Rounded.Flag,
-                    page => page.SetToEndgame()
+                ConfirmedTool("SetToEndgame", Icons.Material.Rounded.Flag, page =>
+                    page.SetToEndgame()
                 ),
                 DialogTool<WorldItemClonerDialog>(
                     "WorldItemCloner",
                     Icons.Material.Rounded.ContentCopy
                 ),
-                ConfirmedTool(
-                    "RipenGardens",
-                    Icons.Material.Rounded.Grass,
-                    page => WorldTools.RipenGardens(page.MainViewModel.SelectedSavegame)
+                ConfirmedTool("RipenGardens", Icons.Material.Rounded.Grass, page =>
+                    WorldTools.RipenGardens(page.MainViewModel.SelectedSavegame)
                 ),
-                ConfirmedTool(
-                    "FillPrinters",
-                    Icons.Material.Rounded.Print,
-                    page => WorldTools.FillPrinters(page.MainViewModel.SelectedSavegame)
+                ConfirmedTool("FillPrinters", Icons.Material.Rounded.Print, page =>
+                    WorldTools.FillPrinters(page.MainViewModel.SelectedSavegame)
                 ),
                 DialogTool<GuestRolesDialog>(
                     "GuestRoles",

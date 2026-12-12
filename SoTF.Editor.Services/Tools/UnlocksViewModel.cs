@@ -89,8 +89,8 @@ public sealed class UnlocksViewModel
         {
             if (Settings.Any(known => known.Key == setting[NameKey]!.ToString()))
             {
-                values[setting[NameKey]!.ToString()] =
-                    setting[BoolValueKey]?.Value<bool>() ?? false;
+                values[setting[NameKey]!.ToString()] = setting[BoolValueKey]?.Value<bool>()
+                    ?? false;
             }
         }
 
@@ -140,30 +140,26 @@ public sealed class UnlocksViewModel
                 BackupManager.CreateForFile(_playerProfilePath);
             }
 
-            FileTransaction.ReplaceSingle(
-                _playerProfilePath,
-                readText != null,
-                temporary =>
+            FileTransaction.ReplaceSingle(_playerProfilePath, readText != null, temporary =>
+            {
+                // Changed Since The Read, The Newer Profile Wins
+                if (
+                    (
+                        File.Exists(_playerProfilePath)
+                            ? File.ReadAllText(_playerProfilePath, SaveJson.Encoding)
+                            : null
+                    ) != readText
+                )
                 {
-                    // Changed Since The Read, The Newer Profile Wins
-                    if (
-                        (
-                            File.Exists(_playerProfilePath)
-                                ? File.ReadAllText(_playerProfilePath, SaveJson.Encoding)
-                                : null
-                        ) != readText
-                    )
-                    {
-                        throw new IOException("Found The Profile Changed While Saving");
-                    }
-
-                    File.WriteAllText(
-                        temporary,
-                        JsonConvert.SerializeObject(model, Formatting.Indented),
-                        SaveJson.Encoding
-                    );
+                    throw new IOException("Found The Profile Changed While Saving");
                 }
-            );
+
+                File.WriteAllText(
+                    temporary,
+                    JsonConvert.SerializeObject(model, Formatting.Indented),
+                    SaveJson.Encoding
+                );
+            });
         }
 
         // Saved, So The Toggles Are No Longer Pending

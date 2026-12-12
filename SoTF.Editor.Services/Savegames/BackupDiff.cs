@@ -214,9 +214,8 @@ public static partial class BackupDiff
                     (_, _) => [("Tools", AppText.Get("GardenPlots"), ChangeKind.Changed)]
                 ),
                 _ when fileType.ToString().StartsWith("Resin3dPrinter", StringComparison.Ordinal) =>
-                    Each(
-                        WorldTools.PrinterKeyOf(fileType),
-                        (_, _) => [("Tools", AppText.Get("PrinterResin"), ChangeKind.Changed)]
+                    Each(WorldTools.PrinterKeyOf(fileType), (_, _) =>
+                        [("Tools", AppText.Get("PrinterResin"), ChangeKind.Changed)]
                     ),
                 SavegameStore.FileType.ZipLineManagerSaveData => Each(
                     Constants.JsonKeys.ZipLineManager,

@@ -103,8 +103,7 @@ public partial class App : Application
             exceptionArgs.SetObserved();
         };
 
-        var gameData =
-            JsonConvert.DeserializeObject<GameData>(ResourceFile.Read("GameData.json"))
+        var gameData = JsonConvert.DeserializeObject<GameData>(ResourceFile.Read("GameData.json"))
             ?? throw new InvalidDataException("Found No Game Data");
         CheckTextKeys(gameData);
 

@@ -83,20 +83,20 @@
                                     @if (ShowsSameArea)
                                     {
                                         @* Same Area *@
-                                        <MudCheckBox T="bool"
-                                                     @bind-Value="_viewModel.OnlyInSameAreaAsActor"
-                                                     Color="Color.Info"
-                                                     Dense
-                                                     Label="@AppText.Get("OnlySameArea")" />
+                                        <RoundedCheckBox T="bool"
+                                                         @bind-Value="_viewModel.OnlyInSameAreaAsActor"
+                                                         Color="Color.Info"
+                                                         Dense
+                                                         Label="@AppText.Get("OnlySameArea")" />
                                     }
                                     @if (ShowsSkipFollowers)
                                     {
                                         @* Skip Followers *@
-                                        <MudCheckBox T="bool"
-                                                     @bind-Value="_viewModel.SkipFollowers"
-                                                     Color="Color.Info"
-                                                     Dense
-                                                     Label="@AppText.Get("SkipFollowers")" />
+                                        <RoundedCheckBox T="bool"
+                                                         @bind-Value="_viewModel.SkipFollowers"
+                                                         Color="Color.Info"
+                                                         Dense
+                                                         Label="@AppText.Get("SkipFollowers")" />
                                     }
                                 </MudStack>
                             }
@@ -190,18 +190,18 @@
                             @if (!_viewModel.IsFollower)
                             {
                                 @* Replace Type *@
-                                <MudSelect T="ActorType"
-                                           Variant="Variant.Outlined"
-                                           @bind-Value="_viewModel.ModifyOptions.ReplaceType"
-                                           Label="@AppText.Get("ReplaceType")"
-                                           ToStringFunc="type => type?.Name"
-                                           Clearable
-                                           Dense>
+                                <RoundedSelect T="ActorType"
+                                               Variant="Variant.Outlined"
+                                               @bind-Value="_viewModel.ModifyOptions.ReplaceType"
+                                               Label="@AppText.Get("ReplaceType")"
+                                               ToStringFunc="type => type?.Name"
+                                               Clearable
+                                               Dense>
                                     @foreach (var actorType in _viewModel.AllActorTypes)
                                     {
                                         <MudSelectItem Value="actorType">@actorType.Name</MudSelectItem>
                                     }
-                                </MudSelect>
+                                </RoundedSelect>
                             }
                             @if (ReachesSpawner)
                             {

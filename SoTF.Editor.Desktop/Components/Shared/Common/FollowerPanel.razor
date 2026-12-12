@@ -43,18 +43,18 @@
                                 <MudElement HtmlTag="div"
                                             Class="fixed-width mb-2"
                                             Style="width:140px">
-                                    <MudSelect T="FollowerState"
-                                               Value="Follower"
-                                               ValueChanged="FollowerPage.Select"
-                                               ToStringFunc="CopyLabel"
-                                               Variant="Variant.Outlined"
-                                               Margin="Margin.Dense"
-                                               Dense>
+                                    <RoundedSelect T="FollowerState"
+                                                   Value="Follower"
+                                                   ValueChanged="FollowerPage.Select"
+                                                   ToStringFunc="CopyLabel"
+                                                   Variant="Variant.Outlined"
+                                                   Margin="Margin.Dense"
+                                                   Dense>
                                         @foreach (var copy in Copies)
                                         {
                                             <MudSelectItem Value="copy">@CopyLabel(copy)</MudSelectItem>
                                         }
-                                    </MudSelect>
+                                    </RoundedSelect>
                                 </MudElement>
                             }
                             <MudText Typo="Typo.body2"
@@ -151,17 +151,17 @@
                         @* Outfit *@
                         <ChangedBadge When="@FollowerPage.IsChanged(Follower, nameof(FollowerState.Outfit))"
                                       Class="d-block">
-                            <MudSelect T="Outfit"
-                                       Variant="Variant.Outlined"
-                                       @bind-Value="Follower.Outfit"
-                                       ToStringFunc="outfit => outfit?.Name ?? string.Empty"
-                                       Dense
-                                       Margin="Margin.Dense">
+                            <RoundedSelect T="Outfit"
+                                           Variant="Variant.Outlined"
+                                           @bind-Value="Follower.Outfit"
+                                           ToStringFunc="outfit => outfit?.Name ?? string.Empty"
+                                           Dense
+                                           Margin="Margin.Dense">
                                 @foreach (var outfit in Follower.Outfits.OrderBy(outfit => outfit.Name))
                                 {
                                     <MudSelectItem Value="outfit">@outfit.Name</MudSelectItem>
                                 }
-                            </MudSelect>
+                            </RoundedSelect>
                         </ChangedBadge>
                     </MudStack>
 
@@ -171,11 +171,11 @@
                             @AppText.Get("Equipment")
                         </MudText>
                         @* Equipment Chips *@
-                        <MudChipSet T="string"
-                                    SelectionMode="SelectionMode.MultiSelection"
-                                    CheckMark
-                                    Variant="Variant.Text"
-                                    SelectedColor="Color.Info">
+                        <RoundedChipSet T="string"
+                                        SelectionMode="SelectionMode.MultiSelection"
+                                        CheckMark
+                                        Variant="Variant.Text"
+                                        SelectedColor="Color.Info">
                             @foreach (var equippableItem in Follower.Inventory.OrderBy(item => item.Name))
                             {
                                 <MudChip T="string"
@@ -185,7 +185,7 @@
                                     <ChangedDot When="@FollowerPage.IsChanged(Follower, equippableItem)" />
                                 </MudChip>
                             }
-                        </MudChipSet>
+                        </RoundedChipSet>
                     </MudStack>
                 </MudStack>
             </MudPaper>

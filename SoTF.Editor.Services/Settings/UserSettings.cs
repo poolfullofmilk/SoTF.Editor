@@ -28,8 +28,7 @@ public sealed class UserSettings
     {
         try
         {
-            var settings =
-                JsonConvert.DeserializeObject<UserSettings>(File.ReadAllText(s_filePath))
+            var settings = JsonConvert.DeserializeObject<UserSettings>(File.ReadAllText(s_filePath))
                 ?? new UserSettings();
 
             // An Explicit Null Skips The Defaults Above
@@ -51,14 +50,8 @@ public sealed class UserSettings
         try
         {
             Directory.CreateDirectory(AppInfo.DataDirectory);
-            FileTransaction.ReplaceSingle(
-                s_filePath,
-                false,
-                temporary =>
-                    File.WriteAllText(
-                        temporary,
-                        JsonConvert.SerializeObject(this, Formatting.Indented)
-                    )
+            FileTransaction.ReplaceSingle(s_filePath, false, temporary =>
+                File.WriteAllText(temporary, JsonConvert.SerializeObject(this, Formatting.Indented))
             );
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

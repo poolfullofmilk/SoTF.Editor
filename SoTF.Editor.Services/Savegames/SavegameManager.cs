@@ -137,8 +137,7 @@ public static class SavegameManager
 
         // A New Save Id In That Mode's Folder
         var source = new DirectoryInfo(savegame.FullPath);
-        var steamFolder =
-            source.Parent?.Parent
+        var steamFolder = source.Parent?.Parent
             ?? throw new IOException($"No Steam Id Folder Above {source.FullName}");
         string target;
         do
@@ -229,16 +228,13 @@ public static class SavegameManager
     public static string Export(Savegame savegame)
     {
         // The Save Id Folder Inside, Ready For A Mode Folder
-        var target = CreateExport(
-            savegame.Name,
-            ".zip",
-            stream =>
-                ZipFile.CreateFromDirectory(
-                    savegame.FullPath,
-                    stream,
-                    CompressionLevel.Optimal,
-                    includeBaseDirectory: true
-                )
+        var target = CreateExport(savegame.Name, ".zip", stream =>
+            ZipFile.CreateFromDirectory(
+                savegame.FullPath,
+                stream,
+                CompressionLevel.Optimal,
+                includeBaseDirectory: true
+            )
         );
         s_logger.Info($"Exported {savegame.FullPath} To {target}");
         return target;

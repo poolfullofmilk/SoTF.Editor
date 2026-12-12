@@ -47,17 +47,17 @@
                                      Format="F2" />
                     </MudStack>
                     @* Area *@
-                    <MudSelect T="Area"
-                               Variant="Variant.Outlined"
-                               @bind-Value="_viewModel.Area"
-                               Label="@AppText.Get("Area")"
-                               ToStringFunc="area => area?.Name ?? string.Empty"
-                               Dense>
+                    <RoundedSelect T="Area"
+                                   Variant="Variant.Outlined"
+                                   @bind-Value="_viewModel.Area"
+                                   Label="@AppText.Get("Area")"
+                                   ToStringFunc="area => area?.Name ?? string.Empty"
+                                   Dense>
                         @foreach (var area in _viewModel.Areas)
                         {
                             <MudSelectItem Value="area">@area.Name</MudSelectItem>
                         }
-                    </MudSelect>
+                    </RoundedSelect>
                 </MudStack>
             </MudPaper>
         </MudStack>

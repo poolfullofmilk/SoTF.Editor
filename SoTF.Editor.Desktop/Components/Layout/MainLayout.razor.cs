@@ -171,16 +171,12 @@ public partial class MainLayout : IDisposable
         _handledStamps = stamps;
         if (MainViewModel.HasUnsavedChanges())
         {
-            Snackbar.Add(
-                AppText.Get("GameSavedOverEdits"),
-                Severity.Warning,
-                options =>
-                {
-                    options.RequireInteraction = true;
-                    options.Action = AppText.Get("Reload");
-                    options.OnClick = _ => ReloadAsync();
-                }
-            );
+            Snackbar.Add(AppText.Get("GameSavedOverEdits"), Severity.Warning, options =>
+            {
+                options.RequireInteraction = true;
+                options.Action = AppText.Get("Reload");
+                options.OnClick = _ => ReloadAsync();
+            });
             return;
         }
 
@@ -367,20 +363,16 @@ public partial class MainLayout : IDisposable
             // A Half Loaded Savegame Is Closed, Its Backups Stay Reachable
             s_logger.Error(exception, "Failed To Load Savegame");
             MainViewModel.SelectSavegame(null);
-            Snackbar.Add(
-                AppText.Get(failureKey),
-                Severity.Error,
-                options =>
+            Snackbar.Add(AppText.Get(failureKey), Severity.Error, options =>
+            {
+                options.RequireInteraction = true;
+                options.Action = AppText.Get("OpenBackupFolder");
+                options.OnClick = _ =>
                 {
-                    options.RequireInteraction = true;
-                    options.Action = AppText.Get("OpenBackupFolder");
-                    options.OnClick = _ =>
-                    {
-                        OpenBackupFolderOf(savegame.FullPath);
-                        return Task.CompletedTask;
-                    };
-                }
-            );
+                    OpenBackupFolderOf(savegame.FullPath);
+                    return Task.CompletedTask;
+                };
+            });
             NavigationManager.NavigateTo("/");
             return false;
         }

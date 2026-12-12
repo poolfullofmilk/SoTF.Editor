@@ -84,20 +84,20 @@
                         @* Item Search *@
                         <SearchField @bind-Value="_filter" />
                         @* Category *@
-                        <MudSelect T="Category"
-                                   Variant="Variant.Outlined"
-                                   @bind-Value="_category"
-                                   Placeholder="@AppText.Get("Type")"
-                                   ToStringFunc="category => category?.TypeRendered ?? string.Empty"
-                                   Clearable
-                                   Dense
-                                   Margin="Margin.Dense"
-                                   Style="max-width:200px">
+                        <RoundedSelect T="Category"
+                                       Variant="Variant.Outlined"
+                                       @bind-Value="_category"
+                                       Placeholder="@AppText.Get("Type")"
+                                       ToStringFunc="category => category?.TypeRendered ?? string.Empty"
+                                       Clearable
+                                       Dense
+                                       Margin="Margin.Dense"
+                                       Style="max-width:200px">
                             @foreach (var category in InventoryPage.Categories.OrderBy(category => category.TypeRendered))
                             {
                                 <MudSelectItem Value="category">@category.TypeRendered</MudSelectItem>
                             }
-                        </MudSelect>
+                        </RoundedSelect>
                         @* Held Only *@
                         <MudSwitch T="bool"
                                    @bind-Value="_heldOnly"

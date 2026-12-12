@@ -57,15 +57,11 @@ public static class PlayerCopier
                         SavegameStore.FileType.PlayerInventorySaveData,
                         Constants.JsonKeys.PlayerInventory
                     )
-                    && CopyEntries(
-                        source,
-                        target,
-                        wrappers,
-                        name =>
-                            name.StartsWith(
-                                InventoryPageViewModel.BlueprintPagePrefix,
-                                StringComparison.Ordinal
-                            )
+                    && CopyEntries(source, target, wrappers, name =>
+                        name.StartsWith(
+                            InventoryPageViewModel.BlueprintPagePrefix,
+                            StringComparison.Ordinal
+                        )
                     ),
                 PlayerPart.Armor => CopyDocument(
                     source,

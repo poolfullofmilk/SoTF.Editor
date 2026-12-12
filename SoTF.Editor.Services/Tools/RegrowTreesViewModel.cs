@@ -70,8 +70,8 @@ public sealed class RegrowTreesViewModel
     private IEnumerable<JToken> SerializedStates()
     {
         return _wrapper
-                ?.GetJsonBasedToken(Constants.JsonKeys.WorldObjectLocatorManager)
-                ?["SerializedStates"]
+            ?.GetJsonBasedToken(Constants.JsonKeys.WorldObjectLocatorManager)
+            ?["SerializedStates"]
             ?? Enumerable.Empty<JToken>();
     }
 

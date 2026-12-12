@@ -152,17 +152,17 @@
                                 @* Outfit *@
                                 <ChangedBadge When="@PlayerPage.IsChanged(nameof(PlayerState.SelectedCloth))"
                                               Class="d-block">
-                                    <MudSelect T="Item"
-                                               Variant="Variant.Outlined"
-                                               @bind-Value="State.SelectedCloth"
-                                               ToStringFunc="item => item?.Name ?? string.Empty"
-                                               Dense
-                                               Margin="Margin.Dense">
+                                    <RoundedSelect T="Item"
+                                                   Variant="Variant.Outlined"
+                                                   @bind-Value="State.SelectedCloth"
+                                                   ToStringFunc="item => item?.Name ?? string.Empty"
+                                                   Dense
+                                                   Margin="Margin.Dense">
                                         @foreach (var cloth in PlayerPage.AvailableClothes)
                                         {
                                             <MudSelectItem Value="cloth">@cloth.Name</MudSelectItem>
                                         }
-                                    </MudSelect>
+                                    </RoundedSelect>
                                 </ChangedBadge>
                             </MudStack>
                         </MudStack>

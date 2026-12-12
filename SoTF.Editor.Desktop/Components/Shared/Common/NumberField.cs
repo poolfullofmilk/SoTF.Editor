@@ -11,6 +11,17 @@ public sealed class NumberField<T> : MudNumericField<T>
         Variant = Variant.Outlined;
     }
 
+    protected override void OnParametersSet()
+    {
+        // The Inner Field Draws These, Its Own Are Filled
+        base.OnParametersSet();
+        UserAttributes = new Dictionary<string, object?>(UserAttributes)
+        {
+            [nameof(MudInput<>.NumericUpIcon)] = Icons.Material.Rounded.KeyboardArrowUp,
+            [nameof(MudInput<>.NumericDownIcon)] = Icons.Material.Rounded.KeyboardArrowDown,
+        };
+    }
+
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         // A Boxless Wrapper Tells The Spin Buttons Their Limit

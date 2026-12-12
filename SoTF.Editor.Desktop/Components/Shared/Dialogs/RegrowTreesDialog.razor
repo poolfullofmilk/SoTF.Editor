@@ -6,11 +6,11 @@
     <DialogContent>
         <MudStack Spacing="2">
             @* State Chips *@
-            <MudChipSet T="string"
-                        SelectionMode="SelectionMode.MultiSelection"
-                        CheckMark
-                        Variant="Variant.Text"
-                        SelectedColor="Color.Info">
+            <RoundedChipSet T="string"
+                            SelectionMode="SelectionMode.MultiSelection"
+                            CheckMark
+                            Variant="Variant.Text"
+                            SelectedColor="Color.Info">
                 @foreach (var state in RegrowTreesViewModel.States)
                 {
                     <MudChip T="string"
@@ -24,7 +24,7 @@
                         </MudElement>
                     </MudChip>
                 }
-            </MudChipSet>
+            </RoundedChipSet>
             @* Percent *@
             <MudSlider T="int"
                        @bind-Value="_viewModel.PctRegrow"

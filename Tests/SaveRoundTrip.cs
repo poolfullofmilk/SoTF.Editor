@@ -148,14 +148,8 @@ try
         () => Math.Abs(player.PlayerState.Fullness - 42) < 0.01
     );
 
-    EditAndCheck(
-        "Armour",
-        "Player",
-        armor.SetAllToMax,
-        () =>
-            armor.Armour.All(piece =>
-                piece.ArmourPiece.RemainingArmourpoints == piece.MaxDurability
-            )
+    EditAndCheck("Armour", "Player", armor.SetAllToMax, () =>
+        armor.Armour.All(piece => piece.ArmourPiece.RemainingArmourpoints == piece.MaxDurability)
     );
 
     var added = inventory.Filter(null, null, false).First(item => !inventory.IsHeld(item));
@@ -438,9 +432,8 @@ try
         "Eternal Fires Change No More"
     );
     ToolCheck("Reset Fires", () => WorldTools.ResetFires(main.SelectedSavegame));
-    ToolCheck(
-        "Reset Structure Damage",
-        () => WorldTools.ResetStructureDamage(main.SelectedSavegame)
+    ToolCheck("Reset Structure Damage", () =>
+        WorldTools.ResetStructureDamage(main.SelectedSavegame)
     );
     Check(
         WorldTools.ResetStructureDamage(main.SelectedSavegame) == AppText.Get("NoStructureDamage"),
@@ -467,31 +460,23 @@ try
         main.SetCannibalAnger(50) == AppText.Get("NothingToChange") && !main.HasUnsavedChanges(),
         "Same Cannibal Anger Changes Nothing"
     );
-    ToolCheck(
-        "Set To Endgame",
-        () =>
-        {
-            gameState.SetToEndgame();
-            return "";
-        }
-    );
+    ToolCheck("Set To Endgame", () =>
+    {
+        gameState.SetToEndgame();
+        return "";
+    });
     Check(!gameState.SetToEndgame(), "Endgame Twice Changes Nothing");
-    ToolCheck(
-        "World Item Cloner",
-        () =>
-            new WorldItemClonerViewModel(main.SelectedSavegame!)
-            {
-                SelectedWorldItemType = WorldItemType.Radio,
-            }.CloneObjectAtPlayerPos(player.PlayerState.Pos)
-    );
-    ToolCheck(
-        "Consumed Items",
-        () =>
+    ToolCheck("World Item Cloner", () =>
+        new WorldItemClonerViewModel(main.SelectedSavegame!)
         {
-            new ModifyConsumedItemsViewModel(main.SelectedSavegame!, gameData).RemoveAll();
-            return "";
-        }
+            SelectedWorldItemType = WorldItemType.Radio,
+        }.CloneObjectAtPlayerPos(player.PlayerState.Pos)
     );
+    ToolCheck("Consumed Items", () =>
+    {
+        new ModifyConsumedItemsViewModel(main.SelectedSavegame!, gameData).RemoveAll();
+        return "";
+    });
 
     // The Plater Saves At Once, Then Nothing Is Left
     var plating = new ItemPlaterViewModel(gameData).AddPlating(main.SelectedSavegame!);
@@ -1483,12 +1468,10 @@ try
 
     // A Save Writes Every File Or None, Edits Stay
     var mixedSave = FreshSample(sandbox, "Mixed");
-    EditArchive(
-        mixedSave,
-        archive =>
-            archive
-                .GetEntry("PlayerStateSaveData.json")!
-                .ExtractToFile(Path.Combine(mixedSave, "PlayerStateSaveData.json"))
+    EditArchive(mixedSave, archive =>
+        archive
+            .GetEntry("PlayerStateSaveData.json")!
+            .ExtractToFile(Path.Combine(mixedSave, "PlayerStateSaveData.json"))
     );
     main.SelectSavegame(SavegameManager.Load(mixedSave));
     var mixedDays = SettingOf(gameState.Settings, Constants.GameStateKeys.GameDays).IntValue ?? 0;
@@ -1780,12 +1763,10 @@ try
 
     // A Loose File Document Is Never Written Into The Archive
     var sourceSave = FreshSample(sandbox, "Source");
-    EditArchive(
-        sourceSave,
-        archive =>
-            archive
-                .GetEntry("PlayerStateSaveData.json")!
-                .ExtractToFile(Path.Combine(sourceSave, "PlayerStateSaveData.json"))
+    EditArchive(sourceSave, archive =>
+        archive
+            .GetEntry("PlayerStateSaveData.json")!
+            .ExtractToFile(Path.Combine(sourceSave, "PlayerStateSaveData.json"))
     );
     main.SelectSavegame(SavegameManager.Load(sourceSave));
     player.PlayerState.Fullness = 12;
@@ -1810,15 +1791,11 @@ try
             FileTransaction.Commit(
                 [
                     (firstFile, true, temporary => File.WriteAllText(temporary, "new a")),
-                    (
-                        secondFile,
-                        true,
-                        temporary =>
-                        {
-                            File.Delete(firstFile);
-                            File.WriteAllText(temporary, "new b");
-                        }
-                    ),
+                    (secondFile, true, temporary =>
+                    {
+                        File.Delete(firstFile);
+                        File.WriteAllText(temporary, "new b");
+                    }),
                 ],
                 []
             )

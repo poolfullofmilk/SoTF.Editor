@@ -154,11 +154,10 @@ public sealed class NpcsPageViewModel
             return;
         }
 
-        var spawnersBySpawnerUniqueId =
-            vailWorldSim["Spawners"]
-                ?.ToObject<List<Spawner>>()
-                ?.GroupBy(spawner => spawner.UniqueId)
-                .ToDictionary(group => group.Key, group => group.First())
+        var spawnersBySpawnerUniqueId = vailWorldSim["Spawners"]
+            ?.ToObject<List<Spawner>>()
+            ?.GroupBy(spawner => spawner.UniqueId)
+            .ToDictionary(group => group.Key, group => group.First())
             ?? [];
         // The Newest Memory Wins
         var memoryByUniqueId = new Dictionary<int, JToken>();
@@ -167,11 +166,10 @@ public sealed class NpcsPageViewModel
             memoryByUniqueId[memory.Value<int>("UniqueId")] = memory;
         }
 
-        var killStatsByType =
-            vailWorldSim["KillStatsList"]
-                ?.ToObject<List<KillStat>>()
-                ?.GroupBy(killStat => killStat.TypeId)
-                .ToDictionary(group => group.Key, group => group.First())
+        var killStatsByType = vailWorldSim["KillStatsList"]
+            ?.ToObject<List<KillStat>>()
+            ?.GroupBy(killStat => killStat.TypeId)
+            .ToDictionary(group => group.Key, group => group.First())
             ?? [];
 
         AllActors.AddRange(vailWorldSim["Actors"]?.Select(ActorOf) ?? []);

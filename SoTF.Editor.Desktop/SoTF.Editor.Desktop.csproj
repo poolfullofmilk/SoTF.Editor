@@ -13,7 +13,7 @@
         <DebugType>embedded</DebugType>
         <Description>A Savegame Editor For Sons Of The Forest</Description>
         <Copyright>Copyright (c) 2026 poolfullofmilk</Copyright>
-        <Version>4.2.8</Version>
+        <Version>4.2.9</Version>
         <AssemblyTitle>SoTF Editor</AssemblyTitle>
         <Product>SoTF Editor</Product>
         <Company>poolfullofmilk</Company>
@@ -60,6 +60,7 @@
             Version="10.0.120"
         />
         <PackageReference Include="MudBlazor" Version="9.11.0" />
+        <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SoTF.Editor.Data\SoTF.Editor.Data.csproj" />

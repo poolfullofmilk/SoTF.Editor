@@ -3,23 +3,24 @@
     <DialogContent>
         <MudStack Spacing="4">
             <MudAlert Severity="Severity.Warning"
+                      Icon="@Icons.Material.Rounded.Warning"
                       Dense
                       Elevation="4"
                       Class="rounded-panel mud-warning-text">
                 @AppText.Get("ChangeTypeWarning")
             </MudAlert>
             @* Structure Type *@
-            <MudSelect T="ScrewStructure"
-                       Variant="Variant.Outlined"
-                       @bind-Value="_selected"
-                       Label="@AppText.Get("StructureType")"
-                       ToStringFunc="StructureName"
-                       Dense>
+            <RoundedSelect T="ScrewStructure"
+                           Variant="Variant.Outlined"
+                           @bind-Value="_selected"
+                           Label="@AppText.Get("StructureType")"
+                           ToStringFunc="StructureName"
+                           Dense>
                 @foreach (var structure in EditableTypes)
                 {
                     <MudSelectItem Value="structure">@StructureName(structure)</MudSelectItem>
                 }
-            </MudSelect>
+            </RoundedSelect>
         </MudStack>
     </DialogContent>
     <DialogActions>

@@ -174,9 +174,9 @@ public sealed class FollowerPageViewModel
         // A Follower Missing From The Save Gets A Stand In
         foreach (var typeId in new[] { KelvinTypeId, VirginiaTypeId })
         {
-            _selectedByTypeId[typeId] =
-                _followers.FirstOrDefault(follower => follower.TypeId == typeId)
-                ?? BuildFollowerState(_gameData, typeId);
+            _selectedByTypeId[typeId] = _followers.FirstOrDefault(follower =>
+                follower.TypeId == typeId
+            ) ?? BuildFollowerState(_gameData, typeId);
         }
     }
 
@@ -246,8 +246,8 @@ public sealed class FollowerPageViewModel
             ?.SavegameStore.LoadJsonRaw(SavegameStore.FileType.GameStateSaveData)
             ?.GetJsonBasedToken(Constants.JsonKeys.GameState);
         var kelvinDead = gameState?[Constants.GameStateKeys.IsRobbyDead]?.Value<bool>() ?? false;
-        var virginiaDead =
-            gameState?[Constants.GameStateKeys.IsVirginiaDead]?.Value<bool>() ?? false;
+        var virginiaDead = gameState?[Constants.GameStateKeys.IsVirginiaDead]?.Value<bool>()
+            ?? false;
         foreach (var follower in _followers.Append(KelvinState).Append(VirginiaState))
         {
             follower.IsMarkedDead = follower.TypeId == KelvinTypeId ? kelvinDead : virginiaDead;

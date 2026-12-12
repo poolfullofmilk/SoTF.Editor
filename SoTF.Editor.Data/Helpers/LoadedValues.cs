@@ -58,18 +58,16 @@ public sealed class LoadedValues
     private static PropertyInfo[] EditableProperties(Type type)
     {
         // Settable Values Only, Computed Labels Follow The Language
-        return s_editableProperties.GetOrAdd(
-            type,
-            type =>
-                [
-                    .. type.GetProperties()
-                        .Where(property =>
-                            property.CanRead
-                            && property.CanWrite
-                            && property.GetIndexParameters().Length == 0
-                            && IsValue(property.PropertyType)
-                        ),
-                ]
+        return s_editableProperties.GetOrAdd(type, type =>
+            [
+                .. type.GetProperties()
+                    .Where(property =>
+                        property.CanRead
+                        && property.CanWrite
+                        && property.GetIndexParameters().Length == 0
+                        && IsValue(property.PropertyType)
+                    ),
+            ]
         );
     }
 

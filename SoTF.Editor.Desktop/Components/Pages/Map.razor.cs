@@ -146,10 +146,8 @@ public partial class Map : EditorPageBase
 
         _pickHint = key is null
             ? null
-            : Snackbar.Add(
-                AppText.Get(key),
-                Severity.Info,
-                options => options.RequireInteraction = true
+            : Snackbar.Add(AppText.Get(key), Severity.Info, options =>
+                options.RequireInteraction = true
             );
         _pickHintKey = key;
     }

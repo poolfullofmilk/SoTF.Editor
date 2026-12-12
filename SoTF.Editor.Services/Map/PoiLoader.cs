@@ -24,10 +24,9 @@ public sealed class PoiLoader(
     private readonly ItemList _items = gameData.Items;
 
     // Static Points Never Change, Parsed Once Instead Of Every Visit
-    private readonly Dictionary<string, RawPoiGroup> _rawPois =
-        SaveJson.DeserializeFromString<Dictionary<string, RawPoiGroup>>(
-            ResourceFile.Read("Pois.json")
-        ) ?? [];
+    private readonly Dictionary<string, RawPoiGroup> _rawPois = SaveJson.DeserializeFromString<
+        Dictionary<string, RawPoiGroup>
+    >(ResourceFile.Read("Pois.json")) ?? [];
     private readonly RawItemPoiCollection _rawItemPois =
         SaveJson.DeserializeFromString<RawItemPoiCollection>(ResourceFile.Read("ItemPois.json"))
         ?? throw new InvalidDataException("Found No Item Points");

@@ -112,27 +112,25 @@ public sealed class FoodStorage(StorageDefinition definition, ItemList itemList,
     )
     {
         var chosenFoodModule = selectedItem.FoodSpoilStorageModuleWrapper?.FoodSpoilStorageModule;
-        var modules =
-            storedItem
-                .Modules?.Where(module =>
-                    module switch
-                    {
-                        FoodSpoilStorageModule => selectedItem.Item.FoodSpoilModuleDefinition
-                            != null,
-                        SourceActorStorageModule => selectedItem.Item.SourceActorModuleDefinition
-                            != null,
-                        _ => true,
-                    }
-                )
-                .Select(module =>
-                    // Only Another Food State Swaps The Module, Its Timer Stays
-                    module is FoodSpoilStorageModule foodModule
-                    && chosenFoodModule != null
-                    && !foodModule.IsEqualTo(chosenFoodModule)
-                        ? chosenFoodModule
-                        : module
-                )
-                .ToList()
+        var modules = storedItem
+            .Modules?.Where(module =>
+                module switch
+                {
+                    FoodSpoilStorageModule => selectedItem.Item.FoodSpoilModuleDefinition != null,
+                    SourceActorStorageModule => selectedItem.Item.SourceActorModuleDefinition
+                        != null,
+                    _ => true,
+                }
+            )
+            .Select(module =>
+                // Only Another Food State Swaps The Module, Its Timer Stays
+                module is FoodSpoilStorageModule foodModule
+                && chosenFoodModule != null
+                && !foodModule.IsEqualTo(chosenFoodModule)
+                    ? chosenFoodModule
+                    : module
+            )
+            .ToList()
             ?? [];
 
         if (

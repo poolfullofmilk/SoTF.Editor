@@ -219,19 +219,13 @@ public static class BackupManager
 
     private static string CopyAll(string savegamePath)
     {
-        return NewBackup(
-            FolderOf(savegamePath),
-            target =>
+        return NewBackup(FolderOf(savegamePath), target =>
+        {
+            foreach (var file in Directory.GetFiles(savegamePath, "*", s_saveFiles))
             {
-                foreach (var file in Directory.GetFiles(savegamePath, "*", s_saveFiles))
-                {
-                    CopyVerified(
-                        file,
-                        Path.Combine(target, Path.GetRelativePath(savegamePath, file))
-                    );
-                }
+                CopyVerified(file, Path.Combine(target, Path.GetRelativePath(savegamePath, file)));
             }
-        );
+        });
     }
 
     public static void CreateForFile(string filePath)

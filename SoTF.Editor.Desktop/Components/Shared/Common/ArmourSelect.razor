@@ -16,14 +16,14 @@
     }
     <ChangedBadge When="Changed"
                   Class="flex-grow-1">
-        <MudSelect T="Item"
-                   Variant="Variant.Outlined"
-                   Value="Value"
-                   ValueChanged="ValueChanged"
-                   ToStringFunc="item => item?.Name ?? string.Empty"
-                   Disabled="Disabled"
-                   Dense
-                   Margin="Margin.Dense">
+        <RoundedSelect T="Item"
+                       Variant="Variant.Outlined"
+                       Value="Value"
+                       ValueChanged="ValueChanged"
+                       ToStringFunc="item => item?.Name ?? string.Empty"
+                       Disabled="Disabled"
+                       Dense
+                       Margin="Margin.Dense">
             @foreach (var type in Types)
             {
                 <MudSelectItem Value="type">
@@ -38,6 +38,6 @@
                     </MudStack>
                 </MudSelectItem>
             }
-        </MudSelect>
+        </RoundedSelect>
     </ChangedBadge>
 </MudStack>

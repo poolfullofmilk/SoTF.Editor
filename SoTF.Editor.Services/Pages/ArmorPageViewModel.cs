@@ -223,11 +223,10 @@ public sealed class ArmorPageViewModel
     {
         MovedThroughInventory = false;
         _armour.Clear();
-        var armourPieces =
-            savegame
-                ?.SavegameStore.LoadJsonRaw(SavegameStore.FileType.PlayerArmourSystemSaveData)
-                ?.Parent.ToObject<PlayerArmourDataModel>()
-                ?.Data.PlayerArmourSystem.ArmourPieces
+        var armourPieces = savegame
+            ?.SavegameStore.LoadJsonRaw(SavegameStore.FileType.PlayerArmourSystemSaveData)
+            ?.Parent.ToObject<PlayerArmourDataModel>()
+            ?.Data.PlayerArmourSystem.ArmourPieces
             ?? [];
         _armour.AddRange(
             armourPieces.Select(armourPiece => new ArmourData(

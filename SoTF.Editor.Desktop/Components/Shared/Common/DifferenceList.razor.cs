@@ -24,11 +24,8 @@ public partial class DifferenceList
         GameData gameData
     )
     {
-        return BackupDiff.Describe(
-            nowPath,
-            thenPath,
-            gameData,
-            key => AppText.Get(Pages.Game.SetupLabelKey(key), BackupDiff.Words(key))
+        return BackupDiff.Describe(nowPath, thenPath, gameData, key =>
+            AppText.Get(Pages.Game.SetupLabelKey(key), BackupDiff.Words(key))
         );
     }
 
