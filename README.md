@@ -1,6 +1,8 @@
 # SoTF Editor
 
-![SoTF Editor](Screenshots/Overview.png)
+| Player | Map |
+|---|---|
+| ![Player](Screenshots/Overview.png) | ![Map](Screenshots/Map.png) |
 
 ## Features
 - Edits your stats, inventory, loadouts and outfit
