@@ -26,13 +26,11 @@ public class AreaMaskManager
 
     public Area? KnownArea(int areaMask)
     {
-        // Only Areas Seen So Far, An Unknown Mask Adds Nothing
         return _areaMasks.GetValueOrDefault(areaMask);
     }
 
     public List<Area> CavesSharingGraphMask(Area area)
     {
-        // Caves Sharing One Graph Mask, Like F And G
         if (!area.IsUnderground())
         {
             return [];
@@ -51,7 +49,6 @@ public class AreaMaskManager
 
     public IEnumerable<Area> GetAllAreas()
     {
-        // The Surface First, Then Caves And Bunkers By Name
         return _areaMasks
             .Values.Concat(_graphMasks.Values)
             .Distinct()

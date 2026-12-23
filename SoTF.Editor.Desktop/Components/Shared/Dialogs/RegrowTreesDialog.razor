@@ -5,7 +5,6 @@
     </TitleContent>
     <DialogContent>
         <MudStack Spacing="2">
-            @* State Chips *@
             <RoundedChipSet T="string"
                             SelectionMode="SelectionMode.MultiSelection"
                             CheckMark
@@ -25,7 +24,6 @@
                     </MudChip>
                 }
             </RoundedChipSet>
-            @* Percent *@
             <MudSlider T="int"
                        @bind-Value="_viewModel.PctRegrow"
                        Min="1"
@@ -39,7 +37,6 @@
         </MudStack>
     </DialogContent>
     <DialogActions>
-        @* Regrow Button *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    StartIcon="@Icons.Material.Rounded.Forest"

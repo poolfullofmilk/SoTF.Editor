@@ -22,7 +22,6 @@ public partial class UnlocksDialog
 
     private UnlocksViewModel? _viewModel;
 
-    // A Profile That Cannot Be Read Is Never Written
     private bool _unreadable;
 
     private string EmptyText =>
@@ -41,7 +40,6 @@ public partial class UnlocksDialog
 
     protected override void OnInitialized()
     {
-        // The Steam Account That Owns The Open Savegame
         if (
             MainViewModel.SelectedSavegame?.SavegameStore.GetParentDirectory()?.Parent
             is not { } steamFolder
@@ -74,7 +72,6 @@ public partial class UnlocksDialog
         }
         catch (Exception exception) when (IsProfileFailure(exception))
         {
-            // The Game Can Hold The Profile, Or It Changed Since
             s_logger.Error(exception, "Failed To Save Player Profile");
             Snackbar.Add(AppText.Format("UnableToSave", exception.Message), Severity.Error);
         }

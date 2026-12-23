@@ -14,12 +14,10 @@ public static class SavegameManager
     public const string SinglePlayerFolder = "SinglePlayer";
     public const string MultiplayerFolder = "Multiplayer";
 
-    // Ten Digits Below The Largest Int, The Game Skips Larger
     private const int FirstSaveId = 1_000_000_000;
 
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
-    // One Unreadable Folder Never Empties The Whole List
     private static readonly EnumerationOptions s_saveDataSearch = new()
     {
         RecurseSubdirectories = true,
@@ -49,7 +47,6 @@ public static class SavegameManager
 
     public static string SaveDataStamps()
     {
-        // Every Game Save Rewrites A SaveData File
         var savesPath = GetSavePath();
         return Directory.Exists(savesPath)
             ? string.Join(
@@ -76,7 +73,6 @@ public static class SavegameManager
 
     public static bool IsGameRunning()
     {
-        // Its Next Save Would Write Over What The Editor Saved
         var processes = Process.GetProcessesByName("SonsOfTheForest");
         foreach (var process in processes)
         {
@@ -94,7 +90,6 @@ public static class SavegameManager
             return GetSavegamePathFromAppData();
         }
 
-        // A Sandbox Never Reads A Folder Picked Outside It
         if (AppInfo.SandboxRoot != null && !AppInfo.IsInSandbox(custom))
         {
             s_logger.Warn($"Ignored Saves Folder Outside The Sandbox {custom}");
@@ -129,13 +124,11 @@ public static class SavegameManager
 
     public static string Duplicate(Savegame savegame, string modeFolder)
     {
-        // A Joined Save Holds No World To Play On
         if (savegame.IsMultiPlayerClient())
         {
             throw new IOException($"Cannot Duplicate Joined Save {savegame.FullPath}");
         }
 
-        // A New Save Id In That Mode's Folder
         var source = new DirectoryInfo(savegame.FullPath);
         var steamFolder = source.Parent?.Parent
             ?? throw new IOException($"No Steam Id Folder Above {source.FullName}");
@@ -162,17 +155,14 @@ public static class SavegameManager
                 File.SetLastWriteTimeUtc(copy, file.LastWriteTimeUtc);
             }
 
-            // The Copy Keeps The Save Time Its Card Shows
             Directory.SetLastWriteTimeUtc(target, source.LastWriteTimeUtc);
         }
         catch
         {
-            // A Failed Copy Leaves No Half Savegame Behind
             Directory.Delete(target, true);
             throw;
         }
 
-        // Only Copies The Editor Made Can Be Deleted
         UserSettings.Current.CopiedSavegames.Add(target);
         UserSettings.Current.Save();
         s_logger.Info($"Copied {source.FullName} To {target}");
@@ -181,21 +171,18 @@ public static class SavegameManager
 
     public static string CreateExport(string name, string extension, Action<Stream> write)
     {
-        // An Export Never Overwrites, A Second One Gets A Number
         Directory.CreateDirectory(AppInfo.ExportsDirectory);
         var safeName = string.Concat(
             name.Select(character =>
                 Path.GetInvalidFileNameChars().Contains(character) ? '_' : character
             )
         );
-        // Invariant, Or A Thai Windows Names The Year 2569
         var stem = Path.Combine(
             AppInfo.ExportsDirectory,
             $"{safeName} {DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", CultureInfo.InvariantCulture)}"
         );
         for (var number = 1; ; number++)
         {
-            // Created Exclusively, So Two Exports Never Share A Name
             var target = number == 1 ? stem + extension : $"{stem} {number}{extension}";
             FileStream stream;
             try
@@ -218,7 +205,6 @@ public static class SavegameManager
             }
             catch
             {
-                // Only The File This Export Created Goes
                 File.Delete(target);
                 throw;
             }
@@ -227,7 +213,6 @@ public static class SavegameManager
 
     public static string Export(Savegame savegame)
     {
-        // The Save Id Folder Inside, Ready For A Mode Folder
         var target = CreateExport(savegame.Name, ".zip", stream =>
             ZipFile.CreateFromDirectory(
                 savegame.FullPath,
@@ -247,7 +232,6 @@ public static class SavegameManager
             throw new IOException($"Not A Copy {savegame.FullPath}");
         }
 
-        // A Sandbox Deletes For Good, Never Touching The Recycle Bin
         var directory = new DirectoryInfo(savegame.FullPath);
         if (AppInfo.SandboxRoot != null)
         {
@@ -256,7 +240,6 @@ public static class SavegameManager
             return;
         }
 
-        // To The Recycle Bin, With The Game's Own Backups
         FileSystem.DeleteDirectory(
             directory.FullName,
             UIOption.OnlyErrorDialogs,
@@ -273,19 +256,16 @@ public static class SavegameManager
             );
         }
 
-        // Still Listed, Steam Cloud May Bring It Back
         s_logger.Info($"Moved Copy {directory.FullName} To The Recycle Bin");
     }
 
     private static string GetSavegamePathFromAppData()
     {
-        // A Sandbox Never Falls Back To The Game's Real Saves
         if (AppInfo.SandboxRoot is { } sandbox)
         {
             return Path.Combine(sandbox, "Saves");
         }
 
-        // LocalLow Sits Beside Local, Windows Names No Folder For It
         var appDataPath = Path.GetDirectoryName(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
         );

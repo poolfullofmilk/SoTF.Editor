@@ -38,7 +38,6 @@ public partial class TeleportDialog
 
     private MapTeleportWindowViewModel _viewModel = null!;
 
-    // Who Lands Where, As Caption And Value Rows
     private IEnumerable<(string Label, string Value, bool Wide)> Details
     {
         get
@@ -51,7 +50,6 @@ public partial class TeleportDialog
                 (AppText.Get("Position"), landing.PrintableShort, true),
             ];
 
-            // Two Possible Caves Show As Buttons Below Instead
             if (_viewModel.AreaChoices.Count == 0)
             {
                 details.Add((AppText.Get("Area"), landing.Area.Name, true));

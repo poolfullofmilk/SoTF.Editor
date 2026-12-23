@@ -1,6 +1,5 @@
 name: Release
 
-# A Version Tag Releases, A Manual Run Only Builds
 on:
   push:
     tags:
@@ -19,7 +18,6 @@ jobs:
     env:
       PUBLISH_DIRECTORY: SoTF.Editor.Desktop/bin/Release/net10.0-windows10.0.17763.0/win-x64/publish
     steps:
-      # Full History, The Notes List Commits Since The Last Tag
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -28,7 +26,6 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      # A Save Without Edits Writes Nothing, Every Page Edit Reads Back
       - name: Test Save Round Trip
         run: dotnet run Tests/SaveRoundTrip.cs
 
@@ -42,7 +39,6 @@ jobs:
           path: ${{ env.PUBLISH_DIRECTORY }}/SoTF.Editor_v*.exe
           if-no-files-found: error
 
-      # The Tag Must Match The Version In SoTF.Editor.Desktop.csproj
       - name: Create Release
         if: github.ref_type == 'tag'
         env:

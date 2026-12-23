@@ -7,7 +7,6 @@ public sealed class StoredItem
 {
     private readonly int? _maxPerSlot;
 
-    // What Was Loaded, Written Back While Untouched
     private int _loadedCount;
     private List<UniqueItem> _uniqueItems = [];
 
@@ -45,7 +44,6 @@ public sealed class StoredItem
                 return;
             }
 
-            // Another Item Carries None Of The Old Modules
             field = value;
             _uniqueItems = [];
             _loadedCount = -1;
@@ -55,7 +53,6 @@ public sealed class StoredItem
 
     public List<UniqueItem> UniqueItemsToSave()
     {
-        // Loaded Items Keep Their Own Timers And Seeds
         if (Count == _loadedCount)
         {
             return _uniqueItems;
@@ -95,7 +92,6 @@ public sealed class StoredItem
 
     public void Fill(ItemWrapper? preferred = null)
     {
-        // An Empty Slot Takes Its First Item At Its Max
         if (!HasItem())
         {
             SelectedItem = preferred ?? SupportedItems.MinBy(item => item.Name);

@@ -28,7 +28,6 @@ public partial class CopyPlayerDialog
     [Inject]
     public required ISnackbar Snackbar { get; set; }
 
-    // Every Part At First, The Chips Take Some Away
     private IReadOnlyCollection<PlayerPart> _parts = s_parts;
     private List<Savegame>? _savegames;
     private Savegame? _target;
@@ -36,7 +35,6 @@ public partial class CopyPlayerDialog
 
     protected override async Task OnInitializedAsync()
     {
-        // Every Other Savegame, Read Off The Window's Thread
         var openPath = MainViewModel.SelectedSavegame?.FullPath;
         _savegames = await Task.Run(() =>
         {
@@ -64,7 +62,6 @@ public partial class CopyPlayerDialog
 
     private static string DetailOf(Savegame savegame)
     {
-        // Its Group, Then The Day It Reached
         return Formatter.JoinParts(
             AppText.Get(
                 savegame.IsMultiPlayerClient() ? "JoinedMultiplayer"

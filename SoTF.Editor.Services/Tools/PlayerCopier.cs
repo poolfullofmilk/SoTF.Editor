@@ -10,7 +10,6 @@ namespace SoTF.Editor.Services.Tools;
 
 public static class PlayerCopier
 {
-    // Stat Entries, Position And Area Stay Put
     private static readonly HashSet<string> s_statEntries =
     [
         "Strength",
@@ -37,7 +36,6 @@ public static class PlayerCopier
         string sourceName
     )
     {
-        // As Last Saved, Unsaved Edits Stay In The Open Savegame
         var source = new SavegameStore(sourcePath);
         var target = new SavegameStore(targetPath);
         var wrappers = new Dictionary<SavegameStore.FileType, SaveDataWrapper>();
@@ -47,7 +45,6 @@ public static class PlayerCopier
             var done = part switch
             {
                 PlayerPart.Stats => CopyEntries(source, target, wrappers, s_statEntries.Contains),
-                // Blueprint Pages Need Both Players' Entries, Checked Before Copying
                 PlayerPart.Inventory => PlayerEntries.Of(source) != null
                     && PlayerEntries.Of(target) != null
                     && CopyDocument(
@@ -127,7 +124,6 @@ public static class PlayerCopier
             return false;
         }
 
-        // In Place, A Zero Left Out Here Goes There Too
         var copiesByName = PlayerEntries
             .ByName(sourceEntries)
             .Where(pair => copies(pair.Key))

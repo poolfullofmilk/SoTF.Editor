@@ -20,13 +20,11 @@ public partial class Inventory : EditorPageBase
     [Inject]
     public required ISnackbar Snackbar { get; set; }
 
-    // Page State
     private string? _filter;
     private Category? _category;
     private bool _heldOnly;
     private List<string> _loadouts = ReadLoadouts();
 
-    // Saved Inventories, Named By Their Files
     private static List<string> ReadLoadouts()
     {
         return Directory.Exists(AppInfo.LoadoutsDirectory)
@@ -116,7 +114,6 @@ public partial class Inventory : EditorPageBase
     {
         try
         {
-            // The Windows Dialog Names It And Asks Before Overwriting
             var dialog = new SaveFileDialog
             {
                 Title = AppText.Get("SaveLoadout"),

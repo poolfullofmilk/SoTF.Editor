@@ -6,7 +6,6 @@
     <DialogContent>
         <MudStack Spacing="2">
             <MudText Typo="Typo.subtitle2">@AppText.Get("WorldItem")</MudText>
-            @* World Item Choices *@
             <MudButtonGroup OverrideStyles="false"
                             Size="Size.Small"
                             Class="setting-choices">
@@ -34,7 +33,6 @@
         </MudStack>
     </DialogContent>
     <DialogActions>
-        @* Remove Copies *@
         <Tooltip Text="@AppText.Get("RemoveAllCopiesTooltip")"
                  Disabled="@(!_viewModel.HasModifiableWorldItemTypeSelected())">
             <MudButton Color="Color.Error"
@@ -44,7 +42,6 @@
             </MudButton>
         </Tooltip>
         <MudSpacer />
-        @* Clone Button *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    StartIcon="@Icons.Material.Rounded.ContentCopy"

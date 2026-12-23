@@ -10,7 +10,6 @@
              AlwaysShowScrollButtons
              Rounded>
 
-        @* Collectibles Tab *@
         <MudTabPanel Text="@AppText.Get("Collectibles")"
                      Icon="@Icons.Material.Rounded.EmojiEvents"
                      IconColor="Color.Tertiary">
@@ -36,7 +35,6 @@
                                              md="4"
                                              lg="3"
                                              Class="d-flex">
-                                        @* Collectible Card *@
                                         <MudPaper Elevation="4"
                                                   Class="@CardClass(collectible)">
                                             <MudStack Row
@@ -70,7 +68,6 @@
             </MudStack>
         </MudTabPanel>
 
-        @* Statistics Tab *@
         <MudTabPanel Text="@AppText.Get("Statistics")"
                      Icon="@Icons.Material.Rounded.BarChart"
                      IconColor="Color.Tertiary">
@@ -84,7 +81,6 @@
                                  sm="6"
                                  md="3"
                                  Class="d-flex">
-                            @* Total Card *@
                             <MudPaper Elevation="4"
                                       Class="rounded-panel pa-4 flex-grow-1">
                                 <MudStack Spacing="2">
@@ -105,7 +101,6 @@
                                     Class="main-panel fill-column">
                             <Header Title="@AppText.Get(list.TitleKey)"
                                     Class="fit">
-                                @* Tally List *@
                                 <MudPaper Elevation="4"
                                           Class="rounded-panel panel-flush overflow-y-auto fit">
                                     @if (list.Tallies is null || list.Tallies.Count == 0)

@@ -12,7 +12,6 @@ namespace SoTF.Editor.Desktop.Components.Pages;
 
 public partial class Game : EditorPageBase
 {
-    // Values The Game Writes, Labels From The Translations
     private static readonly ModeCard[] s_modes =
     [
         new("Normal", "Normal", MudBlazor.Icons.Material.Rounded.Hiking),
@@ -30,7 +29,6 @@ public partial class Game : EditorPageBase
         new(SettingValueHard, "Hard"),
     ];
 
-    // The Game Only Knows Normal And Hard Stat Regeneration
     private static readonly SettingOption[] s_normalHard =
     [
         new(SettingValueNormal, "Normal"),
@@ -74,7 +72,6 @@ public partial class Game : EditorPageBase
         new(SettingValueHigh, "High"),
     ];
 
-    // Each Setting With The Value The Game Assumes When Missing
     private static readonly SettingGroup[] s_setupGroups =
     [
         new(
@@ -202,17 +199,14 @@ public partial class Game : EditorPageBase
 
     private string ModeClass(ModeCard mode)
     {
-        // The Picked Mode Wears The Accent Ring
         return "rounded-panel pa-4 hover-card flex-grow-1 d-flex flex-column relative"
             + (IsMode(mode) ? " card-open" : "");
     }
 
-    // One Setting Per Card, Its Dot Sits On The Corner
     private const string SettingClass = "rounded-panel pa-4 flex-grow-1 relative";
 
     private string? CaptionOf(GenericSetting setting)
     {
-        // The Day Count Shows The Season It Lands In
         return setting.Name == GameStateKeys.GameDays && Calendar is { } calendar
             ? DayTitle(calendar.Season, calendar.Length - calendar.DaysLeft + 1)
             : null;
@@ -220,7 +214,6 @@ public partial class Game : EditorPageBase
 
     private static string SeasonStyle(int season)
     {
-        // Each Season Takes Its Bar Colour
         return $"min-width:0;--season-color:{StatColors.Season(season)}";
     }
 
@@ -269,12 +262,10 @@ public partial class Game : EditorPageBase
         (GameStateValue(GameStateKeys.GameDays) ?? 0)
         + ((GameStateValue(GameStateKeys.GameHours) ?? 0) / 24.0);
 
-    // Season Follows Days Plus Offset, The Panel Moves It
     private SeasonState? Calendar => CalendarAt(Weather.Offset?.DecimalValue);
 
     private SeasonState? LoadedCalendar => CalendarAt(Weather.LoadedOffset);
 
-    // A Known Season Length Shows The Panel, Not The Offset
     private IEnumerable<GenericSetting> WeatherRows =>
         Calendar is null
             ? Weather.Settings
@@ -295,18 +286,14 @@ public partial class Game : EditorPageBase
         );
     }
 
-    // Long Seasons Touch Their Cells Into One Bar
     private const int MaxDayCells = 15;
 
-    // Wide Enough For Current Or New With Its Dot
     private const int MarkWidth = 56;
 
-    // The Bar's Ends Lend A Label The Panel Padding
     private const int MarkEdge = 32;
     private const int MarkGap = 8;
     private const int MarkInset = 6;
 
-    // The Clock's Parts Share One Card In Place Of Hours
     private static readonly string[] s_timeSettingNames =
     [
         GameStateKeys.GameHours,
@@ -342,7 +329,6 @@ public partial class Game : EditorPageBase
             return;
         }
 
-        // From The Loaded Offset, Its Own Day Restores It Exactly
         offset.DecimalValue =
             LoadedCalendar is { } loaded && loaded.Season == season && loaded.Day == day
                 ? Weather.LoadedOffset
@@ -367,7 +353,6 @@ public partial class Game : EditorPageBase
 
     private static string DayClass(SeasonState calendar, SeasonState loaded, int season, int day)
     {
-        // Filled Up To Today, Which Pulses, Today And Loaded Ringed
         var isToday = calendar.IsDay(season, day);
         return "season-day"
             + (calendar.IsDone(season, day) ? " done" : "")
@@ -377,7 +362,6 @@ public partial class Game : EditorPageBase
 
     private static List<DayMark> MarksOf(SeasonState calendar, SeasonState loaded)
     {
-        // Current On The Loaded Day, New Once It Moved
         List<DayMark> marks = [new(loaded.Season, loaded.Day, AppText.Get("SeasonCurrent"), false)];
         if (!calendar.IsDay(loaded.Season, loaded.Day))
         {
@@ -393,7 +377,6 @@ public partial class Game : EditorPageBase
         var start = (mark.Day - 1) * 100.0 / length;
         var end = mark.Day * 100.0 / length;
 
-        // Alone A Label Sits Centred Over Its Day
         if (other is null)
         {
             var centred = FormattableString.Invariant(
@@ -408,7 +391,6 @@ public partial class Game : EditorPageBase
             return $"left:{left};width:{MarkWidth}px;text-align:center";
         }
 
-        // Two Lean Apart, So They Never Touch
         if ((mark.Season, mark.Day).CompareTo((other.Season, other.Day)) < 0)
         {
             var edge = FormattableString.Invariant($"calc({end}% - {MarkInset}px)");
@@ -433,7 +415,6 @@ public partial class Game : EditorPageBase
 
     public static string SetupLabelKey(string key)
     {
-        // The Game Page Label, The Mode Has Its Own
         return s_setupGroups
             .SelectMany(group =>
                 group

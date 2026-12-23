@@ -10,7 +10,6 @@
              AlwaysShowScrollButtons
              Rounded>
 
-        @* Setup Tab *@
         <MudTabPanel Text="@AppText.Get("GameSetup")"
                      Icon="@Icons.Material.Rounded.Tune"
                      IconColor="Color.Tertiary">
@@ -35,7 +34,6 @@
                                          md="4"
                                          lg="2"
                                          Class="d-flex">
-                                    @* Mode Card *@
                                     <MudPaper Elevation="4"
                                               Class="@ModeClass(mode)"
                                               role="button"
@@ -57,7 +55,6 @@
                                             </MudText>
                                             @if (mode.IsPreset)
                                             {
-                                                @* Load Preset *@
                                                 <span class="d-flex"
                                                       @onclick:stopPropagation="true">
                                                     <MudIconButton Icon="@Icons.Material.Rounded.EditNote"
@@ -90,7 +87,6 @@
                                 Icon="@group.Icon">
                             <TitleContent>
                                 <MudSpacer />
-                                @* Reset Group *@
                                 <MudButton Variant="Variant.Text"
                                            Size="Size.Small"
                                            Disabled="@(!GameSetup.HasAny(KeysOf(group)))"
@@ -122,7 +118,6 @@
                                                         </MudText>
                                                         <InfoIcon Text="@AppText.Get(setting.InfoKey)" />
                                                     </MudStack>
-                                                    @* Setting Choices *@
                                                     <MudButtonGroup OverrideStyles="false"
                                                                     Size="Size.Small"
                                                                     Class="setting-choices">
@@ -150,7 +145,6 @@
                                                       Class="@(SettingClass + " d-flex align-center")">
                                                 <ChangedDot When="@GameSetup.IsChanged(toggle.Key, toggle.Fallback)"
                                                             CardCorner />
-                                                @* Setup Switch *@
                                                 <MudSwitch T="bool"
                                                            Value="GameSetup.GetBool(toggle.Key, toggle.Fallback)"
                                                            ValueChanged="value => GameSetup.SetBool(toggle.Key, value, toggle.Fallback)"
@@ -174,7 +168,6 @@
                 }
                 else
                 {
-                    @* Custom Hint *@
                     <MudAlert Severity="Severity.Info"
                               Icon="@Icons.Material.Rounded.Info"
                               Dense
@@ -186,7 +179,6 @@
             </MudStack>
         </MudTabPanel>
 
-        @* State Tab *@
         <MudTabPanel Text="@AppText.Get("GameState")"
                      Icon="@Icons.Material.Rounded.AccessTimeFilled"
                      IconColor="Color.Tertiary">
@@ -209,7 +201,6 @@
                                              Class="d-flex">
                                         @if (setting.Name == s_timeSettingNames[0])
                                         {
-                                            @* Time Card *@
                                             <MudPaper Elevation="4"
                                                       Class="rounded-panel pa-4 flex-grow-1">
                                                 <MudStack Spacing="2">
@@ -227,7 +218,6 @@
                                                                          Class="mud-text-secondary">
                                                                     @AppText.Get(TextKeys.Setting(part.Name))
                                                                 </MudText>
-                                                                @* Time Part *@
                                                                 <ChangedBadge When="@GameState.IsChanged(part)"
                                                                               Class="d-block">
                                                                     <NumberField T="int?"
@@ -264,7 +254,6 @@
                             Class="fit">
                         <MudPaper Elevation="4"
                                   Class="rounded-panel panel-flush fit fill-column">
-                            @* World Object Search *@
                             <SearchField @bind-Value="_namedIntFilter"
                                          Class="mx-4 mt-4 mb-2" />
                             <MudTable T="GenericSetting"
@@ -308,7 +297,6 @@
                                                               Changed="@GameState.IsChanged(context)" />
                                     </MudTd>
                                     <MudTd Style="text-align:right">
-                                        @* Clear Value *@
                                         @if (context.IntValue is not null)
                                         {
                                             <MudIconButton Icon="@Icons.Material.Rounded.Backspace"
@@ -335,7 +323,6 @@
             </MudStack>
         </MudTabPanel>
 
-        @* Weather Tab *@
         <MudTabPanel Text="@AppText.Get("WeatherState")"
                      Icon="@Icons.Material.Rounded.WbSunny"
                      IconColor="Color.Tertiary">
@@ -344,7 +331,6 @@
                 {
                     var loaded = LoadedCalendar ?? calendar;
                     var marks = MarksOf(calendar, loaded);
-                    @* Season Panel *@
                     <MudPaper Elevation="4"
                               Class="rounded-panel pa-4 relative">
                         <ChangedDot When="@marks.Exists(mark => mark.IsNew)"
@@ -364,7 +350,6 @@
                                     @AppText.Format("DaysUntilSeasonOf", SeasonName(calendar.NextSeason), calendar.DaysLeft)
                                 </MudText>
                             </MudStack>
-                            @* Season Bar *@
                             <MudStack Row
                                       Spacing="2">
                                 @foreach (var (index, option) in s_seasons.Index())
@@ -372,7 +357,6 @@
                                     <MudStack Spacing="1"
                                               Class="flex-1"
                                               Style="@SeasonStyle(index)">
-                                        @* Season Marks *@
                                         <MudElement HtmlTag="div"
                                                     Class="season-marks">
                                             @foreach (var mark in marks.Where(candidate => candidate.Season == index))
@@ -390,7 +374,6 @@
                                             {
                                                 var picked = day;
                                                 var title = DayTitle(index, day);
-                                                @* Season Day *@
                                                 <MudElement HtmlTag="span"
                                                             Class="@DayClass(calendar, loaded, index, day)"
                                                             role="button"

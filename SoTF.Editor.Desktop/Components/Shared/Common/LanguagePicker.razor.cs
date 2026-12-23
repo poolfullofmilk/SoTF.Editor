@@ -30,7 +30,6 @@ public partial class LanguagePicker
             return;
         }
 
-        // Reloading Rebuilds Every Text Made While Loading
         AppCulture.Apply(culture);
         try
         {
@@ -38,7 +37,6 @@ public partial class LanguagePicker
         }
         catch (Exception exception)
         {
-            // The Savegame Closed Itself, The Language Still Switches
             s_logger.Error(exception, "Failed To Reload Savegame");
         }
 

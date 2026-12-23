@@ -32,7 +32,6 @@ public sealed class NpcsPageViewModel
     private readonly HashSet<int> _loadedIds = [];
     private Savegame? _loadedFrom;
 
-    // Changed Actors Are Worked Out Once Per Load
     private readonly HashSet<Actor> _changed = new(ReferenceEqualityComparer.Instance);
 
     public bool HasChanges => RemovedCount > 0 || _changed.Count > 0;
@@ -40,7 +39,6 @@ public sealed class NpcsPageViewModel
     private int RemovedCount =>
         _loadedIds.Count - AllActors.Count(actor => _loadedIds.Contains(actor.UniqueId));
 
-    // Spawned And Changed Actors By Type, Then The Removed Count
     public IEnumerable<Change> Changes =>
         AllActors
             .Where(_changed.Contains)
@@ -117,7 +115,6 @@ public sealed class NpcsPageViewModel
 
         _changed.Clear();
 
-        // Actor Changes Reload The Same Savegame, Keep The First Load
         if (!ReferenceEquals(savegame, _loadedFrom))
         {
             _loadedFrom = savegame;
@@ -159,7 +156,6 @@ public sealed class NpcsPageViewModel
             ?.GroupBy(spawner => spawner.UniqueId)
             .ToDictionary(group => group.Key, group => group.First())
             ?? [];
-        // The Newest Memory Wins
         var memoryByUniqueId = new Dictionary<int, JToken>();
         foreach (var memory in vailWorldSim["InfluenceMemory"] ?? Enumerable.Empty<JToken>())
         {
@@ -242,7 +238,6 @@ public sealed class NpcsPageViewModel
 
     private static Actor ActorOf(JToken token)
     {
-        // Read By Hand, ToObject Took 46 Ms For 2,220 Actors
         return new Actor
         {
             UniqueId = token.Value<int>("UniqueId"),
@@ -268,7 +263,6 @@ public sealed class NpcsPageViewModel
 
     private static List<Influence> InfluencesOf(JToken memory)
     {
-        // A Repeated Type Counts Once
         return
         [
             .. (memory["Influences"] ?? Enumerable.Empty<JToken>())
@@ -294,7 +288,6 @@ public sealed class NpcsPageViewModel
             return uniqueNames.First();
         }
 
-        // A Kind Or Gender Every Actor Shares Names The Group
         var key = (
             SharedValue(subActors.Select(actor => actor.ActorType?.Classification)),
             SharedValue(subActors.Select(actor => actor.ActorType?.Gender))

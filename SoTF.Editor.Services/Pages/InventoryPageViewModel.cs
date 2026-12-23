@@ -16,7 +16,6 @@ public sealed class InventoryPageViewModel
     public const string BlueprintPagePrefix = "DiscoverablePageUnlocked_";
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
-    // Blueprints, From Item Plating To Gold Armor Plater
     private static readonly int[] s_blueprintItemIds =
     [
         665,
@@ -44,7 +43,6 @@ public sealed class InventoryPageViewModel
     private readonly ItemList _itemList;
     private readonly List<InventoryItem> _unassignedItems = [];
 
-    // Each Item's Count At Load, None When Not Held
     private readonly Dictionary<InventoryItem, int?> _loadedCounts = new(
         ReferenceEqualityComparer.Instance
     );
@@ -79,7 +77,6 @@ public sealed class InventoryPageViewModel
 
     public IEnumerable<InventoryItem> Filter(string? filter, string? type, bool heldOnly)
     {
-        // One List, Held Items And Everything That Could Be Added
         var normalizedFilter = Formatter.Normalize(filter ?? "");
         return (heldOnly ? _inventory : _inventory.Concat(_unassignedItems))
             .Where(item => type == null || item.Type == type)
@@ -102,7 +99,6 @@ public sealed class InventoryPageViewModel
 
     private ChangeKind KindOf(InventoryItem item)
     {
-        // Newly Held Is Added, No Longer Held Is Removed
         if (_loadedCounts[item] is null)
         {
             return ChangeKind.Added;
@@ -160,7 +156,6 @@ public sealed class InventoryPageViewModel
                 )
             );
 
-            // Equipped Items Count One Each
             foreach (var itemBlock in playerInventory.EquippedItems ?? [])
             {
                 itemBlock.TotalCount = 1;
@@ -189,7 +184,6 @@ public sealed class InventoryPageViewModel
 
     private Item? ItemHolding(ItemBlockModel itemBlock)
     {
-        // A Count Above Max Raises The Max For This Stack
         var item = _itemList.GetItem(itemBlock.ItemId);
         if (item?.StorageMax is not { } storageMax || storageMax.Inventory >= itemBlock.TotalCount)
         {
@@ -231,7 +225,6 @@ public sealed class InventoryPageViewModel
             return false;
         }
 
-        // Only A Blueprint Added Or Removed Here Moves Its Page
         var heldItemIds = _inventory.Select(item => item.Id).ToHashSet();
         var heldAtLoad = _loadedCounts
             .Where(pair => pair.Value != null)
@@ -281,7 +274,6 @@ public sealed class InventoryPageViewModel
         return hasChanges;
     }
 
-    // An Item In Hand Stays One, Set All Skips It
     private IEnumerable<InventoryItem> CountableItems =>
         _inventory.Where(inventoryItem => !inventoryItem.IsEquipped);
 
@@ -313,7 +305,6 @@ public sealed class InventoryPageViewModel
 
     public void RemoveAllEquipped()
     {
-        // The Item In Hand Stays, Like Import Leaves It
         foreach (var inventoryItem in CountableItems.ToList())
         {
             RemoveItemFromInventory(inventoryItem);
@@ -343,7 +334,6 @@ public sealed class InventoryPageViewModel
 
     public string ExportText()
     {
-        // One Line Per Held Item: Id, Count, Then Name
         return string.Join(
             Environment.NewLine,
             _inventory
@@ -369,7 +359,6 @@ public sealed class InventoryPageViewModel
 
     public int Import(string text)
     {
-        // A Known Id And A Count, Other Lines Are Skipped
         var counts = new Dictionary<InventoryItem, int>();
         foreach (var line in text.Split('\n'))
         {
@@ -390,7 +379,6 @@ public sealed class InventoryPageViewModel
             return 0;
         }
 
-        // The File Replaces The Inventory, The Item In Hand Stays
         foreach (
             var item in _inventory
                 .Where(item => !item.IsEquipped && !counts.ContainsKey(item))

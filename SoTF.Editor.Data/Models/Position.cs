@@ -33,7 +33,6 @@ public sealed class Position(float x, float y, float z)
 
     public float GroundDistanceTo(Position other)
     {
-        // How Far Someone Walks, Heights Left Out
         var (x, z) = (X - other.X, Z - other.Z);
         return MathF.Sqrt(x * x + z * z);
     }
@@ -50,7 +49,6 @@ public sealed class Position(float x, float y, float z)
 
     public Position ForTeleport()
     {
-        // Lands A Little Above, Never Inside The Ground
         var newPos = WithoutOffset();
         newPos.YOffset = 3;
         return newPos;
@@ -58,7 +56,6 @@ public sealed class Position(float x, float y, float z)
 
     public bool HasSameCoordinates(Position other)
     {
-        // The Coordinates The Save Holds, Offset Included
         return X.Equals(other.X) && Y.Equals(other.Y) && Z.Equals(other.Z);
     }
 
@@ -78,7 +75,6 @@ public sealed class Position(float x, float y, float z)
         SpawnPattern spawnPattern
     )
     {
-        // No Space Means Everyone On The Spot
         if (space <= 0)
         {
             return [.. Enumerable.Repeat((X, Z), Math.Max(count, 1))];
@@ -97,7 +93,6 @@ public sealed class Position(float x, float y, float z)
 
     private List<(float X, float Z)> DistributeCoordinatesInGrid(int count, int space)
     {
-        // A Square Spiral Outwards From The Center
         List<(float X, float Z)> newCoordinates = [(X, Z)];
         float[] directionX = [1, 0, -1, 0];
         float[] directionZ = [0, -1, 0, 1];
@@ -144,7 +139,6 @@ public sealed class Position(float x, float y, float z)
         bool horizontal
     )
     {
-        // The Center, Then One Step Further Each Side In Turn
         return
         [
             (X, Z),
@@ -160,7 +154,6 @@ public sealed class Position(float x, float y, float z)
 
     private List<(float X, float Z)> DistributeCoordinatesInCross(int count, int space)
     {
-        // The Center, Then Right, Left, Up, Down, Ring By Ring
         return
         [
             (X, Z),
@@ -182,7 +175,6 @@ public sealed class Position(float x, float y, float z)
 
     private List<(float X, float Z)> DistributeCoordinatesInRectangle(int count, int space)
     {
-        // Points Walk The Edge Of A Square, Evenly Spaced
         var side = count * space / 4f;
         var left = X - side / 2;
         var top = Z - side / 2;
@@ -209,7 +201,6 @@ public sealed class Position(float x, float y, float z)
 
     private static bool SelfTestPasses()
     {
-        // Every Pattern Places Enough Finite Points
         var center = new Position(10, 0, 20);
         foreach (var pattern in Enum.GetValues<SpawnPattern>())
         foreach (var count in new[] { 1, 2, 3, 4, 5, 9, 17 })
@@ -226,7 +217,6 @@ public sealed class Position(float x, float y, float z)
             }
         }
 
-        // Lines And Crosses Keep Their Order, Center First
         return center
                 .DistributeCoordinates(3, 2, SpawnPattern.HorizontalLine)
                 .SequenceEqual([(10, 20), (12, 20), (8, 20), (14, 20)])

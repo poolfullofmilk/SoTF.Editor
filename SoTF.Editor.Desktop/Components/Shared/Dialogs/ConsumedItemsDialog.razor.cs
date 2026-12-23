@@ -47,7 +47,6 @@ public partial class ConsumedItemsDialog
 
     private void Apply()
     {
-        // The Ticked Rows Are The Ones Removed
         foreach (var item in _viewModel.ConsumedItems)
         {
             item.Remove = _selected.Contains(item);

@@ -13,7 +13,6 @@ namespace SoTF.Editor.Desktop.Components.Pages;
 
 public partial class Structures : EditorPageBase
 {
-    // Keep First, Then From Most Built To Gone
     private static readonly ScrewStructureModificationMode[] s_modes =
     [
         ScrewStructureModificationMode.None,
@@ -26,18 +25,14 @@ public partial class Structures : EditorPageBase
     [Inject]
     public required StructuresPageViewModel StructuresPage { get; set; }
 
-    // Page State
     private string? _filter;
     private string? _selectedName;
 
-    // All Structures Shows Until A Type Is Picked
     private bool _showAll = true;
 
-    // One Menu For Every Row, Row Selects Leaked Popovers
     private MudMenu? _modeMenu;
     private ScrewStructureWrapper? _menuStructure;
 
-    // One Row Per Structure Type, By Category Then Name
     private List<StructureType> FilteredTypes()
     {
         return
@@ -59,7 +54,6 @@ public partial class Structures : EditorPageBase
         ];
     }
 
-    // Only A Shown Type, A Search Can Hide It
     private List<ScrewStructureWrapper>? ShownIn(List<StructureType> types)
     {
         return _showAll
@@ -73,7 +67,6 @@ public partial class Structures : EditorPageBase
     {
         base.OnInitialized();
 
-        // The Map Opens On A Structure's Own Type
         if (StructuresPage.FocusName is { } name)
         {
             _showAll = false;
@@ -103,7 +96,6 @@ public partial class Structures : EditorPageBase
             _ = structure.Origin == ScrewStructureOrigin.Finished ? built++ : unfinished++;
         }
 
-        // A Count Of None Says Nothing, So It Stays Out
         return Formatter.JoinParts(
             built > 0 ? AppText.Format("StructureCountBuilt", built) : null,
             unfinished > 0 ? AppText.Format("StructureCountUnfinished", unfinished) : null
@@ -117,7 +109,6 @@ public partial class Structures : EditorPageBase
             return AppText.Get("Built");
         }
 
-        // How Far Along, Or Just Pieces For Unknown Costs
         return wrapper.PctDone < 0
             ? AppText.Format("UnfinishedAdded", wrapper.Added)
             : AppText.Format(
@@ -135,7 +126,6 @@ public partial class Structures : EditorPageBase
             return null;
         }
 
-        // A Greyed Mode Says Why, Ziplines Change On The Map
         return AppText.Get(
             wrapper.ScrewStructure?.Id == ZiplineManager.ZiplineTypeId
                 ? "ZiplinesOnMap"
@@ -145,7 +135,6 @@ public partial class Structures : EditorPageBase
 
     private static Color StateColor(ScrewStructureWrapper wrapper)
     {
-        // Unknown, Barely Started, Under Way, Done
         return wrapper.PctDone switch
         {
             -1 => Color.Default,
@@ -178,7 +167,6 @@ public partial class Structures : EditorPageBase
 
     private async Task OpenModesAsync(MouseEventArgs args, ScrewStructureWrapper wrapper)
     {
-        // The Menu Opens Where The Row Was Clicked
         _menuStructure = wrapper;
         if (_modeMenu is { } modeMenu)
         {

@@ -8,7 +8,6 @@ public sealed class SaveDataWrapper(JToken parent)
 {
     private readonly Dictionary<string, JToken> _jsonStringNodes = [];
 
-    // Nested Documents As Loaded, Parsed Only Once Compared Or Restored
     private readonly Dictionary<string, string> _loadedTexts = [];
     private readonly Dictionary<string, JToken> _loadedNodes = [];
     private readonly HashSet<string> _modified = [];
@@ -17,7 +16,6 @@ public sealed class SaveDataWrapper(JToken parent)
 
     public SaveDataWrapper Copy()
     {
-        // Edited Documents Cloned, The Loaded Ones Are Never Changed
         var copy = new SaveDataWrapper(Parent.DeepClone());
         foreach (var (selector, node) in _jsonStringNodes)
         {
@@ -51,7 +49,6 @@ public sealed class SaveDataWrapper(JToken parent)
             return token;
         }
 
-        // Nested Json Is Parsed Once, Edits Change That Copy
         var text = token.ToString();
         var parsed = JToken.Parse(text);
         _jsonStringNodes.Add(selector, parsed);
@@ -61,7 +58,6 @@ public sealed class SaveDataWrapper(JToken parent)
 
     private JToken? Loaded(string selector)
     {
-        // Parsed On First Need, Cloning At Load Cost 100 Ms
         if (
             !_loadedNodes.TryGetValue(selector, out var loaded)
             && _loadedTexts.TryGetValue(selector, out var text)
@@ -81,7 +77,6 @@ public sealed class SaveDataWrapper(JToken parent)
 
     public bool Replace(string selector, JToken document)
     {
-        // A Whole Document From Elsewhere, Like A Copied Player
         if (GetJsonBasedToken(selector) is not { } current)
         {
             return false;
@@ -102,7 +97,6 @@ public sealed class SaveDataWrapper(JToken parent)
 
     public void Revert(string selector)
     {
-        // Only Pages That Read The Document Again Afterwards
         if (Loaded(selector) is { } loaded)
         {
             _jsonStringNodes[selector] = loaded.DeepClone();
@@ -131,7 +125,6 @@ public sealed class SaveDataWrapper(JToken parent)
     {
         foreach (var key in _modified.Where(IsChanged))
         {
-            // A Token Edited In Place Is Already In The Parent
             if (_jsonStringNodes.TryGetValue(key, out var node))
             {
                 Parent.SelectToken(key)?.Replace(SaveJson.Serialize(node));
@@ -141,7 +134,6 @@ public sealed class SaveDataWrapper(JToken parent)
 
     private bool IsChanged(string selector)
     {
-        // A Token Edited In Place Has No Copy, It Counts
         return Loaded(selector) is not { } loaded
             || !JToken.DeepEquals(loaded, _jsonStringNodes[selector]);
     }

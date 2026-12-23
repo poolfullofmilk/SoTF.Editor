@@ -15,7 +15,6 @@ public sealed class ArmorPageViewModel
         ReferenceEqualityComparer.Instance
     );
 
-    // Loaded Pieces By Strength, Added Ones Join The End
     private readonly Dictionary<ArmourData, int> _rank = new(ReferenceEqualityComparer.Instance);
     private readonly ItemList _itemList;
     private readonly InventoryPageViewModel _inventoryPage;
@@ -36,13 +35,11 @@ public sealed class ArmorPageViewModel
     public IEnumerable<ArmourData> Armour =>
         _armour.OrderBy(armourData => _rank.GetValueOrDefault(armourData, int.MaxValue));
 
-    // A Move Through The Backpack Ties This To The Inventory
     public bool MovedThroughInventory { get; private set; }
     public List<Item> ArmourTypes { get; }
 
     public bool HasChanges => _loaded.Count != _armour.Count || _armour.Any(IsChanged);
 
-    // Removed, Added And Changed Pieces Alike
     public IEnumerable<Change> Changes =>
         _loaded
             .Keys.Where(armourData => !_armour.Contains(armourData))
@@ -58,7 +55,6 @@ public sealed class ArmorPageViewModel
 
     public bool IsChanged(ArmourData armourData)
     {
-        // A Piece Added Since The Load Was Never Remembered
         return !_loaded.TryGetValue(armourData, out var loaded) || loaded != ValueOf(armourData);
     }
 
@@ -80,13 +76,11 @@ public sealed class ArmorPageViewModel
         return (armourData.Id, armourData.ArmourPiece.RemainingArmourpoints, armourData.Slot);
     }
 
-    // Empty Slots, In The Order The Game Fills Them
     public IEnumerable<int> FreeSlots =>
         PlayerArmourSystemModel.ArmorSlots.Where(slot =>
             _armour.TrueForAll(armourData => armourData.Slot != slot)
         );
 
-    // Backpack Armour, And Armour Worn From It Since The Load
     public IEnumerable<InventoryItem> InventoryArmour =>
         _inventoryPage
             .Filter(null, null, false)
@@ -96,7 +90,6 @@ public sealed class ArmorPageViewModel
             )
             .OrderBy(item => item.Item?.Durability?.Default ?? 0);
 
-    // Types The Backpack Does Not Hold Yet, Its Own Included
     public IEnumerable<Item> TypesFor(InventoryItem item)
     {
         return ArmourTypes.Where(type =>
@@ -107,7 +100,6 @@ public sealed class ArmorPageViewModel
 
     public void ChangeType(InventoryItem item, Item? type)
     {
-        // The Whole Stack Turns Into The Other Type
         if (
             type == null
             || type.Id == item.Id
@@ -151,7 +143,6 @@ public sealed class ArmorPageViewModel
 
     private void Add(Item type)
     {
-        // A New Or Worn Piece Starts At Its Default Durability
         _armour.Add(
             new ArmourData(
                 new ArmourPieceModel
@@ -167,7 +158,6 @@ public sealed class ArmorPageViewModel
 
     public void DeleteFromInventory(InventoryItem item)
     {
-        // Gone For Good, Only The Inventory Changes
         if (_inventoryPage.IsHeld(item))
         {
             TakeOneFrom(item);
@@ -188,7 +178,6 @@ public sealed class ArmorPageViewModel
 
     public bool CanMoveToInventory(ArmourData armourData)
     {
-        // The Backpack Needs Room For One More
         return _inventoryPage.ItemOf(armourData.Id) is { } item
             && (!_inventoryPage.IsHeld(item) || item.TotalCount < item.Max);
     }

@@ -28,7 +28,6 @@ public sealed class FollowerState
 
     public bool IsMarkedDead { get; set; }
 
-    // Read On Every Render, So It Follows The Language
     public string Status =>
         State switch
         {

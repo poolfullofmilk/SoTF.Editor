@@ -12,7 +12,6 @@ namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
 public partial class EditActorDialog
 {
-    // Who It Reaches, Widest Last
     private static readonly Selection[] s_selections =
     [
         new(0, "ApplyToThis"),
@@ -61,7 +60,6 @@ public partial class EditActorDialog
 
     private int MatchCount => CountFor(_viewModel.ActorSelection);
 
-    // A Filter Shows Only Where It Changes Who Is Reached
     private bool ShowsSameArea => _viewModel.LimitsToSameArea(_viewModel.ActorSelection);
     private bool ShowsSkipFollowers => _viewModel.CanSkipFollowers(_viewModel.ActorSelection);
 
@@ -70,7 +68,6 @@ public partial class EditActorDialog
             actor.SpawnerId != null && Reaches(actor, _viewModel.ActorSelection)
         );
 
-    // The Game's Own Kelvin And Virginia Stay, As On Followers
     private bool RemovesGameFollower =>
         NpcsPage.AllActors.Any(actor =>
             Reaches(actor, _viewModel.ActorSelection)
@@ -119,7 +116,6 @@ public partial class EditActorDialog
             : [];
     }
 
-    // The Actor's Graph Mask Names Two Caves
     private bool NeedsCave =>
         _viewModel.ModifyOptions.TeleportMode == ActorTeleport.PlayerToNpc
         && _caveChoices.Count > 0;
@@ -128,7 +124,6 @@ public partial class EditActorDialog
 
     private int CountFor(short selection)
     {
-        // The Change's Own Rule, Counted On Loaded Actors
         return NpcsPage.AllActors.Count(actor => Reaches(actor, selection));
     }
 
@@ -147,7 +142,6 @@ public partial class EditActorDialog
     {
         _viewModel.ActorSelection = selection;
 
-        // A Hidden Switch Changes Nothing
         if (!ReachesSpawner)
         {
             _viewModel.ModifyOptions.RemoveSpawner = false;

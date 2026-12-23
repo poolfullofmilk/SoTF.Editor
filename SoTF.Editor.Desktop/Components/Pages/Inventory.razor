@@ -7,7 +7,6 @@
                 Class="fit">
             <TitleContent>
                 <MudSpacer />
-                @* Add All *@
                 <MudButton Variant="Variant.Text"
                            Size="Size.Small"
                            Disabled="@(!InventoryPage.HasUnassignedItems())"
@@ -15,7 +14,6 @@
                            StartIcon="@Icons.Material.Rounded.PlaylistAdd">
                     @AppText.Get("AddAll")
                 </MudButton>
-                @* Set All Min *@
                 <MudButton Variant="Variant.Text"
                            Size="Size.Small"
                            Disabled="@(!InventoryPage.CanSetAllToMin())"
@@ -23,7 +21,6 @@
                            StartIcon="@Icons.Material.Rounded.KeyboardDoubleArrowDown">
                     @AppText.Get("SetAllToMin")
                 </MudButton>
-                @* Set All Max *@
                 <MudButton Variant="Variant.Text"
                            Size="Size.Small"
                            Disabled="@(!InventoryPage.CanSetAllToMax())"
@@ -31,7 +28,6 @@
                            StartIcon="@Icons.Material.Rounded.KeyboardDoubleArrowUp">
                     @AppText.Get("SetAllToMax")
                 </MudButton>
-                @* Remove All *@
                 <MudButton Variant="Variant.Text"
                            Color="Color.Error"
                            Size="Size.Small"
@@ -40,7 +36,6 @@
                            StartIcon="@Icons.Material.Rounded.DeleteSweep">
                     @AppText.Get("RemoveAll")
                 </MudButton>
-                @* Import Export Menu *@
                 <Tooltip Text="@AppText.Get("ImportExport")"
                          RootClass="d-flex">
                     <MudMenu Icon="@Icons.Material.Rounded.ImportExport"
@@ -49,22 +44,18 @@
                              Dense
                              AnchorOrigin="Origin.BottomRight"
                              TransformOrigin="Origin.TopRight">
-                        @* Export *@
                         <MudMenuItem Icon="@Icons.Material.Rounded.FileDownload"
                                      Label="@AppText.Get("Export")"
                                      Disabled="@(!InventoryPage.HasInventoryItems())"
                                      OnClick="Export" />
-                        @* Import *@
                         <MudMenuItem Icon="@Icons.Material.Rounded.FileUpload"
                                      Label="@AppText.Get("Import")"
                                      OnClick="ImportAsync" />
                         <MudDivider />
-                        @* Save Loadout *@
                         <MudMenuItem Icon="@Icons.Material.Rounded.BookmarkAdd"
                                      Label="@AppText.Get("SaveLoadout")"
                                      Disabled="@(!InventoryPage.HasInventoryItems())"
                                      OnClick="SaveLoadout" />
-                        @* Loadouts *@
                         @foreach (var loadout in _loadouts)
                         {
                             <MudMenuItem Icon="@Icons.Material.Rounded.Bookmark"
@@ -81,9 +72,7 @@
                               AlignItems="AlignItems.Center"
                               Spacing="4"
                               Class="pa-4 pb-2">
-                        @* Item Search *@
                         <SearchField @bind-Value="_filter" />
-                        @* Category *@
                         <RoundedSelect T="Category"
                                        Variant="Variant.Outlined"
                                        @bind-Value="_category"
@@ -98,7 +87,6 @@
                                 <MudSelectItem Value="category">@category.TypeRendered</MudSelectItem>
                             }
                         </RoundedSelect>
-                        @* Held Only *@
                         <MudSwitch T="bool"
                                    @bind-Value="_heldOnly"
                                    Color="Color.Info"
@@ -137,7 +125,6 @@
                                                Highlight="@_filter" />
                                 </MudTd>
                                 <MudTd>
-                                    @* Count *@
                                     <ChangedBadge When="@InventoryPage.IsChanged(context)"
                                                   Class="d-inline-block">
                                         <NumberField T="int"
@@ -150,11 +137,9 @@
                                     </ChangedBadge>
                                 </MudTd>
                                 <MudTd Style="text-align:right">
-                                    @* Max Button *@
                                     <MaxButton Max="context.Max"
                                                Disabled="@(context.IsEquipped || context.TotalCount >= context.Max)"
                                                OnClick="context.SetToMax" />
-                                    @* Remove Button *@
                                     <MudIconButton Icon="@Icons.Material.Rounded.Delete"
                                                    aria-label="@AppText.Get("Remove")"
                                                    title="@AppText.Get("Remove")"
@@ -176,7 +161,6 @@
                                                 Centered />
                                 </MudTd>
                                 <MudTd Style="text-align:right">
-                                    @* Add Button *@
                                     <MudIconButton Icon="@Icons.Material.Rounded.AddCircle"
                                                    aria-label="@AppText.Get("AddToInventory")"
                                                    title="@AppText.Get("AddToInventory")"

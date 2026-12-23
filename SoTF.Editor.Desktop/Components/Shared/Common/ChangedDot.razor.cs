@@ -7,11 +7,9 @@ public partial class ChangedDot
     [Parameter]
     public bool When { get; set; }
 
-    // A Lone Dot In A Cell Sits Centered
     [Parameter]
     public bool Centered { get; set; }
 
-    // On An Input's Corner, Or A Card's Corner
     [Parameter]
     public bool Corner { get; set; }
 

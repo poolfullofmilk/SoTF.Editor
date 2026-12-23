@@ -7,7 +7,6 @@ public partial class DetailsSection
     [Parameter]
     public required string Title { get; set; }
 
-    // A Joined Save Greys The Buttons, The Chip Says Why
     [Parameter]
     public bool HostOnly { get; set; }
 

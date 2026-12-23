@@ -15,7 +15,6 @@ public sealed class EditActorViewModel
         ModifyOptions.ActorEnergy = Actor.Stats?.GetValueOrDefault("Energy", 100f) ?? 100f;
         ModifyOptions.ActorHealth = Actor.Stats?.GetValueOrDefault("Health", 100f) ?? 100f;
 
-        // Copies, So Closing Without Apply Leaves The Actor Untouched
         Influences =
         [
             .. (actor.Influences ?? []).Select(influence => new Influence
@@ -28,7 +27,6 @@ public sealed class EditActorViewModel
         ];
     }
 
-    // This Actor, Its Family, Its Type Or Everyone
     public short ActorSelection { get; set; }
 
     public ActorModificationMode ModificationMode { get; set; } = ActorModificationMode.Modify;
@@ -45,10 +43,8 @@ public sealed class EditActorViewModel
 
     public List<ActorType> AllActorTypes { get; }
 
-    // Family Zero Means None, Matching It Meant Every Loner
     public bool HasFamily => Actor.FamilyId is not (null or 0);
 
-    // Kelvin Or Virginia Reach Their Copies, Filters Guard Others
     public bool IsFollower =>
         Actor.TypeId is Constants.Actors.KelvinTypeId or Constants.Actors.VirginiaTypeId;
 
@@ -59,7 +55,6 @@ public sealed class EditActorViewModel
 
     public bool CanSkipFollowers(short selection)
     {
-        // Only Everyone Reaches Kelvin Or Virginia From Another Actor
         return selection == 3 && !IsFollower;
     }
 
@@ -71,7 +66,6 @@ public sealed class EditActorViewModel
         short? selection = null
     )
     {
-        // Followers And Other Areas Skipped When Asked, Never Itself
         var selected = selection ?? ActorSelection;
         var isSelf = uniqueId == Actor.UniqueId;
         if (
@@ -130,7 +124,6 @@ public sealed class ModifyOptions
 
     private static bool ShouldUpdate(ref float? original, float value)
     {
-        // Written Only While Off The Loaded Value
         original ??= value;
         return Math.Abs(original.Value - value) >= 0.01;
     }
@@ -141,7 +134,6 @@ public sealed class ModifyOptions
 
     public ActorTeleport TeleportMode { get; set; }
 
-    // The Player's Cave Where The Actor's Graph Mask Names Two
     public Area? PlayerArea { get; set; }
 
     public bool UpdateEnergy { get; private set; }

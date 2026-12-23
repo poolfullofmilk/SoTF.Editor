@@ -9,7 +9,6 @@
 
             @if (_viewModel.Landing.FarHeightSourceMetres is { } metres)
             {
-                @* Guessed Height Warning *@
                 <MudAlert Severity="Severity.Warning"
                           Icon="@Icons.Material.Rounded.Warning"
                           Dense
@@ -19,7 +18,6 @@
                 </MudAlert>
             }
 
-            @* Teleport Section *@
             <MudPaper Elevation="0"
                       Class="inset rounded-panel pa-4">
                 <MudGrid Spacing="2">
@@ -45,7 +43,6 @@
 
             @if (_viewModel.AreaChoices.Count > 0)
             {
-                @* Cave Section *@
                 <MudPaper Elevation="0"
                           Class="inset rounded-panel pa-4">
                     <MudStack Spacing="3">
@@ -54,7 +51,6 @@
                                  Class="mud-text-secondary">
                             @AppText.Get("PickCaveText")
                         </MudText>
-                        @* Cave Choices *@
                         <MudButtonGroup OverrideStyles="false"
                                         Size="Size.Small"
                                         Class="setting-choices">
@@ -75,7 +71,6 @@
     </DialogContent>
     <DialogActions>
         <MudSpacer />
-        @* Teleport Button *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    StartIcon="@Icons.Material.Rounded.NearMe"

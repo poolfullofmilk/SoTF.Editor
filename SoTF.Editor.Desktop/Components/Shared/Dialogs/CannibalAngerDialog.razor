@@ -9,7 +9,6 @@
                      Class="mud-text-secondary">
                 @AppText.Get("CannibalAngerDialogText")
             </MudText>
-            @* Anger Level *@
             <MudSlider T="int"
                        @bind-Value="_level"
                        Min="0"
@@ -31,7 +30,6 @@
         </MudStack>
     </DialogContent>
     <DialogActions>
-        @* Apply Button *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    Disabled="@(_mood?.Changes(_level) != true)"

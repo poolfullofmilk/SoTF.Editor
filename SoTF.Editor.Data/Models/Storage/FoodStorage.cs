@@ -7,7 +7,6 @@ namespace SoTF.Editor.Data.Models.Storage;
 public sealed class FoodStorage(StorageDefinition definition, ItemList itemList, int index)
     : BaseStorage(definition, itemList, index)
 {
-    // Empty Racks Fill Up With Dried Fish
     private const int DefaultItemIdForUnselectedSlot = 436;
     private const int DefaultVariantForUnselectedSlot = 4;
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
@@ -30,7 +29,6 @@ public sealed class FoodStorage(StorageDefinition definition, ItemList itemList,
                 continue;
             }
 
-            // Every Unique Item Is One Rack Slot
             foreach (var uniqueItem in itemBlock.UniqueItems)
             {
                 if (currentSlot >= Slots.Count)
@@ -78,7 +76,6 @@ public sealed class FoodStorage(StorageDefinition definition, ItemList itemList,
 
     public override StorageSaveData ToStorageSaveData()
     {
-        // One Item Block Per Food, One Unique Item Per Slot
         var storageBlock = new StorageBlock();
         foreach (
             var group in Slots
@@ -123,7 +120,6 @@ public sealed class FoodStorage(StorageDefinition definition, ItemList itemList,
                 }
             )
             .Select(module =>
-                // Only Another Food State Swaps The Module, Its Timer Stays
                 module is FoodSpoilStorageModule foodModule
                 && chosenFoodModule != null
                 && !foodModule.IsEqualTo(chosenFoodModule)

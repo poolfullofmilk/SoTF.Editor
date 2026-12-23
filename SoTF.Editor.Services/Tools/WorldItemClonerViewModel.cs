@@ -9,7 +9,6 @@ namespace SoTF.Editor.Services.Tools;
 
 public sealed class WorldItemClonerViewModel(Savegame savegame)
 {
-    // Items That Clone, By The Item Id A Clone Carries
     private static readonly Dictionary<int, WorldItemType> s_typesByItemId = new()
     {
         [626] = WorldItemType.HangGlider,
@@ -91,7 +90,6 @@ public sealed class WorldItemClonerViewModel(Savegame savegame)
 
     private static WorldItemType TypeOf(JToken worldItemState)
     {
-        // The Item Id Wins, Else The Second Name Part
         if (
             worldItemState["ItemId"]?.Value<int>() is { } itemId
             && s_typesByItemId.TryGetValue(itemId, out var typeByItemId)
@@ -119,7 +117,6 @@ public sealed class WorldItemClonerViewModel(Savegame savegame)
             return AppText.Get("NothingToRemove");
         }
 
-        // Only Clones Go, The Original Stays
         var clones = worldItemStates
             .Where(worldItemState =>
                 TypeOf(worldItemState) == selectedType && IsRuntimeCreated(worldItemState)
@@ -152,7 +149,6 @@ public sealed class WorldItemClonerViewModel(Savegame savegame)
             return AppText.Get("NothingToMove");
         }
 
-        // A Radio Has No Name, Others Get A Fresh One
         var objectNameId = selectedType == WorldItemType.Radio ? "" : Guid.NewGuid().ToString();
         worldItemStates.Add(
             new JObject

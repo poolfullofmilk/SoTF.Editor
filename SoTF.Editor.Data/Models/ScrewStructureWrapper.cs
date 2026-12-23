@@ -7,7 +7,6 @@ namespace SoTF.Editor.Data.Models;
 
 public sealed class ScrewStructureWrapper
 {
-    // What Was Loaded, So Setting None Undoes A Type Change
     private readonly ScrewStructure? _loadedStructure;
     private readonly int _loadedAdded;
     private ScrewStructureModificationMode _modificationMode = ScrewStructureModificationMode.None;
@@ -61,7 +60,6 @@ public sealed class ScrewStructureWrapper
 
     public ImmutableSortedSet<ScrewStructureModificationMode> ModificationModes { get; }
 
-    // Changed Once A Mode Or A New Type Is Picked
     public bool IsChanged =>
         _modificationMode != ScrewStructureModificationMode.None || ChangedTypeId != null;
 
@@ -74,7 +72,6 @@ public sealed class ScrewStructureWrapper
     public string Category => ScrewStructure?.CategoryName ?? AppText.Get("Unknown");
     public int BuildCost => ScrewStructure?.BuildCost ?? -1;
 
-    // Free Structures Cost Nothing, Never A Negative Count
     public int AlmostFinishedAdded => Math.Max(0, BuildCost - 1);
 
     public int PctDone =>
@@ -82,7 +79,6 @@ public sealed class ScrewStructureWrapper
 
     public string PctDonePrintable => Printable(PctDone);
 
-    // What A Save Would Write, Null While Unchanged
     public int? NewPctDone
     {
         get
@@ -156,7 +152,6 @@ public sealed class ScrewStructureWrapper
 
     public bool CanChangeType()
     {
-        // A Type Change Writes An Almost Finished Structure
         return ModificationModes.Contains(ScrewStructureModificationMode.AlmostFinish);
     }
 

@@ -23,7 +23,6 @@ public sealed class PoiLoader(
     private readonly AreaMaskManager _areaMaskManager = gameData.AreaManager;
     private readonly ItemList _items = gameData.Items;
 
-    // Static Points Never Change, Parsed Once Instead Of Every Visit
     private readonly Dictionary<string, RawPoiGroup> _rawPois = SaveJson.DeserializeFromString<
         Dictionary<string, RawPoiGroup>
     >(ResourceFile.Read("Pois.json")) ?? [];
@@ -52,7 +51,6 @@ public sealed class PoiLoader(
             ?.Teleport.ToPosition(_areaMaskManager);
     }
 
-    // An Item Lying Where The Description Says
     public Position? ItemPositionAt(string description)
     {
         return _rawItemPois
@@ -61,10 +59,8 @@ public sealed class PoiLoader(
             ?.Teleport.ToPosition(_areaMaskManager);
     }
 
-    // Owned Items, The Map Rebuilds When They Change
     public HashSet<int> OwnedItemIds()
     {
-        // A Weapon Mod Counts As Owned, Found By Its Hash
         var itemIdsByModHash = new Dictionary<int, int>();
         foreach (var item in _items)
         {
@@ -98,7 +94,6 @@ public sealed class PoiLoader(
             }
         }
 
-        // A Worn Rebreather Counts As Owned
         inventoryItems.UnionWith(playerPageViewModel.WornItemIds);
         return inventoryItems;
     }
@@ -140,7 +135,6 @@ public sealed class PoiLoader(
 
     private IEnumerable<PoiGroup> LoadRawPois(HashSet<int> inventoryItems)
     {
-        // Every Group In Pois Json Is A Static Place
         foreach (var group in _rawPois.Values)
         {
             var isCaveOrBunker = group.Type is PoiGroupType.Bunkers or PoiGroupType.Caves;
@@ -175,7 +169,6 @@ public sealed class PoiLoader(
 
     public List<IPoiGrouper> BuildPoiGroups(Savegame? savegame, HashSet<int> ownedItemIds)
     {
-        // A Joined Save Has No Actors Or Structures
         var poiGroups = new[]
         {
             new PoiGroupCollection(
@@ -222,7 +215,6 @@ public sealed class PoiLoader(
         return [.. poiGroups.OrderBy(group => group.Title)];
     }
 
-    // Each Line Shows Both Anchors And The Line Between
     public static PoiGroup ZiplineGroup(IEnumerable<ZiplinePoi> ziplines)
     {
         return new PoiGroup(
@@ -236,7 +228,6 @@ public sealed class PoiLoader(
 
     private List<PoiGroup> GetActorPois()
     {
-        // Followers Show At Start, Other Actors Start Hidden
         var actorPois = npcsPageViewModel
             .AllActors.Select(actor => new ActorPoi(actor)
             {

@@ -15,7 +15,6 @@ public abstract class EditorPageBase : ComponentBase, IHandleEvent, IDisposable
 
     protected bool HasSavegame => MainViewModel.SelectedSavegame != null;
 
-    // Pages Whose Events Edit Nothing Skip The Menu
     protected virtual bool EditsSavegame => true;
 
     protected override void OnInitialized()
@@ -30,7 +29,6 @@ public abstract class EditorPageBase : ComponentBase, IHandleEvent, IDisposable
 
     async Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem callback, object? argument)
     {
-        // After Every Edit The Menu Dots Follow Too
         var task = callback.InvokeAsync(argument);
         StateHasChanged();
         await task;
@@ -46,7 +44,6 @@ public abstract class EditorPageBase : ComponentBase, IHandleEvent, IDisposable
 
     private void OnChanged()
     {
-        // Loads And Saves Arrive From Any Thread
         _ = InvokeAsync(StateHasChanged);
     }
 

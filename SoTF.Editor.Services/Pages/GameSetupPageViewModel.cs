@@ -24,7 +24,6 @@ public sealed class GameSetupPageViewModel
     private const string NameKey = "Name";
     private const string SettingTypeKey = "SettingType";
 
-    // The Settings The Editor Knows, Each With Its Value Type
     private static readonly Dictionary<string, int> s_settingTypes = new()
     {
         { GameSetupKeys.Mode, SettingTypeString },
@@ -100,7 +99,6 @@ public sealed class GameSetupPageViewModel
         TValue fallback
     )
     {
-        // A Lacked Setting Back At Its Default Stays Out
         if (!loaded.ContainsKey(key) && Equals(value, fallback))
         {
             current.Remove(key);
@@ -118,7 +116,6 @@ public sealed class GameSetupPageViewModel
 
     public void ResetSettings(IEnumerable<string> keys)
     {
-        // A Setting The Save Lacks Reads As Its Default
         foreach (var key in keys)
         {
             _stringSettings.Remove(key);
@@ -128,7 +125,6 @@ public sealed class GameSetupPageViewModel
 
     public void ApplyPreset(string mode)
     {
-        // A Preset Fills Every Setting, Custom Keeps Them Editable
         SelectedMode = mode;
         PrepareSettingsBeforeMerge();
         if (mode == CreativeGameMode)
@@ -217,7 +213,6 @@ public sealed class GameSetupPageViewModel
 
                     break;
                 case SettingTypeBool:
-                    // The Game Leaves Out A False Value
                     _boolSettings[name] = SettingEntry.ReadBool(setting) ?? false;
                     break;
             }
@@ -237,7 +232,6 @@ public sealed class GameSetupPageViewModel
         PrepareSettingsBeforeMerge();
         var hasChanges = Merge(savegame);
 
-        // A Setup Without A Mode Keeps Its Game Type
         if (!_stringSettings.TryGetValue(GameSetupKeys.Mode, out var mode))
         {
             return hasChanges;
@@ -255,7 +249,6 @@ public sealed class GameSetupPageViewModel
             return;
         }
 
-        // A Preset Mode Keeps Only Its Own Settings
         foreach (
             var key in _stringSettings
                 .Keys.Where(key => key is not (GameSetupKeys.Uid or GameSetupKeys.Mode))
@@ -327,7 +320,6 @@ public sealed class GameSetupPageViewModel
 
         foreach (var setting in settings)
         {
-            // Settings The Editor Does Not Know Stay In The Save
             if (
                 setting[NameKey]?.Value<string>() is not { } name
                 || name.Length == 0
@@ -349,12 +341,10 @@ public sealed class GameSetupPageViewModel
             }
             else
             {
-                // Back To Its Default, So It Leaves The Save
                 hasChanges = true;
             }
         }
 
-        // Known Settings Are Written Fresh As Name, Type And Value
         foreach (var (key, value) in _stringSettings)
         {
             hasChanges |= !existingSettings.Contains(key);

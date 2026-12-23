@@ -11,7 +11,6 @@ public static class FileTransaction
         IReadOnlyList<string> removals
     )
     {
-        // New Files Go To Names Only This Commit Owns
         var staged = new List<(string Temporary, string Target, bool Replaces)>();
         try
         {
@@ -28,7 +27,6 @@ public static class FileTransaction
             throw;
         }
 
-        // One File At A Time, Old Ones Kept Aside
         var done = new List<(string Target, string? Aside)>();
         try
         {
@@ -36,14 +34,12 @@ public static class FileTransaction
             {
                 if (replaces)
                 {
-                    // A Replaced File Gone Since Loading Fails Here
                     var aside = OwnedName(target, "replaced");
                     done.Add((target, aside));
                     File.Replace(temporary, target, aside);
                 }
                 else
                 {
-                    // A New File Never Lands On One That Appeared Meanwhile
                     File.Move(temporary, target);
                     done.Add((target, null));
                 }
@@ -68,7 +64,6 @@ public static class FileTransaction
 
     public static void ReplaceSingle(string target, bool mustExist, Action<string> write)
     {
-        // One Rename Swaps It, The Name Never Points At Nothing
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
         var temporary = OwnedName(target, "staged");
         try
@@ -90,13 +85,11 @@ public static class FileTransaction
 
     private static string OwnedName(string path, string purpose)
     {
-        // A Fresh Id Matches No Save, Backup Or Older File
         return $"{path}.{Guid.NewGuid():N}.{purpose}";
     }
 
     private static void RollBack(List<(string Target, string? Aside)> done, Exception failure)
     {
-        // Newest First, Every Step Tried Even After One Fails
         var failures = new List<Exception>();
         var kept = new List<string>();
         foreach (var (target, aside) in Enumerable.Reverse(done))
@@ -122,7 +115,6 @@ public static class FileTransaction
 
         if (failures.Count > 0)
         {
-            // The Aside Files Stay, The Message Maps Each Back
             s_logger.Error(
                 failures[0],
                 $"Failed To Undo A Partial Write: {string.Join("; ", kept)}"
@@ -145,7 +137,6 @@ public static class FileTransaction
             catch (Exception exception)
                 when (exception is IOException or UnauthorizedAccessException)
             {
-                // A Leftover Never Hides What Already Happened
                 s_logger.Warn(exception, $"Failed To Remove {Path.GetFileName(path)}");
             }
         }

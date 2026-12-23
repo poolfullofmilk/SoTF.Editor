@@ -21,7 +21,6 @@ public partial class CannibalAngerDialog
 
     protected override void OnInitialized()
     {
-        // Starts Where They Stand
         _mood = MainViewModel.ReadCannibalMood();
         _level = Math.Clamp(_mood?.Average ?? 0, 0, 100);
     }

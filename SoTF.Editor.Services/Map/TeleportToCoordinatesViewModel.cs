@@ -15,7 +15,6 @@ public sealed class TeleportToCoordinatesViewModel
         _areas = areas;
         Areas = [.. areas.GetAllAreas()];
 
-        // Starts Where The Player Stands, So Nothing Would Change Yet
         var position = player.PlayerState.Pos;
         (X, Y, Z, Area) = (position.X, position.Y, position.Z, position.Area);
     }
@@ -32,7 +31,6 @@ public sealed class TeleportToCoordinatesViewModel
 
     public string Pasted { get; private set; } = "";
 
-    // Pasted Text That Holds No Position
     public bool PasteFailed { get; private set; }
 
     public Position Target => new(X, Y, Z) { Area = Area };
@@ -41,7 +39,6 @@ public sealed class TeleportToCoordinatesViewModel
 
     public void Paste(string? text)
     {
-        // A Copied Position Fills Every Field, Its Area Included
         Pasted = text ?? "";
         PasteFailed = false;
         if (string.IsNullOrWhiteSpace(text))

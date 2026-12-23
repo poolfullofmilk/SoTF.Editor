@@ -22,7 +22,6 @@ public class PoiGroup(
 
     public HashSet<IPoi> Pois { get; } = [.. pois];
 
-    // Two Anchors And A Line Count As One Zipline
     public int Count =>
         GroupType == PoiGroupType.ZipLines ? Pois.Count(poi => poi is ZiplinePoi) : Pois.Count;
     public string? Icon { get; } = icon;

@@ -14,13 +14,11 @@ public partial class Storage : EditorPageBase
     [Inject]
     public required StoragePageViewModel StoragePage { get; set; }
 
-    // Batch Fill Draft
     private ItemWrapper? _fillItem;
     private int _fillCount = 1;
 
     private string? _filter;
 
-    // One Menu For Every Slot, A Select Each Cost Popovers
     private MudMenu? _slotMenu;
     private StoredItem? _menuSlot;
 
@@ -28,13 +26,11 @@ public partial class Storage : EditorPageBase
     {
         base.OnInitialized();
 
-        // The First Storage Shows Until Another Is Picked
         StoragePage.SelectedStorage ??= StoragePage
             .StorageCollections.FirstOrDefault()
             ?.Storages.FirstOrDefault();
     }
 
-    // A Matching Type Shows Whole, Otherwise Only Its Matching Storages
     private List<(string Title, List<IStorage> Storages)> FilteredCollections()
     {
         return
@@ -58,7 +54,6 @@ public partial class Storage : EditorPageBase
         ];
     }
 
-    // Only A Shown Storage, A Search Can Hide It
     private IStorage? SelectedIn(List<(string Title, List<IStorage> Storages)> collections)
     {
         return collections.Any(group => group.Storages.Contains(StoragePage.SelectedStorage!))
@@ -68,7 +63,6 @@ public partial class Storage : EditorPageBase
 
     private async Task OpenSlotMenuAsync(MouseEventArgs args, StoredItem slot)
     {
-        // The Menu Opens Where The Slot Was Clicked
         _menuSlot = slot;
         if (_slotMenu is { } slotMenu)
         {
@@ -83,13 +77,11 @@ public partial class Storage : EditorPageBase
 
     private static string PictureOf(ItemWrapper item)
     {
-        // An Item Without A Picture Shows The Question Mark
         return string.IsNullOrEmpty(item.Item.ImageUrl)
             ? "images/icons/question-mark.svg"
             : item.Item.ImageUrl;
     }
 
-    // Arrows Finds Every Storage Holding Some
     private bool HoldsMatch(IStorage storage)
     {
         return StoragePageViewModel
@@ -101,7 +93,6 @@ public partial class Storage : EditorPageBase
 
     private void SelectStorage(IStorage storage)
     {
-        // A Fill Item Fits Only The Storage It Came From
         StoragePage.SelectedStorage = storage;
         _fillItem = null;
         _fillCount = 1;

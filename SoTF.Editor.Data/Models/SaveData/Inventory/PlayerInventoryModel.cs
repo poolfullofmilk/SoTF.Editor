@@ -19,7 +19,6 @@ public sealed record PlayerInventoryModel
             hasChanges |= ProcessEquippedItems(selectedItems, equippedItems, processedItemIds);
         }
 
-        // Goes Last, It Adds Every Item Not Processed Yet
         if (
             playerInventory.SelectToken("ItemInstanceManagerData.ItemBlocks")
             is JArray inventoryItems
@@ -41,7 +40,6 @@ public sealed record PlayerInventoryModel
         JContainer quickSelectSlots
     )
     {
-        // Hotbar Slots Of Removed Items Go Too
         var allIds = selectedItems.Select(item => item.Id).ToHashSet();
         quickSelectSlots.ReplaceAll(
             quickSelectSlots

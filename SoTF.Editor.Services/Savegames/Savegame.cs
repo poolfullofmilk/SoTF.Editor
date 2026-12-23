@@ -32,7 +32,6 @@ public partial class Savegame
         return new Savegame(FullPath, Id, savegameStore);
     }
 
-    // Read Once, On The Thread That Lists The Savegames
     public SavegameSummary? Summary => _summary.Value;
 
     public string FullPath { get; }
@@ -43,7 +42,6 @@ public partial class Savegame
 
     public string Name => string.IsNullOrWhiteSpace(GameName) ? JoinedGameName ?? Id : GameName;
 
-    // A Joined Game Has No Name File, Named Like Hosted
     private string? JoinedGameName =>
         IsMultiPlayerClient() && Summary is { GameType: { } gameType } summary
             ? AppText.Format(
@@ -91,11 +89,9 @@ public partial class Savegame
 
     private SavegameSummary? ReadSummary()
     {
-        // Opening Reads A Fresh Savegame, This One Only Lists
         var store = SavegameStore;
         try
         {
-            // Only Shapes The Game Writes, Anything Else Marks It Damaged
             var gameState = ObjectOf(
                 store
                     .LoadJsonRaw(SavegameStore.FileType.GameStateSaveData)
@@ -133,7 +129,6 @@ public partial class Savegame
                         or OverflowException
             )
         {
-            // A Damaged Savegame Still Lists, Opening It Shows The Error
             s_logger.Warn(exception, $"Failed To Read Summary Of {FullPath}");
             return null;
         }
@@ -141,7 +136,6 @@ public partial class Savegame
 
     private static int? IntOf(JToken? token)
     {
-        // Missing Reads As Absent, Other Types Mark The Save Damaged
         return token is null || token.Type == JTokenType.Null ? null
             : token.Type == JTokenType.Integer ? token.Value<int>()
             : throw new InvalidDataException($"Found An Unexpected {token.Path}");
@@ -163,7 +157,6 @@ public partial class Savegame
 
     private string? FindGameName()
     {
-        // The Game Renames It Each Save, The Newest One Counts
         var nameFile = Directory
             .GetFiles(FullPath, "*.name")
             .OrderByDescending(File.GetLastWriteTimeUtc)

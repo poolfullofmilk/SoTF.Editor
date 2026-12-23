@@ -5,7 +5,6 @@ namespace SoTF.Editor.Data.Resources;
 
 public static class GameNames
 {
-    // The Game's Own Names, English In Every Language
     private static readonly ResourceManager s_resourceManager = new(typeof(GameNames));
 
     public static string Get(string key)

@@ -24,7 +24,6 @@ public sealed class PlayerPageViewModel
     private const float FullBar = 100;
     private const float FullBuff = 65535;
 
-    // Float Entries The Page Edits, Each Named Like Its Property
     private static readonly Dictionary<string, PropertyInfo> s_floatEntries = new[]
     {
         nameof(PlayerState.MaxHealth),
@@ -41,7 +40,6 @@ public sealed class PlayerPageViewModel
 
     private readonly List<Item> _availableClothes = [];
 
-    // Worn Pieces That Are No Outfit, Like The Rebreather
     private readonly List<int> _otherWornItemIds = [];
 
     private readonly GameData _gameData;
@@ -110,7 +108,6 @@ public sealed class PlayerPageViewModel
 
         foreach (var itemId in ClothingOf(savegame)?.Select(token => token.Value<int>()) ?? [])
         {
-            // The First Outfit Is Worn, The Rest Stays As Is
             if (PlayerState.SelectedCloth == null && OutfitOf(itemId) is { } outfit)
             {
                 PlayerState.SelectedCloth = outfit;
@@ -121,7 +118,6 @@ public sealed class PlayerPageViewModel
             }
         }
 
-        // No Outfit Listed Means The Starting Jacket
         PlayerState.SelectedCloth ??= OutfitOf(Constants.Items.DefaultPlayerClothItemId);
     }
 
@@ -145,20 +141,17 @@ public sealed class PlayerPageViewModel
 
     public void MoveToFollower(FollowerState followerState)
     {
-        // The Player Takes The Spot, The Follower Steps Up Beside
         PlayerState.Pos = followerState.Pos.WithoutOffset();
         followerState.Pos = followerState.Pos.ForTeleport();
     }
 
     public void TeleportTo(Position position)
     {
-        // The Exact Spot And Area, No Lift, Someone Stood There
         PlayerState.Pos = position;
     }
 
     public void FillAllBars()
     {
-        // Strength First, Then Health Fills To Its New Max
         PlayerState.ChangeStrengthLevel(PlayerState.MaxStrengthLevel);
         PlayerState.CurrentHealth = PlayerState.MaxHealth;
         PlayerState.Fullness = FullBar;
@@ -171,7 +164,6 @@ public sealed class PlayerPageViewModel
         PlayerState.Sickness = 0;
     }
 
-    // Every Bar Already Full Leaves The Button Nothing To Do
     public bool CanFillAllBars =>
         PlayerState.StrengthLevel != PlayerState.MaxStrengthLevel
         || PlayerState.MaxHealth != PlayerState.MaxHealthAt(PlayerState.MaxStrengthLevel)
@@ -194,7 +186,6 @@ public sealed class PlayerPageViewModel
 
     private void LoadPlayerData(Savegame savegame)
     {
-        // A Missing Field Must Not Keep The Last Save's Value
         PlayerState.Reset();
 
         if (EntriesOf(savegame) is not { } entries)
@@ -218,7 +209,6 @@ public sealed class PlayerPageViewModel
                 case PlayerRotationEntry
                     when entry[FloatArrayValue]?.ToObject<float[]>()
                         is [var x, var y, var z, var w]:
-                    // Unity's Quaternion Turned Into A Turn About The Up Axis
                     PlayerState.Heading =
                         MathF.Atan2(2 * (w * y + x * z), 1 - 2 * (x * x + y * y)) * 180 / MathF.PI;
                     break;
@@ -249,7 +239,6 @@ public sealed class PlayerPageViewModel
             return false;
         }
 
-        // Only The Outfit Changes, Other Worn Pieces Keep Their Place
         var outfitToken = clothing.FirstOrDefault(token => OutfitOf(token.Value<int>()) != null);
         var wornId = outfitToken?.Value<int>();
         var selectedId = PlayerState.SelectedCloth?.Id;
@@ -280,7 +269,6 @@ public sealed class PlayerPageViewModel
 
     private bool AddMissingEntries(JArray entries)
     {
-        // A Missing Entry Is Added Only Off Its Default
         var names = entries.Select(entry => entry["Name"]?.ToString()).OfType<string>().ToHashSet();
         var added = false;
         void Add(string name, int settingType, string valueKey, JToken value)
@@ -306,7 +294,6 @@ public sealed class PlayerPageViewModel
                 && (float)property.GetValue(PlayerState)! is not 0 and var value
             )
             {
-                // A New Current Health Brings Its Target, As Edits Do
                 if (name == CurrentHealthEntry)
                 {
                     Add(TargetHealthEntry, SettingTypeFloat, FloatValue, value);
@@ -346,7 +333,6 @@ public sealed class PlayerPageViewModel
             return false;
         }
 
-        // Target Health Follows Only A Changed Current Health
         var currentHealthChanged = entries.Any(entry =>
             entry["Name"]?.ToString() == CurrentHealthEntry
             && Math.Abs((SettingEntry.ReadFloat(entry) ?? 0f) - PlayerState.CurrentHealth) >= 0.001
@@ -357,7 +343,6 @@ public sealed class PlayerPageViewModel
         {
             switch (entry["Name"]?.ToString())
             {
-                // The Area Lives In Its Own Entry Below
                 case PlayerPositionEntry
                     when PositionOf(entry) is { } oldPlayerPos
                         && !oldPlayerPos.HasSameCoordinates(PlayerState.Pos):
@@ -375,7 +360,6 @@ public sealed class PlayerPageViewModel
                 case StrengthLevelEntry:
                     hasChanges |= SettingEntry.WriteInt(entry, PlayerState.StrengthLevel);
                     break;
-                // The Game Leaves Out A Healthy Player's Sickness
                 case SicknessEntry when PlayerState.Sickness == 0:
                     hasChanges |= SettingEntry.RemoveFloat(entry);
                     break;
@@ -398,7 +382,6 @@ public sealed class PlayerPageViewModel
 
         hasChanges |= AddMissingEntries(entries);
 
-        // Moving Clears The Raft Link, Else The Game Snaps Back
         if (
             positionChanged
             && entries.FirstOrDefault(entry => entry["Name"]?.ToString() == RaftEntry)

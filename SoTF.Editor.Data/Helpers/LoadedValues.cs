@@ -29,7 +29,6 @@ public sealed class LoadedValues
 
     public bool IsChanged(string key, object? value)
     {
-        // Never Remembered Means Added Since The Load
         return !_values.TryGetValue(key, out var loaded) || loaded != Format(value);
     }
 
@@ -57,7 +56,6 @@ public sealed class LoadedValues
 
     private static PropertyInfo[] EditableProperties(Type type)
     {
-        // Settable Values Only, Computed Labels Follow The Language
         return s_editableProperties.GetOrAdd(type, type =>
             [
                 .. type.GetProperties()

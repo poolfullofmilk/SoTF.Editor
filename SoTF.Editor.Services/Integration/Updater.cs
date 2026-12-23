@@ -10,7 +10,6 @@ namespace SoTF.Editor.Services.Integration;
 
 public static class Updater
 {
-    // Releases Always Carry One Exe Named After Their Tag
     private const string ExecutablePrefix = "SoTF.Editor_v";
     private const string AssetUrlFormat =
         AppInfo.RepositoryUrl + "/releases/download/{0}/SoTF.Editor_{0}.exe";
@@ -18,7 +17,6 @@ public static class Updater
 
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
-    // Checks Read The Redirect Itself, Downloads Follow It
     private static readonly HttpClient s_checkClient = new(
         new HttpClientHandler { AllowAutoRedirect = false }
     )
@@ -36,7 +34,6 @@ public static class Updater
     {
         try
         {
-            // The Latest Release Url Redirects To The Tagged Release
             using var response = await s_checkClient.GetAsync(
                 AppInfo.LatestReleaseUrl,
                 HttpCompletionOption.ResponseHeadersRead
@@ -51,7 +48,6 @@ public static class Updater
         catch (Exception exception)
             when (exception is HttpRequestException or TaskCanceledException)
         {
-            // Unreachable Means Unknown, Never Up To Date
             return null;
         }
     }
@@ -60,17 +56,14 @@ public static class Updater
     {
         try
         {
-            // A Build Without Its Commit Reads The Release Body
             if (AppInfo.Commit is not { } commit)
             {
                 var body = (await GetJsonAsync(AppInfo.ReleaseApiUrl + tag))["body"];
                 return NotesOf(body?.ToString().Split('\n'));
             }
 
-            // Ponytail: GitHub Compares 250 Commits At Most, Page Beyond That
             var comparison = await GetJsonAsync($"{AppInfo.CompareApiUrl}{commit}...{tag}");
 
-            // Every Commit Since This Build, Newest First Like The Body
             return NotesOf(
                 comparison["commits"]
                     ?.Reverse()
@@ -80,7 +73,6 @@ public static class Updater
         catch (Exception exception)
             when (exception is HttpRequestException or TaskCanceledException or JsonReaderException)
         {
-            // Notes Are Extra, The Update Works Without Them
             return [];
         }
     }
@@ -103,7 +95,6 @@ public static class Updater
         return JObject.Parse(await response.Content.ReadAsStringAsync());
     }
 
-    // A Sandboxed Run Never Replaces Or Deletes An Exe
     public static bool CanInstall =>
         AppInfo.SandboxRoot == null
         && Path.GetFileName(Environment.ProcessPath)
@@ -114,7 +105,6 @@ public static class Updater
         IProgress<(long Received, long Total)> progress
     )
     {
-        // Off The Window's Thread, So The Window Never Freezes
         return Task.Run(() => DownloadOnPoolAsync(release, progress));
     }
 
@@ -128,11 +118,9 @@ public static class Updater
             Path.GetDirectoryName(Environment.ProcessPath)!,
             $"SoTF.Editor_{release.Tag}.exe"
         );
-        // A Name Only This Attempt Owns, Removed If It Fails
         var partialPath = $"{targetPath}.{Guid.NewGuid():N}.download";
         var expectedDigest = await ExpectedDigestAsync(release.Tag);
 
-        // A Body Stalled For A Minute Is Given Up
         using var stall = new CancellationTokenSource(s_stallTimeout);
         try
         {
@@ -153,7 +141,6 @@ public static class Updater
                 )
             )
             {
-                // Zero Total Means GitHub Sent No Length
                 var total = response.Content.Headers.ContentLength ?? 0;
                 await using var download = await response.Content.ReadAsStreamAsync(stall.Token);
                 var buffer = new byte[81920];
@@ -168,7 +155,6 @@ public static class Updater
                 }
             }
 
-            // A Download That Differs From GitHub's Checksum Never Runs
             await using (var downloaded = File.OpenRead(partialPath))
             {
                 var digest = Convert.ToHexStringLower(await SHA256.HashDataAsync(downloaded));
@@ -178,7 +164,6 @@ public static class Updater
                 }
             }
 
-            // Only A Complete Download Gets The Real Name
             File.Move(partialPath, targetPath, overwrite: true);
             s_logger.Info(
                 $"Downloaded Update {release.Tag} In {started.Elapsed.TotalSeconds:0.0} s To {targetPath}"
@@ -194,7 +179,6 @@ public static class Updater
 
     private static async Task<string> ExpectedDigestAsync(string tag)
     {
-        // GitHub Hashes Every Release Asset, Its API Lists The Hash
         string? digest;
         try
         {
@@ -239,7 +223,6 @@ public static class Updater
 
         try
         {
-            // Still Running After The Wait, Old Exes Stay
             using var previous = Process.GetProcessById(processId);
             if (!previous.WaitForExit(s_previousExitWait))
             {
@@ -247,10 +230,7 @@ public static class Updater
                 return;
             }
         }
-        catch (ArgumentException)
-        {
-            // Already Gone
-        }
+        catch (ArgumentException) { }
 
         var oldPaths = Directory
             .EnumerateFiles(
@@ -267,10 +247,7 @@ public static class Updater
                 File.Delete(oldPath);
             }
             catch (Exception exception)
-                when (exception is IOException or UnauthorizedAccessException)
-            {
-                // A Locked Old Exe Is Left For Next Time
-            }
+                when (exception is IOException or UnauthorizedAccessException) { }
         }
     }
 }

@@ -82,7 +82,6 @@ public sealed class ScrewStructure(
 
     public int Id { get; } = id;
 
-    // Platforms List None, Unknown Is Not Free
     public int? BuildCost { get; } = buildCost;
     public string IconUrl { get; } = $"images/structures/{icon}";
     public bool CanFinish { get; } = canFinish ?? true;

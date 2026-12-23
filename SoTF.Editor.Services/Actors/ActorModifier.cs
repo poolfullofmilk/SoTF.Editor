@@ -41,7 +41,6 @@ public sealed class ActorModifier(PlayerPageViewModel playerPageViewModel)
             return;
         }
 
-        // Spawners Go Only When Asked, Either Way
         JsonModifier.RemoveByUniqueId(
             vailWorldSim["Spawners"],
             data.ModifyOptions.RemoveSpawner
@@ -53,7 +52,6 @@ public sealed class ActorModifier(PlayerPageViewModel playerPageViewModel)
         {
             matchedActors.ForEach(actor => actor.Remove());
 
-            // Their Feelings And Carried Items Go With Them
             var uniqueIds = UniqueIdsOf(matchedActors);
             JsonModifier.RemoveByUniqueId(vailWorldSim["InfluenceMemory"], uniqueIds);
             if (
@@ -116,7 +114,6 @@ public sealed class ActorModifier(PlayerPageViewModel playerPageViewModel)
 
         if (options.TeleportMode == ActorTeleport.PlayerToNpc)
         {
-            // The Player Takes The Spot, The Actor Steps Up Beside
             var actorPos = data.Actor.Position!;
             matchedActors
                 .LastOrDefault(actor => actor["UniqueId"]?.Value<int>() == data.Actor.UniqueId)
@@ -138,7 +135,6 @@ public sealed class ActorModifier(PlayerPageViewModel playerPageViewModel)
             return;
         }
 
-        // One Memory Per Actor, Repeats Go
         var handled = new HashSet<int>();
         foreach (var influenceMemory in influenceMemories.ToList())
         {

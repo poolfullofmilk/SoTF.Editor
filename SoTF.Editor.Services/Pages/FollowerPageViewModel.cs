@@ -20,7 +20,6 @@ public sealed class FollowerPageViewModel
     private readonly AreaMaskManager _areaManager;
     private readonly GameData _gameData;
 
-    // Every Kelvin And Virginia In The Save, Spawned Copies Included
     private readonly List<FollowerState> _followers = [];
     private readonly Dictionary<int, FollowerState> _selectedByTypeId = [];
     private readonly LoadedValues _loaded = new();
@@ -53,7 +52,6 @@ public sealed class FollowerPageViewModel
         return _followers.FirstOrDefault(follower => follower.UniqueId == uniqueId);
     }
 
-    // A Spawned Or Removed Copy Changes The Ids
     public bool HasChanges =>
         _loaded.IsChanged(nameof(_followers), FollowerIds())
         || _followers.Concat(_selectedByTypeId.Values).Any(IsChanged);
@@ -64,7 +62,6 @@ public sealed class FollowerPageViewModel
         {
             foreach (var typeId in new[] { KelvinTypeId, VirginiaTypeId })
             {
-                // A Follower Missing From The Save Is Its Stand In
                 var copies = CopiesOf(typeId);
                 var name = GameNames.Get(TextKeys.ActorType(typeId));
                 var loadedCopies = _loadedCopies.GetValueOrDefault(typeId);
@@ -79,7 +76,6 @@ public sealed class FollowerPageViewModel
                 var shown = copies.Count == 0 ? [StateOf(typeId)] : copies;
                 for (var index = 0; index < shown.Count; index++)
                 {
-                    // A Spawned Copy Already Shows In The Copies Line
                     var isSpawned =
                         shown[index].UniqueId is { } uniqueId && !_loadedIds.Contains(uniqueId);
                     if (!isSpawned && IsChanged(shown[index]))
@@ -171,7 +167,6 @@ public sealed class FollowerPageViewModel
 
     private void SelectFirstOfEachType()
     {
-        // A Follower Missing From The Save Gets A Stand In
         foreach (var typeId in new[] { KelvinTypeId, VirginiaTypeId })
         {
             _selectedByTypeId[typeId] = _followers.FirstOrDefault(follower =>
@@ -200,7 +195,6 @@ public sealed class FollowerPageViewModel
 
     public void Load(Savegame? selectedSavegame)
     {
-        // An Actor Change Keeps The Copy Each Panel Shows
         List<int?> shown = ReferenceEquals(selectedSavegame, _loadedFrom)
             ? [.. _selectedByTypeId.Values.Select(follower => follower.UniqueId)]
             : [];
@@ -217,7 +211,6 @@ public sealed class FollowerPageViewModel
         }
         LoadDeathFlags(selectedSavegame);
 
-        // Actor Changes Reload The Same Savegame, Keep The First Load
         if (!ReferenceEquals(selectedSavegame, _loadedFrom))
         {
             _loadedFrom = selectedSavegame;
@@ -241,7 +234,6 @@ public sealed class FollowerPageViewModel
 
     private void LoadDeathFlags(Savegame? savegame)
     {
-        // A Dead Follower Can Be Gone From The Actor List
         var gameState = savegame
             ?.SavegameStore.LoadJsonRaw(SavegameStore.FileType.GameStateSaveData)
             ?.GetJsonBasedToken(Constants.JsonKeys.GameState);
@@ -266,7 +258,6 @@ public sealed class FollowerPageViewModel
             return;
         }
 
-        // One State Per Follower Actor, A Repeated Id Only Once
         var found = new HashSet<int>();
         foreach (var actor in vailWorldSim["Actors"] ?? Enumerable.Empty<JToken>())
         {
@@ -288,7 +279,6 @@ public sealed class FollowerPageViewModel
 
             if (actor["Position"]?.ToObject<Position>() is { } position)
             {
-                // The Graph Mask Says Which Cave The Follower Is In
                 followerModel.Pos = position.WithoutOffset(
                     actor["GraphMask"]?.Value<int>() is { } graphMask
                         ? _areaManager.GetAreaForGraphMask(graphMask)
@@ -331,7 +321,6 @@ public sealed class FollowerPageViewModel
                 }
             }
 
-            // The Game Leaves Out The Default Outfit
             var outfitId = actor["OutfitId"]?.Value<int>() ?? 0;
             followerModel.Outfit = followerModel.Outfits.FirstOrDefault(outfit =>
                 outfit.Id == outfitId
@@ -342,7 +331,6 @@ public sealed class FollowerPageViewModel
             var influenceMemory in vailWorldSim["InfluenceMemory"] ?? Enumerable.Empty<JToken>()
         )
         {
-            // A Repeated Memory Or Type Counts Once, Newest Memory Wins
             if (
                 influenceMemory["UniqueId"]?.Value<int>() is { } uniqueId
                 && StateOfActor(uniqueId) is { } followerState

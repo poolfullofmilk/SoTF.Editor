@@ -1,6 +1,5 @@
 @inherits EditorPageBase
 
-@* Setting Editor *@
 <ChangedBadge When="Changed"
               Class="d-block">
     @switch (Setting.Type)
@@ -34,7 +33,6 @@
                          Style="max-width:160px" />
             break;
         case GenericSetting.DataType.Enum:
-            @* Setting Choices *@
             <MudButtonGroup OverrideStyles="false"
                             Size="Size.Small"
                             Class="setting-choices">

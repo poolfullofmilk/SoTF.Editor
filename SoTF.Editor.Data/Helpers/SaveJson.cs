@@ -6,7 +6,6 @@ namespace SoTF.Editor.Data.Helpers;
 
 public static class SaveJson
 {
-    // The Game Writes Compact UTF-8 Without A Byte Order Mark
     public static readonly Encoding Encoding = new UTF8Encoding(false);
 
     private static readonly JsonSerializerSettings s_settings = new()

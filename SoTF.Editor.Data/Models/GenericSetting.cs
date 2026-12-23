@@ -22,7 +22,6 @@ public sealed class GenericSetting(
 
     public int? IntValue { get; set; } = 0;
 
-    // A Double Writes Back The Exact Number It Read
     public double? DecimalValue { get; set; }
 
     public object? SelectedItem { get; set; }
@@ -59,7 +58,6 @@ public sealed class GenericSetting(
 
         var newToken = GetValue() is { } value ? JToken.FromObject(value) : JValue.CreateNull();
 
-        // The Game Leaves Out Defaults, Add Only Other Values
         if (targetObject[DataPath] is not { } token)
         {
             if (IsDefault(newToken))

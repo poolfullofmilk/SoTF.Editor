@@ -3,7 +3,6 @@
 
 <RequiresSavegame NeedsWorld>
     @{
-        // The Shown Types, Worked Out Once Per Render
         var types = FilteredTypes();
     }
     <MudStack Row
@@ -13,12 +12,10 @@
                     Class="side-panel fill-column">
             <Header Title="@AppText.Get("Structures")"
                     Class="fill">
-                    @* Structure Search *@
                     <SearchField @bind-Value="_filter"
                                  FullWidth />
                     <MudPaper Elevation="4"
                               Class="rounded-panel panel-flush overflow-y-auto fit">
-                        @* All Structures Row *@
                         <MudElement HtmlTag="div"
                                     Class="@AppTheme.ListRowClass(_showAll)"
                                     role="button"
@@ -58,7 +55,6 @@
                                         Highlight="@_filter" />
                             @foreach (var type in category)
                             {
-                                @* Structure Type Row *@
                                 <MudElement HtmlTag="div"
                                             Class="@AppTheme.ListRowClass(!_showAll && _selectedName == type.Name)"
                                             role="button"
@@ -91,7 +87,6 @@
                         Class="fit">
                     <TitleContent>
                         <MudSpacer />
-                        @* Set All Menu *@
                         <MudMenu Label="@AppText.Get("SetAllTo")"
                                  EndIcon="@Icons.Material.Rounded.ArrowDropDown"
                                  Variant="Variant.Filled"
@@ -104,7 +99,6 @@
                             {
                                 var count = StructuresPageViewModel.CountSetAll(shown, mode);
                                 var locked = count == 0 ? StructuresPageViewModel.CountLocked(shown, mode) : 0;
-                                @* Set All Item *@
                                 <MudMenuItem Disabled="@(count == 0)"
                                              OnClick="() => SetAllAsync(shown, mode)">
                                     <MudElement HtmlTag="span"
@@ -166,7 +160,6 @@
                                         <MudStack Row
                                                   AlignItems="AlignItems.Center"
                                                   Spacing="1">
-                                            @* Modification Button *@
                                             <ChangedBadge When="@context.IsChanged"
                                                           Class="d-inline-block">
                                                 <MudButton Variant="Variant.Text"
@@ -191,7 +184,6 @@
                                     </MudTd>
                                     <MudTd Style="text-align:right">
                                         <ShowOnMapButton Position="context.Position" />
-                                        @* Change Type *@
                                         <MudIconButton Icon="@Icons.Material.Rounded.SwapHoriz"
                                                        aria-label="@AppText.Get("ChangeType")"
                                                        title="@(context.CanChangeType() ? AppText.Get("ChangeType") : null)"
@@ -208,7 +200,6 @@
                                 </NoRecordsContent>
 
                             </MudTable>
-                            @* Modification Menu *@
                             <MudMenu @ref="_modeMenu"
                                      PositionAtCursor
                                      Dense>

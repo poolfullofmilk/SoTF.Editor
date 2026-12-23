@@ -21,13 +21,11 @@ public partial class Home : EditorPageBase
     [Inject]
     public required ISnackbar Snackbar { get; set; }
 
-    // Empty While The Folder Is Still Being Read
     private List<Savegame>? _savegames;
     private Dictionary<string, int> _backupCounts = [];
     private int _scan;
     private readonly CancellationTokenSource _watching = new();
 
-    // The Files When Last Listed And When Last Polled
     private string? _listedStamps;
     private string? _seenStamps;
     private int _ticksToWatch;
@@ -77,14 +75,12 @@ public partial class Home : EditorPageBase
 
     private async Task RefreshAfterGameSaveAsync()
     {
-        // Only The Game Writes Saves, Watch While It Runs
         _ticksToWatch = MainViewModel.IsGameRunning ? 3 : _ticksToWatch - 1;
         if (_ticksToWatch <= 0)
         {
             return;
         }
 
-        // Settled For A Tick, So The Game Finished Writing
         var stamps = SavegameManager.SaveDataStamps();
         if (stamps == _seenStamps && stamps != _listedStamps)
         {
@@ -96,7 +92,6 @@ public partial class Home : EditorPageBase
 
     private async Task LoadSavegamesAsync(bool keepCards = false)
     {
-        // A Slow Disk Never Holds The Window, Newer Scans Win
         var scan = ++_scan;
         if (!keepCards)
         {
@@ -131,21 +126,18 @@ public partial class Home : EditorPageBase
 
     private string CardClass(Savegame savegame)
     {
-        // The Open Savegame Gets The Accent Ring
         var selected = IsOpen(savegame) ? " card-open" : "";
         return "rounded-panel hover-card" + selected;
     }
 
     private static string PlaceholderClass(Savegame savegame)
     {
-        // A Joined Save Has No Picture, Its Tile Fills
         var fill = savegame.IsMultiPlayerClient() ? " thumb-fill" : "";
         return "savegame-thumb rounded-inner inset d-flex align-center justify-center" + fill;
     }
 
     private static string WorldText(SavegameSummary summary)
     {
-        // Day, Mode And Crash Site Tell Worlds Apart
         return Formatter.JoinParts(
             AppText.Format("SavegameDay", summary.Days),
             summary.GameType is { } gameType ? AppText.Get(TextKeys.GameMode(gameType)) : null,
@@ -162,14 +154,12 @@ public partial class Home : EditorPageBase
 
     private async Task OpenAsync(Savegame savegame)
     {
-        // The Card Was Read When Listed, Opening Reads It Again
         if (SavegameManager.Load(savegame.FullPath) is { } fresh)
         {
             MainViewModel.RequestOpen(fresh);
             return;
         }
 
-        // Gone Since The List Was Read, The List Catches Up
         Snackbar.Add(AppText.Get("SavegameGone"), Severity.Warning);
         await LoadSavegamesAsync();
     }
@@ -189,7 +179,6 @@ public partial class Home : EditorPageBase
 
     private async Task OpenDuplicateMenuAsync(MouseEventArgs args, Savegame savegame)
     {
-        // One Menu For Every Card, Opened At The Button
         _menuSavegame = savegame;
         if (_duplicateMenu is not null)
         {
@@ -199,7 +188,6 @@ public partial class Home : EditorPageBase
 
     private void RestoreFromCard(Savegame savegame)
     {
-        // A Fresh Read, Or The Outside Change Check Misfires
         if (SavegameManager.Load(savegame.FullPath) is { } fresh)
         {
             MainViewModel.RequestRestore(fresh);
@@ -240,7 +228,6 @@ public partial class Home : EditorPageBase
 
         try
         {
-            // A Big Savegame Copies Off The Window Thread
             await Task.Run(() => SavegameManager.Duplicate(savegame, modeFolder));
             Snackbar.Add(AppText.Get("SavegameDuplicated"), Severity.Success);
             await LoadSavegamesAsync();
@@ -265,7 +252,6 @@ public partial class Home : EditorPageBase
 
         try
         {
-            // An Open Copy Closes First, Its Files Are Going
             if (isOpen)
             {
                 MainViewModel.SelectSavegame(null);

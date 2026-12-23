@@ -1,4 +1,3 @@
-@* Language Menu *@
 <Tooltip Text="@AppText.Get("Language")"
          RootClass="d-flex">
     <MudMenu Icon="@Icons.Material.Rounded.Public"
@@ -9,7 +8,6 @@
              TransformOrigin="Origin.TopLeft">
         @foreach (var (culture, name) in AppText.Languages)
         {
-            @* Language *@
             <MudMenuItem Icon="@(AppCulture.Current == culture ? Icons.Material.Rounded.Check : string.Empty)"
                          IconColor="Color.Secondary"
                          OnClick="@(() => SetCultureAsync(culture))">

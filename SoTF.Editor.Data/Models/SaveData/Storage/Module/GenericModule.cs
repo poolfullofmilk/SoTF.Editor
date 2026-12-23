@@ -14,7 +14,6 @@ public sealed record GenericModule(int ModuleId, JObject ModuleToken) : BaseStor
 
     public bool Equals(GenericModule? other)
     {
-        // Tokens Compare By Content, Not By Reference
         return other != null
             && ModuleId == other.ModuleId
             && JToken.DeepEquals(ModuleToken, other.ModuleToken);

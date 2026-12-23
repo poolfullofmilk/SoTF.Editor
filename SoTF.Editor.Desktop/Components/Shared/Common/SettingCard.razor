@@ -2,12 +2,10 @@
 
 @if (Setting.Type == GenericSetting.DataType.Boolean)
 {
-    @* Setting Card *@
     <MudPaper Elevation="4"
               Class="@(CardClass + " d-flex align-center")">
         <ChangedDot When="Changed"
                     CardCorner />
-        @* Setting Switch *@
         <MudSwitch T="bool"
                    Value="Setting.BoolValue ?? false"
                    ValueChanged="value => Setting.BoolValue = value"
@@ -27,7 +25,6 @@
 }
 else
 {
-    @* Setting Card *@
     <MudPaper Elevation="4"
               Class="@CardClass">
         <ChangedDot When="Changed"

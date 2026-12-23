@@ -8,7 +8,6 @@ namespace SoTF.Editor.Services.Tools;
 
 public sealed class ItemPlaterViewModel
 {
-    // Categories The Plater Offers, In Dialog Order
     public static IReadOnlyList<string> PlatableStructureCategories { get; } =
     ["storage", "furniture", "traps", "utility", "gardening", "misc"];
 
@@ -81,7 +80,6 @@ public sealed class ItemPlaterViewModel
         var changedCount = 0;
         var wrappersToSave = new Dictionary<SavegameStore.FileType, SaveDataWrapper>();
 
-        // Each Part Changes Its Own Document, Saved Only When Touched
         void Change(
             bool selected,
             SavegameStore.FileType fileType,
@@ -233,7 +231,6 @@ public sealed class ItemPlaterViewModel
 
             if (structure["Modules"] is not JArray modules)
             {
-                // Plating Needs Somewhere To Go, Removing Has Nothing To Do
                 if (!plate)
                 {
                     continue;
@@ -265,7 +262,6 @@ public sealed class ItemPlaterViewModel
 
     private int ChangeConstructions(JToken constructions, bool plate)
     {
-        // Each Element Swaps Between Its Plain And Its Gold Profile
         var profiles = ConstructionCategories.SelectMany(category => _profilesByCategory[category]);
         var swaps = plate
             ? profiles
@@ -297,7 +293,6 @@ public sealed class ItemPlaterViewModel
 
     private static void AddPlatingModule(JToken token, bool isEquipped)
     {
-        // Equipped Items Hold Modules Themselves, Others Per Unique Item
         if (isEquipped)
         {
             AddModuleTo(token);

@@ -4,7 +4,6 @@ namespace SoTF.Editor.Data.Models.SaveData.Inventory;
 
 public sealed class ItemBlockModel
 {
-    // Equipped Items Carry Modules, Read For Weapon Mods Only
     public List<JToken> Modules = [];
 
     public List<JToken> UniqueItems = [];
@@ -24,7 +23,6 @@ public sealed class ItemBlockModel
     public bool ShouldSerializeModules()
 #pragma warning restore CA1822
     {
-        // Newtonsoft Calls This, New Blocks Get No Modules
         return false;
     }
 }

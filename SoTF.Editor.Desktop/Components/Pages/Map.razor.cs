@@ -12,21 +12,16 @@ namespace SoTF.Editor.Desktop.Components.Pages;
 
 public partial class Map : EditorPageBase
 {
-    // The Map Image Fades Into This At Its Edges
     private const string MapBackground = "#6186be";
 
-    // Picked Points Over Other Icons, The Preview On Top
     private const int PickedZIndex = 900;
     private const int PinZIndex = 1000;
     private const int GhostZIndex = 1000;
 
-    // A Zoomed Out Click Can Cover Hundreds
     private const int MaxStackRows = 40;
 
-    // A Short Search Matches Thousands
     private const int MaxResults = 50;
 
-    // Camera, Filters And Selection Edit Nothing, Zipline Edits Notify Themselves
     protected override bool EditsSavegame => false;
 
     [Inject]
@@ -38,7 +33,6 @@ public partial class Map : EditorPageBase
     [Inject]
     public required ISnackbar Snackbar { get; set; }
 
-    // Page State
     private DotNetObjectReference<Map>? _self;
     private ElementReference _viewport;
     private ElementReference _canvas;
@@ -46,7 +40,6 @@ public partial class Map : EditorPageBase
     private bool _isMapReady;
     private bool _menusHidden;
 
-    // The Waiting Zipline's Hint And Preview Start
     private Snackbar? _pickHint;
     private string? _pickHintKey;
     private BasePoi? _previewStart;
@@ -67,7 +60,6 @@ public partial class Map : EditorPageBase
         return selected ? Icons.Material.Rounded.Check : null;
     }
 
-    // Groups The Search Or Filters Leave Empty Go Grey
     private static string? MatchClass(PoiGroup group)
     {
         return MapViewModel.HasMatches(group) ? null : "not-held";
@@ -80,7 +72,6 @@ public partial class Map : EditorPageBase
 
     private string MenusText => AppText.Get(_menusHidden ? "ShowMenus" : "HideMenus");
 
-    // Two Letters Make A Search, One Matches Nearly Everything
     private bool IsSearching => MapViewModel.MapFilter.FullText?.Trim().Length >= 2;
 
     protected override void OnInitialized()
@@ -88,7 +79,6 @@ public partial class Map : EditorPageBase
         base.OnInitialized();
         MapViewModel.Open();
 
-        // The Point Itself When One Sits There, Its Spot Otherwise
         if (MapViewModel.TakeFocus() is { } focused)
         {
             _focusPixel = (focused.MapLeft, focused.MapTop);
@@ -104,7 +94,6 @@ public partial class Map : EditorPageBase
 
     private async Task ClickMapAsync(MouseEventArgs args)
     {
-        // JS Knows The Camera, Right Click Wants Only The Spot
         if (
             await JavaScript.InvokeAsync<float[]?>("sotfMap.toMap", args.ClientX, args.ClientY)
             is [var left, var top, var zoom]
@@ -114,10 +103,8 @@ public partial class Map : EditorPageBase
         }
     }
 
-    // A Move Hangs From The Other Anchor
     private async Task SyncPreviewAsync()
     {
-        // JS Moves The Preview With The Cursor
         var start = MapViewModel.PickLineStart;
         if (start == _previewStart)
         {
@@ -154,7 +141,6 @@ public partial class Map : EditorPageBase
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // The Guard Waits Out A Render Without A Savegame
         if (_viewport.Id is null)
         {
             return;
@@ -166,7 +152,6 @@ public partial class Map : EditorPageBase
             _self = DotNetObjectReference.Create(this);
             await JavaScript.InvokeVoidAsync("sotfMap.init", _viewport, _canvas, _self);
 
-            // Show On Map Lands Centred On Its Position
             if (_focusPixel is { } focus)
             {
                 await JavaScript.InvokeVoidAsync("sotfMap.centerOn", focus.Left, focus.Top);
@@ -185,7 +170,6 @@ public partial class Map : EditorPageBase
         );
     }
 
-    // A Bubble Click Lists Its Points
     [JSInvokable]
     public Task ShowStackAsync(float[] positions)
     {
@@ -196,7 +180,6 @@ public partial class Map : EditorPageBase
         });
     }
 
-    // Escape Closes The Panel And Stops A Waiting Zipline
     [JSInvokable]
     public Task CloseDetailsAsync()
     {
@@ -212,7 +195,6 @@ public partial class Map : EditorPageBase
         return AppText.Get(TextKeys.RequirementsFilter(requirementsFilter));
     }
 
-    // Sub Groups Start Folded, The Checkbox Still Covers All
     private readonly HashSet<string> _expandedCollections = [];
 
     private bool IsExpanded(PoiGroupCollection collection)
@@ -228,7 +210,6 @@ public partial class Map : EditorPageBase
         }
     }
 
-    // A Group Alone, A Collection Its Groups Once Opened
     private IEnumerable<PoiGroup> GroupsUnder(IPoiGrouper grouper)
     {
         return grouper switch
@@ -242,13 +223,11 @@ public partial class Map : EditorPageBase
 
     private static string RowClass(PoiGroup group, IPoiGrouper grouper)
     {
-        // Sub Groups Sit Under Their Collection, Empty Ones Go Grey
         return $"{(grouper is PoiGroupCollection ? "ml-6" : "")} {MatchClass(group)}";
     }
 
     private static bool? StateOf(IEnumerable<PoiGroup> groups)
     {
-        // Mixed Groups Show The Third State
         if (groups.All(group => group.Enabled))
         {
             return true;
@@ -259,7 +238,6 @@ public partial class Map : EditorPageBase
 
     private void ToggleAll()
     {
-        // A Click Checks Or Clears, Only Picked Groups Show Mixed
         MapViewModel.SetAllEnabled(StateOf(MapViewModel.AllGroups()) != true);
         MapViewModel.ApplyFilterToAllPois();
     }
@@ -315,7 +293,6 @@ public partial class Map : EditorPageBase
 
     private void ResetFilters()
     {
-        // The Search Stays, It Has Its Own Clear
         var search = MapViewModel.MapFilter.FullText;
         MapViewModel.MapFilter.Reset();
         MapViewModel.MapFilter.FullText = search;
@@ -339,7 +316,6 @@ public partial class Map : EditorPageBase
 
     public override void Dispose()
     {
-        // No JS Here, A Closing Window Could Hang On It
         if (_pickHint is { } hint)
         {
             Snackbar.Remove(hint);

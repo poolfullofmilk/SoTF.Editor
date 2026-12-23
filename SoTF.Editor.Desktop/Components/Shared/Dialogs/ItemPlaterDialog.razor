@@ -20,7 +20,6 @@
             {
                 <MudStack Spacing="1">
                     <MudText Typo="Typo.subtitle2">@group.Title</MudText>
-                    @* Option Chips *@
                     <RoundedChipSet T="string"
                                     SelectionMode="SelectionMode.MultiSelection"
                                     CheckMark
@@ -40,14 +39,12 @@
         </MudStack>
     </DialogContent>
     <DialogActions>
-        @* Remove Plating *@
         <MudButton Color="Color.Error"
                    Disabled="@(!_viewModel.CanModifyPlating())"
                    OnClick="() => ApplyAsync(_viewModel.RemovePlating)">
             @AppText.Get("RemovePlating")
         </MudButton>
         <MudSpacer />
-        @* Add Plating *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    StartIcon="@Icons.Material.Rounded.AutoAwesome"

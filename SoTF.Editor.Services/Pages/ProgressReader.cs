@@ -11,7 +11,6 @@ namespace SoTF.Editor.Services.Pages;
 
 public static class ProgressReader
 {
-    // The Game's Own Names, With Their Map Point
     private static readonly (string Flag, string Place)[] s_bunkers =
     [
         ("Bunker A", "Maintenance A"),
@@ -31,7 +30,6 @@ public static class ProgressReader
         ("Sahara Confidential", "Sahara Confidential"),
     ];
 
-    // The Map Knows Items Lying On Two Of Them
     private static readonly (string Flag, string NameKey, string? Spot)[] s_soldiers =
     [
         ("Buried", "SoldierBuried", null),
@@ -140,7 +138,6 @@ public static class ProgressReader
 
     private static List<Tally> KillsOf(JToken vailWorldSim, GameData gameData)
     {
-        // Kills Per Creature, Most First
         return
         [
             .. (vailWorldSim["KillStatsList"] ?? Enumerable.Empty<JToken>())

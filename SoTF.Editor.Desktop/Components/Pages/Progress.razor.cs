@@ -17,10 +17,8 @@ public partial class Progress : EditorPageBase
     [Inject]
     public required PoiLoader PoiLoader { get; set; }
 
-    // Read Only, Nothing Here Edits The Savegame
     protected override bool EditsSavegame => false;
 
-    // Read Again Only When The Savegame Or Its Revision Moves
     private (Savegame Savegame, int Revision, PlayerProgress Progress)? _read;
 
     private PlayerProgress PlayerProgress
@@ -74,7 +72,6 @@ public partial class Progress : EditorPageBase
 
     private static string CardClass(Collectible collectible)
     {
-        // What Is Still Out There Stays Grey
         return "rounded-panel pa-4 flex-grow-1 d-flex" + (collectible.Found ? "" : " not-held");
     }
 }

@@ -12,7 +12,6 @@ public sealed class UnlocksViewModel
     private const string NameKey = "Name";
     private readonly string _playerProfilePath;
 
-    // Each Profile Setting With Its Label, In Dialog Order
     public static IReadOnlyList<(string Key, string LabelKey)> Settings { get; } =
     [
         ("Stats.CoreGameCompleted", "CoreGameCompleted"),
@@ -38,14 +37,12 @@ public sealed class UnlocksViewModel
 
     private readonly Dictionary<string, bool> _loaded;
 
-    // A Profile Gone By Save Time Fails, Not Recreated
     private readonly bool _existedAtLoad;
 
     public bool HasChanges => Values.Any(pair => _loaded[pair.Key] != pair.Value);
 
     private (JObject Profile, string? Text) ReadProfile()
     {
-        // A Missing Profile Reads As Every Unlock Off
         var text = File.Exists(_playerProfilePath)
             ? File.ReadAllText(_playerProfilePath, SaveJson.Encoding)
             : null;
@@ -56,7 +53,6 @@ public sealed class UnlocksViewModel
 
     private static JArray SettingsOf(JToken profile)
     {
-        // Only The Shape The Game Writes, Others Stay Untouched
         if (profile[SettingsKey] is not (null or JArray))
         {
             throw new InvalidDataException("Found Unexpected Profile Settings");
@@ -83,7 +79,6 @@ public sealed class UnlocksViewModel
 
     private static Dictionary<string, bool> ValuesOn(JObject profile)
     {
-        // A Repeat Reads As Its Last Entry, Missing As Off
         var values = new Dictionary<string, bool>();
         foreach (var setting in SettingsOf(profile))
         {
@@ -99,14 +94,12 @@ public sealed class UnlocksViewModel
 
     public void Save()
     {
-        // Only Toggled Unlocks Are Written, None Means No Backup
         var changed = Values.Where(pair => _loaded[pair.Key] != pair.Value).ToList();
         if (changed.Count == 0)
         {
             return;
         }
 
-        // The Profile On Disk Now, Checked Again And Merged Into
         var (model, readText) = ReadProfile();
         if (_existedAtLoad && readText is null)
         {
@@ -122,7 +115,6 @@ public sealed class UnlocksViewModel
 
         foreach (var (key, value) in changed)
         {
-            // Every Repeat Of A Name Changes, So The Last Agrees
             var entries = settings.Where(setting => setting[NameKey]!.ToString() == key).ToList();
             entries.ForEach(entry => entry[BoolValueKey] = value);
             if (entries.Count == 0 && value)
@@ -131,10 +123,8 @@ public sealed class UnlocksViewModel
             }
         }
 
-        // Already As Wanted On Disk, Nothing Is Backed Up
         if (!JToken.DeepEquals(before, model))
         {
-            // A Verified Copy First, Then A Write That Cannot Tear
             if (readText != null)
             {
                 BackupManager.CreateForFile(_playerProfilePath);
@@ -142,7 +132,6 @@ public sealed class UnlocksViewModel
 
             FileTransaction.ReplaceSingle(_playerProfilePath, readText != null, temporary =>
             {
-                // Changed Since The Read, The Newer Profile Wins
                 if (
                     (
                         File.Exists(_playerProfilePath)
@@ -162,7 +151,6 @@ public sealed class UnlocksViewModel
             });
         }
 
-        // Saved, So The Toggles Are No Longer Pending
         foreach (var (key, value) in changed)
         {
             _loaded[key] = value;

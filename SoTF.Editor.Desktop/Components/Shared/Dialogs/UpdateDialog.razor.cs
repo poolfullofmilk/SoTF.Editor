@@ -36,7 +36,6 @@ public partial class UpdateDialog
     private bool _isAttempting;
     private List<string> _notes = [];
 
-    // Bytes So Far, Zero Total While No Length Is Sent
     private long _received;
     private long _total;
     private int _percent;
@@ -69,7 +68,6 @@ public partial class UpdateDialog
 
     private async Task InstallAsync()
     {
-        // Taken Before The First Question, A Second Click Waits
         if (_isAttempting)
         {
             return;
@@ -84,7 +82,6 @@ public partial class UpdateDialog
                 return;
             }
 
-            // A Debug Build Has No Release Exe To Replace
             if (!Updater.CanInstall)
             {
                 OpenReleasePage();
@@ -92,7 +89,6 @@ public partial class UpdateDialog
                 return;
             }
 
-            // A Running Update Cannot Be Closed Halfway
             _isInstalling = true;
             Window?.IsUpdating = true;
             await SetClosableAsync(false);
@@ -101,7 +97,6 @@ public partial class UpdateDialog
             );
             finished = true;
 
-            // The New Exe Waits, Edits Were Already Discarded
             if (Window is { } window)
             {
                 window.ClosesWithoutAsking = true;
@@ -110,7 +105,6 @@ public partial class UpdateDialog
         }
         catch (InvalidDataException exception)
         {
-            // An Unverified Download Never Runs, The Release Page Opens Instead
             s_logger.Error(exception, "Failed To Verify Update");
             Snackbar.Add(AppText.Get("UpdateNotVerified"), Severity.Warning);
             OpenReleasePage();
@@ -118,7 +112,6 @@ public partial class UpdateDialog
         }
         catch (UnauthorizedAccessException exception)
         {
-            // A Protected Folder Like Program Files Takes A Manual Download
             s_logger.Error(exception, "Failed To Update, The App Folder Is Protected");
             Snackbar.Add(AppText.Get("UpdateFolderProtected"), Severity.Warning);
             OpenReleasePage();
@@ -137,7 +130,6 @@ public partial class UpdateDialog
         }
         finally
         {
-            // Every Way Out But Launching Leaves A Usable Dialog
             Window?.IsUpdating = false;
             _isAttempting = false;
             if (!finished && _isInstalling)
@@ -150,7 +142,6 @@ public partial class UpdateDialog
 
     private void ShowProgress((long Received, long Total) progress)
     {
-        // Redraws Once Per Percent, Not Per Chunk
         var (received, total) = progress;
         var percent = total > 0 ? (int)(received * 100 / total) : 0;
         var moved =

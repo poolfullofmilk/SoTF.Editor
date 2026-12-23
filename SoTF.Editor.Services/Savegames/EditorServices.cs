@@ -6,7 +6,6 @@ namespace SoTF.Editor.Services.Savegames;
 
 public static class EditorServices
 {
-    // One List For The App And The Round Trip Test
     public static IReadOnlyList<Type> Singletons { get; } =
     [
         typeof(PlayerPageViewModel),

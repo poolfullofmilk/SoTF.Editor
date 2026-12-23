@@ -85,7 +85,6 @@ public partial class ItemPlaterDialog
 
     private async Task ApplyAsync(Func<Savegame, PlatingResult> plate)
     {
-        // The Plater Saves At Once, Unsaved Edits Would Vanish
         if (!await DialogService.ConfirmDiscardAsync(MainViewModel))
         {
             return;
@@ -99,7 +98,6 @@ public partial class ItemPlaterDialog
                 return;
             }
 
-            // Plated In A Draft, A Failed Write Leaves Nothing Behind
             var result = plate(savegame.WithStore(savegame.SavegameStore.Draft()));
             MainViewModel.SaveWrappers(
                 result.WrappersToSave,
@@ -110,7 +108,6 @@ public partial class ItemPlaterDialog
         }
         catch (Exception exception)
         {
-            // Failed Loads Close The Savegame, Failed Writes Keep It
             s_logger.Error(exception, "Failed To Plate Items");
             Snackbar.Add(AppText.Format("UnableToSave", exception.Message), Severity.Error);
         }

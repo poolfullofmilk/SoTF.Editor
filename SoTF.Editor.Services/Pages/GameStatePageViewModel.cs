@@ -14,7 +14,6 @@ public partial class GameStatePageViewModel
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
     private readonly GameData _gameData;
 
-    // The Order The Page Shows Them In
     private static readonly string[] s_settingNames =
     [
         "GameName",
@@ -43,7 +42,6 @@ public partial class GameStatePageViewModel
 
     private readonly LoadedValues _loaded = new();
 
-    // World Object Values As Loaded, Tools Revert Only Their Rows
     private readonly Dictionary<string, int?> _loadedNamedInts = [];
 
     private static readonly string[] s_endgameNames =
@@ -54,7 +52,6 @@ public partial class GameStatePageViewModel
 
     public bool HasChanges => AllSettings.Any(IsChanged);
 
-    // Known Fields By Label, World Objects By Raw Name
     public IEnumerable<string> ChangedNames =>
         Settings
             .Where(IsChanged)
@@ -115,7 +112,6 @@ public partial class GameStatePageViewModel
 
     public void RevertNamedIntDatas(Func<string, bool> owned)
     {
-        // Only The Rows A Tool Owns, Other Game Edits Stay
         NamedIntDatas.RemoveAll(setting =>
             owned(setting.Name) && !_loadedNamedInts.ContainsKey(setting.Name)
         );
@@ -127,12 +123,10 @@ public partial class GameStatePageViewModel
 
     public string ResetContainers()
     {
-        // A Container Without A State Is Closed And Full Again
         var containers = NamedIntDatas
             .Where(setting => setting.IntValue != null && IsContainer(setting.Name))
             .ToList();
 
-        // Cleared Like The Clear Button, Removed Rows Never Saved
         containers.ForEach(setting => setting.IntValue = null);
         return containers.Count < 1
             ? AppText.Get("NothingToReset")
@@ -170,7 +164,6 @@ public partial class GameStatePageViewModel
 
     public void RefreshDeathFlags(Savegame savegame)
     {
-        // Revive Writes These Straight Into The Save, The Rows Follow
         if (
             savegame
                 .SavegameStore.LoadJsonRaw(SavegameStore.FileType.GameStateSaveData)
@@ -211,7 +204,6 @@ public partial class GameStatePageViewModel
             return;
         }
 
-        // A Field The Game Left Out Shows At Its Default
         Settings.AddRange(
             s_settingNames
                 .Select(name => CreateSetting(name, gameState[name]))
@@ -304,7 +296,6 @@ public partial class GameStatePageViewModel
                 continue;
             }
 
-            // The Game Leaves Out A Zero Value
             var saveValue = namedIntData["SaveValue"]?.Value<int>() ?? 0;
             if (saveValue > 3)
             {
@@ -367,7 +358,6 @@ public partial class GameStatePageViewModel
             .Select(setting => new NamedIntData(setting.Name, setting.IntValue!.Value))
             .ToList();
 
-        // Sorting Alone Is No Change, The Game Keeps Its Order
         if (newNamedIntData.ToHashSet().SetEquals(existingNamedIntData))
         {
             return false;

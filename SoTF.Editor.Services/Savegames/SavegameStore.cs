@@ -46,7 +46,6 @@ public sealed class SavegameStore
 
     private readonly string _loadedFiles;
 
-    // Where Each Document Was Read, Its Only Write Target
     private readonly Dictionary<FileType, bool> _fromLooseFile = [];
 
     public SavegameStore(string path)
@@ -74,7 +73,6 @@ public sealed class SavegameStore
 
     public SavegameStore Draft()
     {
-        // Pages Merge Into A Copy, A Failed Save Changes Nothing
         return new SavegameStore(this);
     }
 
@@ -93,7 +91,6 @@ public sealed class SavegameStore
 
     private JToken? LoadJson(FileType fileType)
     {
-        // A Loose File Wins Over The Copy In The Archive
         var fileName = fileType.GetFilename();
         var path = ResolvePath(fileName);
         if (File.Exists(path))
@@ -121,7 +118,6 @@ public sealed class SavegameStore
 
     private void CheckSource(FileType fileType)
     {
-        // Gone Since Loading, Or A Loose Copy Hides The Archive
         var fileName = fileType.GetFilename();
         var hasLooseFile = File.Exists(ResolvePath(fileName));
         if (_fromLooseFile.GetValueOrDefault(fileType) ? !hasLooseFile : hasLooseFile)
@@ -147,7 +143,6 @@ public sealed class SavegameStore
 
     public string Stamps()
     {
-        // Each File Sorted, Rewrites Keep The Folder Time
         return string.Join(
             "|",
             new DirectoryInfo(_path)
@@ -187,14 +182,12 @@ public sealed class SavegameStore
 
     public void BackUpLoaded(Dictionary<string, List<Change>>? changes)
     {
-        // Pages Merge After This, So A Failure Merges Nothing
         CheckFilesExist(_rawData.Where(pair => pair.Value != null).Select(pair => pair.Key));
         BackupManager.Create(_path, changes);
     }
 
     public bool SaveAllModified(string? acceptedStamps = null)
     {
-        // The Version Someone Agreed To Overwrite, Checked At The Write
         if (acceptedStamps != null && Stamps() != acceptedStamps)
         {
             throw new IOException("Found The Savegame Changed Since Saving Was Confirmed");
@@ -219,7 +212,6 @@ public sealed class SavegameStore
         {
             CheckFilesExist(changedWrappers.Keys);
 
-            // Nothing Is Written Until A Verified Copy Exists
             BackupManager.Create(_path, changes);
         }
 
@@ -228,7 +220,6 @@ public sealed class SavegameStore
 
     private void CheckFilesExist(IEnumerable<FileType> fileTypes)
     {
-        // A File Gone Or Moved Since Loading Fails First
         foreach (var fileType in fileTypes)
         {
             CheckSource(fileType);
@@ -248,7 +239,6 @@ public sealed class SavegameStore
         var archiveEntries = new List<(string FileName, string Json)>();
         foreach (var (fileType, saveDataWrapper) in changedWrappers)
         {
-            // Written Only Where Read, Never Moved To The Archive
             CheckSource(fileType);
             s_logger.Info($"Marked {fileType} As Modified");
             saveDataWrapper.SerializeAllModified();
@@ -277,7 +267,6 @@ public sealed class SavegameStore
             );
         }
 
-        // Every File Or None, A Failure Keeps Edits Marked
         FileTransaction.Commit(writes, []);
         foreach (var saveDataWrapper in changedWrappers.Values)
         {
@@ -297,7 +286,6 @@ public sealed class SavegameStore
         using var archive = ZipFile.Open(temporary, ZipArchiveMode.Update);
         foreach (var (fileName, json) in entries)
         {
-            // An Entry Gone Since Loading Fails, Never Added Anew
             var entry = archive.GetEntry(fileName)
                 ?? throw new IOException($"Found No {fileName} In The Archive");
             entry.Delete();
@@ -315,7 +303,6 @@ public static class FileTypeExtensions
         {
             SavegameStore.FileType.SaveDataThumbnail => fileType + ".png",
             SavegameStore.FileType.SaveDataArchive => "SaveData.zip",
-            // The Game Names Each Printer With An Underscore
             _ when fileType.ToString().StartsWith("Resin3dPrinter", StringComparison.Ordinal) =>
                 fileType.ToString().Insert("Resin3dPrinter".Length, "_") + ".json",
             _ => fileType + ".json",

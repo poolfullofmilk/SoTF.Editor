@@ -14,7 +14,6 @@ public static class Polling
         {
             while (await timer.WaitForNextTickAsync(token))
             {
-                // A Failing Tick Never Ends The Loop, Logged Once Per Streak
                 try
                 {
                     await tick();
@@ -31,9 +30,6 @@ public static class Polling
                 }
             }
         }
-        catch (OperationCanceledException)
-        {
-            // The Window Or Page Closed
-        }
+        catch (OperationCanceledException) { }
     }
 }

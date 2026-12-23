@@ -1,6 +1,5 @@
 @inherits LayoutComponentBase
 
-@* Providers *@
 <MudThemeProvider Theme="AppTheme.Custom"
                   IsDarkMode
                   DefaultScrollbar />
@@ -11,7 +10,6 @@
                    MaxWidth="MaxWidth.False" />
 <MudSnackbarProvider />
 
-@* Scroll To Top *@
 <MudScrollToTop>
     <MudFab Color="Color.Info"
             Size="Size.Small"
@@ -20,7 +18,6 @@
             title="@AppText.Get("ScrollToTop")" />
 </MudScrollToTop>
 
-@* Busy Overlay *@
 <MudOverlay Visible="_isBusy"
             DarkBackground
             ZIndex="2000">
@@ -40,10 +37,8 @@
                 @AppInfo.DisplayName
             </MudText>
 
-            @* Language Menu *@
             <LanguagePicker />
 
-            @* Help Menu *@
             <Tooltip Text="@AppText.Get("Help")"
                      RootClass="d-flex">
                 <MudBadge Dot
@@ -57,17 +52,14 @@
                              Dense
                              AnchorOrigin="Origin.BottomLeft"
                              TransformOrigin="Origin.TopLeft">
-                        @* Project Page *@
                         <MudMenuItem Icon="@Icons.Custom.Brands.GitHub"
                                      Label="@AppText.Get("GitHubProject")"
                                      Href="@AppInfo.RepositoryUrl" />
-                        @* Check Updates *@
                         <MudMenuItem Icon="@Icons.Material.Rounded.SystemUpdateAlt"
                                      Label="@AppText.Get("CheckForUpdates")"
                                      Class="@UpdateDotClass"
                                      OnClick="() => CheckForUpdatesAsync(true)" />
                         <MudDivider />
-                        @* About *@
                         <MudMenuItem Icon="@Icons.Material.Rounded.Info"
                                      Label="@AppText.Get("About")"
                                      OnClick="() => ShowDialogAsync<AboutDialog>()" />
@@ -77,7 +69,6 @@
 
             <MudSpacer />
 
-            @* Game Running Chip *@
             @if (MainViewModel.IsGameRunning)
             {
                 <Tooltip Text="@AppText.Get("GameRunningWarning")"
@@ -92,11 +83,9 @@
                 </Tooltip>
             }
 
-            @* Savegame Actions *@
             <MudStack Row
                       AlignItems="AlignItems.Center"
                       Spacing="2">
-                @* Backup Menu *@
                 <Tooltip Text="@AppText.Get("Backups")"
                          Disabled="@(!HasSavegame)"
                          RootClass="d-flex">
@@ -107,16 +96,13 @@
                              AnchorOrigin="Origin.BottomRight"
                              TransformOrigin="Origin.TopRight"
                              Disabled="@(!HasSavegame)">
-                        @* Open Folder *@
                         <MudMenuItem Icon="@Icons.Material.Rounded.Folder"
                                      Label="@AppText.Get("OpenSavegameFolder")"
                                      OnClick="OpenSavegameFolder" />
-                        @* Open Backup Folder *@
                         <MudMenuItem Icon="@Icons.Material.Rounded.SnippetFolder"
                                      Label="@AppText.Get("OpenBackupFolder")"
                                      OnClick="OpenBackupFolder" />
                         <MudDivider />
-                        @* Restore Backup *@
                         <MudMenuItem Icon="@Icons.Material.Rounded.History"
                                      Label="@AppText.Get("RestoreBackupTitle")"
                                      Disabled="@(!HasBackups)"
@@ -124,7 +110,6 @@
                     </MudMenu>
                 </Tooltip>
 
-                @* Reload *@
                 <Tooltip Text="@AppText.Get("ReloadSavegame")"
                          Disabled="@(!HasSavegame)"
                          RootClass="d-flex">
@@ -135,7 +120,6 @@
                                    OnClick="ReloadAsync" />
                 </Tooltip>
 
-                @* Save *@
                 <MudButton Variant="Variant.Filled"
                            Color="Color.Info"
                            Size="Size.Small"
@@ -149,12 +133,10 @@
         </MudStack>
     </MudAppBar>
 
-    @* Main Content *@
     <MudMainContent Class="page-gutter">
         <MudStack Row
                   AlignItems="AlignItems.Start"
                   Spacing="6">
-            @* Navigation Panel *@
             <MudPaper Elevation="4"
                       Class="rounded-panel pa-2 nav-panel">
                 <MudNavMenu Color="Color.Info"
@@ -170,7 +152,6 @@
                         {
                             <MudElement HtmlTag="div"
                                         Class="relative">
-                                @* Page Link *@
                                 <MudNavLink Href="@link.Href"
                                             Match="NavLinkMatch.All"
                                             Icon="@link.Icon"
@@ -180,7 +161,6 @@
                                 </MudNavLink>
                                 @if (CanRevert(link))
                                 {
-                                    @* Revert Page *@
                                     <Tooltip Text="@AppText.Get("RevertPage")"
                                              RootClass="nav-action">
                                         <MudIconButton Icon="@Icons.Material.Rounded.Undo"
@@ -204,7 +184,6 @@
                 </MudNavMenu>
             </MudPaper>
 
-            @* Page *@
             <MudElement HtmlTag="section"
                         Class="flex-grow-1"
                         Style="min-width:0">
@@ -216,7 +195,6 @@
                         <EmptyState Icon="@Icons.Material.Rounded.Error"
                                     Color="Color.Error"
                                     Text="@exception.Message">
-                            @* Recover *@
                             <MudButton Variant="Variant.Filled"
                                        Color="Color.Info"
                                        Size="Size.Small"

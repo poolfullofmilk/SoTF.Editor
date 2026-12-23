@@ -27,14 +27,12 @@ public partial class RestoreBackupDialog
     [CascadingParameter]
     public required IMudDialogInstance MudDialog { get; set; }
 
-    // Newest First
     [Parameter]
     public required List<SavegameBackup> Backups { get; set; }
 
     [Parameter]
     public required string SavegamePath { get; set; }
 
-    // The Picked Backup With Its Saved List And Its Differences
     private SavegameBackup? _selected;
     private Dictionary<string, List<Change>> _savedChanges = [];
     private Dictionary<string, List<Change>>? _differences;
@@ -42,10 +40,8 @@ public partial class RestoreBackupDialog
     private bool _compareFailed;
     private int _comparison;
 
-    // A Running Game Saves Over A Restore Outside Its Menu
     private readonly bool _gameRunning = SavegameManager.IsGameRunning();
 
-    // Two Views: What Was Saved And What Differs
     private bool _showDifferences;
 
     private Dictionary<string, List<Change>> ShownChanges =>
@@ -58,7 +54,7 @@ public partial class RestoreBackupDialog
 
     private static int CountOf(Dictionary<string, List<Change>> changes)
     {
-        return changes.Values.Sum(list => list.Sum(change => change.Count ?? 1));
+        return changes.Values.SelectMany(list => list).Sum(change => change.Count ?? 1);
     }
 
     private string? DifferencesText
@@ -81,7 +77,6 @@ public partial class RestoreBackupDialog
 
     private async Task SelectAsync(SavegameBackup backup)
     {
-        // Only The Latest Pick Shows Its Result, Pinned Or Not
         var comparison = ++_comparison;
         _selected = backup;
         _savedChanges = BackupManager.ChangesOf(backup.Path);
@@ -89,7 +84,6 @@ public partial class RestoreBackupDialog
         _differences = null;
         _compareFailed = false;
 
-        // Reading Both Saves Takes A Moment, Off The Window's Thread
         try
         {
             var differences = await Task.Run(() =>
@@ -108,13 +102,11 @@ public partial class RestoreBackupDialog
                         or JsonException
             )
         {
-            // A Damaged Save Still Restores, It Just Cannot Compare
             s_logger.Warn(exception, "Failed To Compare Backup");
             _compareFailed |= comparison == _comparison;
         }
     }
 
-    // Measured Once, Unknown When An Unrelated Backup Cannot Be Read
     private long? _totalSize = BackupManager.TotalSizeOrNull();
 
     private string? UsageText =>
@@ -126,7 +118,6 @@ public partial class RestoreBackupDialog
             )
             : null;
 
-    // Picking Backups To Delete, The Newest Never Among Them
     private bool _deleting;
     private readonly HashSet<SavegameBackup> _marked = [];
 
@@ -135,7 +126,6 @@ public partial class RestoreBackupDialog
         return _deleting ? _marked.Contains(backup) : backup == _selected;
     }
 
-    // A Lone Backup Keeps Its Row Height
     private string ListStyle => Backups.Count > 1 ? "min-height:132px" : "flex-shrink:0";
 
     private string RowClass(SavegameBackup backup)
@@ -159,7 +149,6 @@ public partial class RestoreBackupDialog
 
     private string DetailOf(SavegameBackup backup)
     {
-        // Size, Age And Label, Each Where It Is One
         var age =
             backup == Backups[0] ? AppText.Get("Newest")
             : backup == Backups[^1] ? AppText.Get("Oldest")
@@ -175,7 +164,6 @@ public partial class RestoreBackupDialog
     {
         if (!_deleting)
         {
-            // A Second Click Lets The Backup Go Again
             if (backup == _selected)
             {
                 _selected = null;
@@ -205,7 +193,6 @@ public partial class RestoreBackupDialog
         _marked.Clear();
     }
 
-    // Pinned Backups Stay Out Of The Bulk Pick
     private IEnumerable<SavegameBackup> AllButNewest =>
         Backups.Skip(1).Where(backup => !backup.IsPinned);
 
@@ -228,7 +215,6 @@ public partial class RestoreBackupDialog
             return;
         }
 
-        // Newest Always Stays, A Locked Folder Never Stops Others
         var failed = 0;
         foreach (var backup in _marked.Where(backup => backup != Backups[0]))
         {
@@ -270,7 +256,6 @@ public partial class RestoreBackupDialog
 
     private void SetLabel(string? label)
     {
-        // A Label Pins, Clearing It Keeps The Pin
         if (_selected is { } selected && (label ?? "") != (selected.Label ?? ""))
         {
             SetPin(selected, label ?? "");

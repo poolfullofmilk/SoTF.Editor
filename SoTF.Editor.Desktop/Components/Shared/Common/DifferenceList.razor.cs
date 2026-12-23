@@ -12,7 +12,6 @@ public partial class DifferenceList
     [Parameter]
     public required Dictionary<string, List<Change>> Changes { get; set; }
 
-    // Pages In Menu Order, Other Files Last
     private IEnumerable<KeyValuePair<string, List<Change>>> Ordered =>
         Changes.OrderBy(pair =>
             PageOf(pair.Key) is { } link ? MainLayout.Pages.ToList().IndexOf(link) : int.MaxValue
@@ -39,7 +38,6 @@ public partial class DifferenceList
         return PageOf(href) is { } link ? AppText.Get(link.LabelKey) : AppText.Get(href, href);
     }
 
-    // Restores And Other Files Are No Page, Own Icons
     private static string? IconOf(string href)
     {
         return href switch

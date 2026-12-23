@@ -28,7 +28,6 @@ public sealed class StoragePageViewModel
 
     public List<StorageCollection> StorageCollections { get; } = [];
 
-    // Every Slot As Loaded, Per Storage In Slot Order
     private readonly Dictionary<IStorage, List<string>> _loaded = new(
         ReferenceEqualityComparer.Instance
     );
@@ -60,7 +59,6 @@ public sealed class StoragePageViewModel
 
     private static string ValueOf(StoredItem storedItem)
     {
-        // Every Food State Shares An Id, So The State Counts
         var item = storedItem.SelectedItem;
         var state = item?.FoodSpoilStorageModuleWrapper?.FoodSpoilStorageModule.CurrentState;
         return LoadedValues.Format($"{item?.Item.Id} {state} {storedItem.Count}");
@@ -102,7 +100,6 @@ public sealed class StoragePageViewModel
         return StoredItemsOf(storage).Any(storedItem => storedItem.HasItem());
     }
 
-    // Some Slot Still Empty Or Below Its Max
     public bool CanFillAllStorages()
     {
         return StorageCollections
@@ -137,7 +134,6 @@ public sealed class StoragePageViewModel
     {
         foreach (var storedItem in StoredItemsOf(storage))
         {
-            // Advanced Storages Only Take Items Their Slot Supports
             var candidate =
                 storage is AdvancedItemsStorage
                     ? storedItem.SupportedItems.FirstOrDefault(item =>
@@ -199,7 +195,6 @@ public sealed class StoragePageViewModel
 
     public void Revert(Savegame savegame)
     {
-        // The Same Storage Stays Picked, Found By Its Place
         var index = AllStorages().ToList().IndexOf(SelectedStorage!);
         Load(savegame);
         SelectedStorage = AllStorages().ElementAtOrDefault(index);
@@ -219,7 +214,6 @@ public sealed class StoragePageViewModel
             return;
         }
 
-        // One Collection Per Storage Type, Numbered In Save Order
         var storageCollectionsById = new Dictionary<int, StorageCollection>();
         foreach (
             var saveData in structures.Select(structure => structure.ToObject<StorageSaveData>())
@@ -262,7 +256,6 @@ public sealed class StoragePageViewModel
             .GroupBy(saveData => saveData.Id)
             .ToDictionary(group => group.Key, group => group.ToList());
 
-        // Storages Of One Type Match Their Rows In Save Order
         var processedCountById = new Dictionary<int, int>();
         var hasChanges = false;
         foreach (var structureToken in structures)

@@ -16,7 +16,6 @@
                       Spacing="1">
                 @if (Actions && OnOpen.HasDelegate)
                 {
-                    @* Open Page *@
                     <MudLink Typo="Typo.body2"
                              Color="Color.Info"
                              Underline="Underline.Hover"
@@ -31,7 +30,6 @@
                 @if (Actions && OnRevert.HasDelegate)
                 {
                     <MudSpacer />
-                    @* Revert Page *@
                     <Tooltip Text="@AppText.Get("RevertPage")"
                              RootClass="d-flex">
                         <MudIconButton Icon="@Icons.Material.Rounded.Undo"
@@ -83,7 +81,6 @@
         }
         @if (Hidden > 0)
         {
-            @* Show All Changes *@
             <MudLink Typo="Typo.caption"
                      Color="Color.Info"
                      Underline="Underline.Always"

@@ -9,7 +9,6 @@ public abstract class BasePoi : IPoi
     protected BasePoi(Position position)
         : this(position.X, position.Z, position) { }
 
-    // The Marker And The Teleport Spot Can Differ
     protected BasePoi(float x, float y, Position? position)
     {
         X = x;
@@ -66,7 +65,6 @@ public abstract class BasePoi : IPoi
 
     public virtual int IconSize => 32;
 
-    // A Picked Icon Draws Again On Top
     public virtual int IconZIndex => 0;
 
     public float MapLeft { get; private set; }
@@ -82,12 +80,10 @@ public abstract class BasePoi : IPoi
 
     public string? Description { get; init; }
 
-    // Teleports Land Slightly Above, Items Right On It
     public virtual float LandingLift => 1;
 
     protected virtual bool ShouldFilter(MapFilter mapFilter)
     {
-        // Only Places With Requirements Can Be Inaccessible
         return mapFilter.RequirementsFilter == MapFilter.RequirementsFilterType.InaccessibleOnly
             || ShouldFilterByPlace(mapFilter);
     }

@@ -30,7 +30,6 @@ public sealed class MainViewModel(
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
-    // Every Page Route That Can Hold An Edit
     private static readonly string[] s_routes =
     [
         "Player",
@@ -46,18 +45,14 @@ public sealed class MainViewModel(
 
     public Savegame? SelectedSavegame { get; private set; }
 
-    // Set By The Layout Watch Every Two Seconds
     public bool IsGameRunning { get; set; }
 
-    // Bumped Whenever Actors Or The Savegame Itself Change
     public int Revision { get; private set; }
 
     private readonly HashSet<string> _changedTools = [];
 
-    // Each Cannibal Anger Change With Its Undo, Cleared On Load
     private readonly List<(Func<bool> IsOutstanding, Action Undo)> _cannibalUndo = [];
 
-    // Documents Each Tool Owns, For Its Dot And Revert
     private static readonly Dictionary<
         string,
         (SavegameStore.FileType FileType, string JsonKey)[]
@@ -115,7 +110,6 @@ public sealed class MainViewModel(
 
     public event Action<Savegame>? OpenRequested;
 
-    // A Card's Backups Chip, The Layout Opens And Restores
     public event Action<Savegame>? RestoreRequested;
 
     public void RequestRestore(Savegame savegame)
@@ -137,7 +131,6 @@ public sealed class MainViewModel(
         }
         catch when (savegame != null)
         {
-            // A Half Loaded Savegame Is Closed, Never Left Open
             Load(null);
             throw;
         }
@@ -165,7 +158,6 @@ public sealed class MainViewModel(
 
     public void RequestOpen(Savegame savegame)
     {
-        // The Layout Asks First When Edits Would Be Lost
         if (OpenRequested is { } openRequested)
         {
             openRequested(savegame);
@@ -193,7 +185,6 @@ public sealed class MainViewModel(
             return;
         }
 
-        // Unsaved Follower Edits Go In First, Or Reload Drops Them
         followerPage.Update(savegame);
         modify(savegame);
         followerPage.Load(savegame);
@@ -213,7 +204,6 @@ public sealed class MainViewModel(
         {
             case "Player":
             case "Inventory":
-                // Armour Moved Through The Backpack Goes Back On Both Pages
                 var moved = armorPage.MovedThroughInventory;
                 if (page == "Player" || moved)
                 {
@@ -254,7 +244,6 @@ public sealed class MainViewModel(
                 break;
         }
 
-        // A Tool Whose Edit Was Reverted Loses Its Dot
         if (!savegame.SavegameStore.HasModified() && !gameStatePage.HasChanges)
         {
             _changedTools.Clear();
@@ -276,7 +265,6 @@ public sealed class MainViewModel(
             return;
         }
 
-        // Followers By Loaded Type, Spawned Ones By Their Type Now
         var loadedIds = IdsOf(loaded["Actors"], _ => true);
         var followerIds = IdsOf(loaded["Actors"], IsFollower)
             .Concat(IdsOf(vailWorldSim["Actors"], IsFollower).Except(loadedIds))
@@ -315,7 +303,6 @@ public sealed class MainViewModel(
             return;
         }
 
-        // Revive Also Cleared Kills And The Death Flags
         JsonModifier.RestoreEntries(
             vailWorldSim["KillStatsList"],
             loaded["KillStatsList"],
@@ -362,7 +349,6 @@ public sealed class MainViewModel(
 
     private static void RevertZiplines(Savegame savegame)
     {
-        // Lines And Their Midpoint Structures, Other Structures Keep Rows
         savegame
             .SavegameStore.LoadJsonRaw(SavegameStore.FileType.ZipLineManagerSaveData)
             ?.Revert(Constants.JsonKeys.ZipLineManager);
@@ -382,7 +368,6 @@ public sealed class MainViewModel(
 
     private void RevertTools(Savegame savegame)
     {
-        // Documents Only Tools Change Before A Save
         foreach (
             var (fileType, jsonKey) in s_toolDocuments
                 .Values.SelectMany(documents => documents)
@@ -392,7 +377,6 @@ public sealed class MainViewModel(
             savegame.SavegameStore.LoadJsonRaw(fileType)?.Revert(jsonKey);
         }
 
-        // Only Fields Cannibal Anger Changed, Newest First, NPC Edits Stay
         if (_cannibalUndo.Count > 0)
         {
             ModifyActors(_ =>
@@ -406,7 +390,6 @@ public sealed class MainViewModel(
             });
         }
 
-        // Only The Rows These Tools Own, Other Game Edits Stay
         if (_changedTools.Contains("ResetContainers"))
         {
             gameStatePage.RevertNamedIntDatas(GameStatePageViewModel.IsContainer);
@@ -423,13 +406,11 @@ public sealed class MainViewModel(
 
     public bool HasChanges(string page)
     {
-        // Nothing Loaded Means Nothing Changed
         if (SelectedSavegame is null)
         {
             return false;
         }
 
-        // Pages By Their Route, Compared With The Last Load
         return page switch
         {
             "Player" => playerPage.HasChanges || armorPage.HasChanges,
@@ -453,7 +434,6 @@ public sealed class MainViewModel(
 
     public bool HasUnsavedChanges()
     {
-        // Asking Never Merges, Or Revert Would Restore Kept Edits
         return SelectedSavegame is { } selectedSavegame
             && (s_routes.Any(HasChanges) || selectedSavegame.SavegameStore.HasModified());
     }
@@ -468,11 +448,9 @@ public sealed class MainViewModel(
             return false;
         }
 
-        // Pages Merge Into A Draft, Failed Saves Keep The Load
         var draft = selectedSavegame.WithStore(selectedSavegame.SavegameStore.Draft());
         MergePages(draft);
 
-        // Only Real Differences Are Backed Up And Written
         if (!draft.SavegameStore.HasModified())
         {
             s_logger.Info("Found No Changes");
@@ -487,7 +465,6 @@ public sealed class MainViewModel(
 
     private void MergePages(Savegame selectedSavegame)
     {
-        // Pages Mark Changes, The Store Knows What Really Differs
         gameSetupPage.Update(selectedSavegame);
         gameStatePage.Update(selectedSavegame);
         weatherPage.Update(selectedSavegame);
@@ -515,7 +492,6 @@ public sealed class MainViewModel(
     #endregion
 
     #region Tool Methods
-    // Unsaved Files And Game State, A Tool Moving Them Changed
     public string ToolState()
     {
         return (SelectedSavegame?.SavegameStore.ChangedState() ?? "") + gameStatePage.ValueState;
@@ -523,13 +499,11 @@ public sealed class MainViewModel(
 
     public bool IsToolChanged(string tool)
     {
-        // A Tool Whose Changes Were All Put Back Shows Clean
         return _changedTools.Contains(tool) && HasOutstanding(tool);
     }
 
     private bool HasOutstanding(string tool)
     {
-        // Each Tool Counts Only While Its Own Changes Remain
         return tool switch
         {
             "ResetContainers" => gameStatePage.NamedIntsChanged(GameStatePageViewModel.IsContainer),
@@ -544,7 +518,6 @@ public sealed class MainViewModel(
 
     private void RememberField(JObject owner, string name)
     {
-        // A Field Counts While Live And Changed
         var before = owner[name]?.DeepClone();
         _cannibalUndo.Add(
             (
@@ -582,7 +555,6 @@ public sealed class MainViewModel(
 
     private bool IsLive(JToken token)
     {
-        // Page Reverts Swap In Copies, Old Entries No Longer Count
         return SelectedSavegame is { } savegame
             && ReferenceEquals(token.Root, VailWorldSimOf(savegame));
     }
@@ -591,7 +563,6 @@ public sealed class MainViewModel(
     {
         if (ToolState() != stateBefore)
         {
-            // A Tool Can Add Or Move What The Map Shows
             Revision++;
             if (HasOutstanding(tool))
             {
@@ -634,7 +605,6 @@ public sealed class MainViewModel(
 
     public string SetCannibalAnger(int level)
     {
-        // Through ModifyActors So The NPCs Page Shows The New Anger
         var message = "";
         ModifyActors(savegame => message = SetCannibalAnger(savegame, level));
         return message;
@@ -652,7 +622,6 @@ public sealed class MainViewModel(
             return "";
         }
 
-        // Exactly That Anger And Its Negative As Sentiment, Strangers Included
         var memories = MemoriesById(vailWorldSim);
         var hasChanges = false;
         foreach (var uniqueId in LivingCannibalIds(vailWorldSim))
@@ -691,7 +660,6 @@ public sealed class MainViewModel(
             hasChanges |= JsonModifier.SetFloat(playerInfluence, "Anger", level);
         }
 
-        // Calm Also Forgets Kills, Cut Trees And Village Visits
         if (level == 0)
         {
             foreach (
@@ -752,7 +720,6 @@ public sealed class MainViewModel(
         var memories = new Dictionary<int, JToken>();
         foreach (var memory in vailWorldSim["InfluenceMemory"] ?? Enumerable.Empty<JToken>())
         {
-            // The Newest Repeated Memory Wins, As Pages Read It
             if (memory["UniqueId"]?.Value<int>() is { } uniqueId)
             {
                 memories[uniqueId] = memory;
@@ -771,7 +738,6 @@ public sealed class MainViewModel(
 
     private static IEnumerable<JToken> WorldCountsOf(JToken vailWorldSim)
     {
-        // Kills, Kills Per Day, Cut Trees And Village Sightings
         var playerStats = vailWorldSim["PlayerStats"];
         return new[] { playerStats?["CutTrees"], playerStats?["SeenInVillageCount"] }
             .Concat(
@@ -833,7 +799,6 @@ public sealed class MainViewModel(
             return playerPage.PlayerState.Pos;
         }
 
-        // Underground, Beside A Follower Still On The Surface
         return followerPage
             .CopiesOf(Constants.Actors.KelvinTypeId)
             .Concat(followerPage.CopiesOf(Constants.Actors.VirginiaTypeId))
@@ -862,7 +827,6 @@ public sealed class MainViewModel(
         var follower = followerPage.StateOf(typeId);
         var hasChanges = false;
 
-        // Through ModifyActors So The NPCs Page And Map Show Them
         ModifyActors(_ =>
             hasChanges = new FollowerModifier(saveDataWrapper).CreateFollower(
                 typeId,
@@ -877,7 +841,6 @@ public sealed class MainViewModel(
             return "";
         }
 
-        // New Copies Join The End, The Panel Shows The Newest
         followerPage.Select(followerPage.CopiesOf(typeId)[^1]);
         return AppText.Format("FollowerSpawned", GameNames.Get(TextKeys.ActorType(typeId)));
     }

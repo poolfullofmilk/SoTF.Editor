@@ -31,6 +31,5 @@ public sealed class Actor
             ? $"images/actors/{image}"
             : ActorType?.IconPath ?? "images/icons/question-mark.svg";
 
-    // The Map Search Still Finds An Actor By Its Id
     public string PrintableTitle => $"{ActorType?.Name ?? "???"} · {UniqueId}";
 }

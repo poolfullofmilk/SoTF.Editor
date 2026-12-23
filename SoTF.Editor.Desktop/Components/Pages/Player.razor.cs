@@ -11,10 +11,8 @@ namespace SoTF.Editor.Desktop.Components.Pages;
 
 public partial class Player : EditorPageBase
 {
-    // Strength 100 Gives 298 Max Health
     private const float DefaultMaxHealthCeiling = 300;
 
-    // Column Widths The Worn Captions Share With Their Rows
     private const string DurabilityStyle = "width:120px;flex-shrink:0";
     private const string ActionsStyle = "width:128px;flex-shrink:0";
 
@@ -40,7 +38,6 @@ public partial class Player : EditorPageBase
 
     private float MaxHealthCeiling => Math.Max(DefaultMaxHealthCeiling, State.MaxHealth);
 
-    // At Max Health, Says Strength Can Still Raise It
     private string? CurrentHealthWarning =>
         State.CurrentHealth >= State.MaxHealth && State.StrengthLevel < PlayerState.MaxStrengthLevel
             ? AppText.Get("CurrentHealthAtMax")
@@ -53,7 +50,6 @@ public partial class Player : EditorPageBase
         return armour.ArmourPiece.RemainingArmourpoints == armour.DefaultDurability;
     }
 
-    // What The Button Does, Or Why It Cannot
     private string UnequipText(ArmourData armour)
     {
         if (ArmorPage.CanMoveToInventory(armour))
@@ -78,7 +74,6 @@ public partial class Player : EditorPageBase
 
     private async Task CopyCoordinatesAsync()
     {
-        // The Line Teleport To Coordinates Reads, Area Included
         await JsApiService.CopyToClipboardAsync(PositionText.Format(State.Pos));
         Snackbar.Add(AppText.Get("CoordinatesCopied"), Severity.Info);
     }
@@ -93,7 +88,6 @@ public partial class Player : EditorPageBase
 
     private async Task DeleteFromInventoryAsync(InventoryItem item)
     {
-        // Same Question As A Worn Piece, One Per Click
         if (await ConfirmAsync("DeleteArmour", "DeleteArmourText"))
         {
             ArmorPage.DeleteFromInventory(item);
@@ -102,7 +96,6 @@ public partial class Player : EditorPageBase
 
     private static bool IsInSave(FollowerState follower)
     {
-        // A Follower Missing From The Save Sits At Origin
         return follower.UniqueId != null;
     }
 }

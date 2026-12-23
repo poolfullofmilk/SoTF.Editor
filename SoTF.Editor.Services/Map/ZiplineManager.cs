@@ -17,7 +17,6 @@ public static class ZiplineManager
         var posBOld = zipline.PointB.Position;
         point.Position = newPosition;
 
-        // A Failed Move Puts The Anchors Back
         if (!Move(savegame, zipline, posAOld, posBOld))
         {
             zipline.PointA.Position = posAOld;
@@ -41,7 +40,6 @@ public static class ZiplineManager
         ziplines.Items.Add(ziplineToken);
         ziplines.Wrapper.MarkAsModified(Constants.JsonKeys.ZipLineManager);
 
-        // The Line Also Lives As A Structure At Its Midpoint
         structures.Items.Add(
             new JObject
             {
@@ -154,7 +152,6 @@ public static class ZiplineManager
 
     private static JToken? FindStructure(JArray structures, Position anchorA, Position anchorB)
     {
-        // The Zipline Structure Sits Halfway Between Its Anchors
         var midpoint = Midpoint(anchorA, anchorB);
         return structures.FirstOrDefault(structure =>
             structure["Id"]?.Value<int>() == ZiplineTypeId

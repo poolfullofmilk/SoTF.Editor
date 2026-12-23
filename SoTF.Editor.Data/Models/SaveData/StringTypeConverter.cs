@@ -17,7 +17,6 @@ internal sealed class StringTypeConverter : JsonConverter
         JsonSerializer serializer
     )
     {
-        // The Save Nests Whole Documents As Strings
         return reader.Value is string json ? SaveJson.DeserializeObject(json, objectType) : null;
     }
 

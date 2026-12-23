@@ -27,7 +27,6 @@ public sealed class StructuresPageViewModel
 
     public List<ScrewStructureWrapper> Structures { get; } = [];
 
-    // The Type The Map Asks The Page To Open On
     public string? FocusName { get; set; }
 
     public bool HasChanges => Structures.Any(structure => structure.IsChanged);
@@ -92,7 +91,6 @@ public sealed class StructuresPageViewModel
                 s_logger.Debug($"Found Unknown {origin} Structure {screwStructureId}");
             }
 
-            // A Finished Structure Is Fully Built
             var added =
                 origin == ScrewStructureOrigin.Unfinished
                     ? structure["Added"]?.Value<int>() ?? 0
@@ -114,7 +112,6 @@ public sealed class StructuresPageViewModel
 
     public bool Update(Savegame savegame)
     {
-        // A Row Already Moved Or Removed Has Left Its Array
         var modified = Structures
             .Where(wrapper =>
                 wrapper.ModificationMode is not (null or ScrewStructureModificationMode.None)
@@ -157,7 +154,6 @@ public sealed class StructuresPageViewModel
             return false;
         }
 
-        // Rows Found By Place In The Copy Before Removals
         var targets = modified
             .Select(wrapper =>
                 (
@@ -274,7 +270,6 @@ public sealed class StructuresPageViewModel
         }
     }
 
-    // Rows The Mode Would Change, Keep Counts Edited Ones
     public static int CountSetAll(
         IEnumerable<ScrewStructureWrapper> rows,
         ScrewStructureModificationMode mode
@@ -292,7 +287,6 @@ public sealed class StructuresPageViewModel
         ScrewStructureModificationMode mode
     )
     {
-        // Rows The Mode Would Reach But Cannot Change
         return mode == ScrewStructureModificationMode.None
             ? 0
             : rows.Count(wrapper =>
@@ -309,7 +303,6 @@ public sealed class StructuresPageViewModel
         ScrewStructureModificationMode mode
     )
     {
-        // Rows That Cannot Take The Mode Keep Theirs
         foreach (var wrapper in rows.Where(wrapper => wrapper.ModificationModes.Contains(mode)))
         {
             wrapper.ModificationMode = mode;

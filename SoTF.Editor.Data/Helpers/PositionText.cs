@@ -6,7 +6,6 @@ namespace SoTF.Editor.Data.Helpers;
 
 public static class PositionText
 {
-    // The Shown Format Joins Each Axis Letter With One
     private const char NoBreakSpace = '\u00A0';
 
     private static readonly char[] s_separators = [.. " \t\r\n;·|", NoBreakSpace];
@@ -22,7 +21,6 @@ public static class PositionText
 
     public static string Format(Position position)
     {
-        // Invariant Numbers, The Area Mask Last Underground
         var numbers = string.Create(
             CultureInfo.InvariantCulture,
             $"{position.X:0.##} {position.Y:0.##} {position.Z:0.##}"
@@ -34,7 +32,6 @@ public static class PositionText
 
     public static Position? Parse(string? text, AreaMaskManager areas)
     {
-        // Three Numbers Are Surface, A Fourth Names The Area
         var numbers = new List<float>();
         foreach (
             var token in (text ?? "").Split(s_separators, StringSplitOptions.RemoveEmptyEntries)
@@ -74,7 +71,6 @@ public static class PositionText
 
     private static string[] NumbersOf(string token)
     {
-        // A Label Before The Number Goes, Like X Or Y=
         var start = token.IndexOfAny(s_numberStarts);
         var end = token.LastIndexOfAny(s_digits);
         if (start < 0 || end < start)
@@ -82,7 +78,6 @@ public static class PositionText
             return [];
         }
 
-        // A Lone Comma Without A Dot Is Decimal
         var body = token[start..(end + 1)];
         var commas = body.Count(letter => letter == ',');
         return commas switch

@@ -70,7 +70,6 @@ public class InformationalPoi : BasePoi
 
     protected IEnumerable<ItemInInventoryWrapper>? Wrap(IEnumerable<Item>? items)
     {
-        // Nothing To List Reads As No List
         return items?.Any() == true
             ? items.Select(item => new ItemInInventoryWrapper(item, Owns(item)))
             : null;

@@ -13,7 +13,6 @@ public sealed class MapTeleportWindowViewModel
     private readonly BasePoi _destination;
     private readonly TeleportTarget _teleportTarget;
 
-    // Every Copy Of A Follower Goes, Spawned Ones Too
     private readonly List<FollowerState> _copies;
 
     public MapTeleportWindowViewModel(
@@ -33,7 +32,6 @@ public sealed class MapTeleportWindowViewModel
         };
         Landing = new Landing(destination, destination.LandingLift);
 
-        // Actors Name Caves By Graph Mask, Players By Area
         AreaChoices =
             teleportTarget == TeleportTarget.Player && destination is ActorPoi
                 ? areaMaskManager.CavesSharingGraphMask(Landing.Area)
@@ -68,7 +66,6 @@ public sealed class MapTeleportWindowViewModel
 
     public void DoTeleport(PlayerState playerState)
     {
-        // Two Caves Share The Mask, Pick One First
         if (!IsAreaPicked)
         {
             return;
@@ -80,7 +77,6 @@ public sealed class MapTeleportWindowViewModel
             return;
         }
 
-        // Copies Land A Step Apart, Not Inside Each Other
         foreach (var (index, copy) in _copies.Index())
         {
             copy.Pos = Landing.At(index);

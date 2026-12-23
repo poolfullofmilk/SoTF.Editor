@@ -32,7 +32,6 @@ public sealed class MapFilter
 
     public bool ShowOnlyUncollectedItems { get; set; }
 
-    // Zero Means Any Distance, The Map Sets The Player
     public static readonly int[] NearPlayerChoices = [0, 100, 250, 500, 1000];
     public int NearPlayerMetres { get; set; }
     public Position? PlayerPosition { get; set; }

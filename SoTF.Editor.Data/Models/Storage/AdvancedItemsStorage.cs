@@ -205,7 +205,6 @@ public sealed class AdvancedItemsStorage : IStorage
 
     private int? GetSlotIndex(int currentSlot)
     {
-        // The Advanced Log Sled Saves Its Rabbit Holders In Pairs
         if (_definition.Id != 58)
         {
             return currentSlot;

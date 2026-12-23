@@ -7,7 +7,6 @@ namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
 public partial class ChangeList
 {
-    // A Long List Ends In A Link To The Rest
     private const int ShownChanges = 6;
 
     [Inject]
@@ -25,7 +24,6 @@ public partial class ChangeList
     [Parameter]
     public bool ShowAll { get; set; }
 
-    // The Save Dialog Opens Or Reverts A Page
     [Parameter]
     public EventCallback OnOpen { get; set; }
 

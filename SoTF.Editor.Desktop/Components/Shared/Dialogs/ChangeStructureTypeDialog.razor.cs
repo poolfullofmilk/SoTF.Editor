@@ -18,7 +18,6 @@ public partial class ChangeStructureTypeDialog
 
     private ScrewStructure? _selected;
 
-    // Free Or Locked Types Would Write A Broken Structure
     private IEnumerable<ScrewStructure> EditableTypes =>
         StructuresPage.StructureTypes.Where(structure => structure.CanEdit);
 

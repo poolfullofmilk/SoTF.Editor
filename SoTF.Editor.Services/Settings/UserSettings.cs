@@ -21,7 +21,6 @@ public sealed class UserSettings
     public string Language { get; set; } = AppText.DefaultCulture;
     public HashSet<string>? SelectedMapGroups { get; set; }
 
-    // Savegames The Editor Duplicated, The Only Ones It Deletes
     public List<string> CopiedSavegames { get; set; } = [];
 
     private static UserSettings Load()
@@ -31,7 +30,6 @@ public sealed class UserSettings
             var settings = JsonConvert.DeserializeObject<UserSettings>(File.ReadAllText(s_filePath))
                 ?? new UserSettings();
 
-            // An Explicit Null Skips The Defaults Above
             settings.SavegamePath ??= "";
             settings.Language ??= AppText.DefaultCulture;
             settings.CopiedSavegames ??= [];
@@ -40,7 +38,6 @@ public sealed class UserSettings
         catch (Exception exception)
             when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
-            // A Missing Or Damaged File Means Defaults
             return new UserSettings();
         }
     }
@@ -56,7 +53,6 @@ public sealed class UserSettings
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            // Losing A Setting Must Never Stop An Edit
             s_logger.Warn(exception, "Failed To Save Settings");
         }
     }

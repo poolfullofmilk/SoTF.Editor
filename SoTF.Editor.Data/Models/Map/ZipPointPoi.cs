@@ -10,7 +10,6 @@ public sealed class ZipPointPoi(Position position, ZiplinePoi parent) : BasePoi(
 
     public override string Icon => IconUrl;
 
-    // The Anchor To Be Shows It Too, Before Any Exists
     public static string IconUrl => BaseIcon(IconFile);
 
     public override int IconZIndex => -1;

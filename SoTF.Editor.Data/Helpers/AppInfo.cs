@@ -17,7 +17,6 @@ public static class AppInfo
     public static Version Version { get; } =
         Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(0, 0);
 
-    // Release Builds Carry The Commit They Were Built From
     public static string? Commit { get; } =
         Assembly
             .GetEntryAssembly()
@@ -25,17 +24,14 @@ public static class AppInfo
             .FirstOrDefault(attribute => attribute.Key == "Commit")
             ?.Value;
 
-    // Patch Shows Only When Not Zero, 2.7 And 2.7.1
     public static string VersionText { get; } = Version.ToString(Version.Build > 0 ? 3 : 2);
 
-    // Debug Builds Never Touch The Installed App's Files
 #if DEBUG
     public const string FolderName = "SoTF.Editor Debug";
 #else
     public const string FolderName = "SoTF.Editor";
 #endif
 
-    // Tests And Sandboxed Runs Keep Every Write Under This Folder
     public static readonly string? SandboxRoot = Environment.GetEnvironmentVariable(
         "SOTF_EDITOR_ROOT"
     )
@@ -45,7 +41,6 @@ public static class AppInfo
 
     public static bool IsInSandbox(string path)
     {
-        // A Plain Prefix Check, The Sandbox Is Checked For Links
         return SandboxRoot is { } sandbox
             && Path.GetFullPath(path)
                 .StartsWith(
@@ -61,7 +56,6 @@ public static class AppInfo
         FolderName
     );
 
-    // Logs And Backups Sit Where People Look For Them
     public static readonly string DocumentsDirectory = Path.Combine(
         SandboxRoot is { } sandbox
             ? Path.Combine(sandbox, "Documents")

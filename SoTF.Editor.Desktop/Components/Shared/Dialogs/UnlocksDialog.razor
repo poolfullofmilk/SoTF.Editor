@@ -14,7 +14,6 @@
             <MudStack Spacing="2">
                 @foreach (var (key, labelKey) in UnlocksViewModel.Settings)
                 {
-                    @* Unlock Switch *@
                     <MudSwitch T="bool"
                                @bind-Value="_viewModel.Values[key]"
                                Color="Color.Info"
@@ -24,7 +23,6 @@
         }
     </DialogContent>
     <DialogActions>
-        @* Save Button *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    Disabled="@(_viewModel?.HasChanges != true)"

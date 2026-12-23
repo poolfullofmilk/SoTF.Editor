@@ -9,7 +9,6 @@ namespace SoTF.Editor.Desktop.Components.Pages;
 
 public partial class Tools : EditorPageBase
 {
-    // Each Tool With Its Text, Icon And Action
     private static readonly ToolSection[] s_sections =
     [
         new(
@@ -94,7 +93,6 @@ public partial class Tools : EditorPageBase
     [Inject]
     public required ISnackbar Snackbar { get; set; }
 
-    // A Client Save Holds Only The Player, Not The World
     private bool HasWorld => MainViewModel.SelectedSavegame?.IsMultiPlayerClient() == false;
 
     private bool IsAvailable(Tool tool)
@@ -111,7 +109,6 @@ public partial class Tools : EditorPageBase
 
     private string? ChipKey(Tool tool)
     {
-        // Only The Exceptions Wear A Chip
         if (!IsAvailable(tool))
         {
             return "HostSaveOnly";
@@ -125,7 +122,6 @@ public partial class Tools : EditorPageBase
         return IsAvailable(tool) && tool.SavesAtOnce ? Color.Warning : Color.Default;
     }
 
-    // A Tool Setting A Level Shows Where It Stands Now
     private string? ValueOf(Tool tool)
     {
         return

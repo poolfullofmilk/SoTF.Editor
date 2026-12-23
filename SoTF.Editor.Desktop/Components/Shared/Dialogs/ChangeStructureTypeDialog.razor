@@ -9,7 +9,6 @@
                       Class="rounded-panel mud-warning-text">
                 @AppText.Get("ChangeTypeWarning")
             </MudAlert>
-            @* Structure Type *@
             <RoundedSelect T="ScrewStructure"
                            Variant="Variant.Outlined"
                            @bind-Value="_selected"
@@ -24,7 +23,6 @@
         </MudStack>
     </DialogContent>
     <DialogActions>
-        @* Apply Button *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    Disabled="@(_selected is null)"

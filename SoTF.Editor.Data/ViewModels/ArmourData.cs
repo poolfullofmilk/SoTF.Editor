@@ -27,7 +27,6 @@ public sealed class ArmourData(ArmourPieceModel armourPieceModel, Item? item)
             return;
         }
 
-        // Another Type Starts At Its Own Default Durability
         Item = type;
         ArmourPiece.ItemId = type.Id;
         ArmourPiece.RemainingArmourpoints = DefaultDurability;

@@ -10,7 +10,6 @@
                      md="6">
                 <MudStack Spacing="4">
 
-                    @* Details Section *@
                     <MudPaper Elevation="0"
                               Class="inset rounded-panel pa-4">
                         <MudStack Row
@@ -46,19 +45,16 @@
                         </MudStack>
                     </MudPaper>
 
-                    @* Apply To Section *@
                     <MudPaper Elevation="0"
                               Class="inset rounded-panel pa-4">
                         <MudStack Spacing="2">
                             <MudText Typo="Typo.subtitle2">@AppText.Get("ApplyTo")</MudText>
-                            @* Apply To Buttons *@
                             <MudButtonGroup Variant="Variant.Filled"
                                             Size="Size.Small"
                                             OverrideStyles="false"
                                             Class="align-self-start">
                                 @foreach (var selection in s_selections)
                                 {
-                                    @* Apply To Button *@
                                     <MudButton Variant="Variant.Filled"
                                                Color="@(_viewModel.ActorSelection == selection.Value ? Color.Info : Color.Default)"
                                                Size="Size.Small"
@@ -82,7 +78,6 @@
                                           Spacing="0">
                                     @if (ShowsSameArea)
                                     {
-                                        @* Same Area *@
                                         <RoundedCheckBox T="bool"
                                                          @bind-Value="_viewModel.OnlyInSameAreaAsActor"
                                                          Color="Color.Info"
@@ -91,7 +86,6 @@
                                     }
                                     @if (ShowsSkipFollowers)
                                     {
-                                        @* Skip Followers *@
                                         <RoundedCheckBox T="bool"
                                                          @bind-Value="_viewModel.SkipFollowers"
                                                          Color="Color.Info"
@@ -103,19 +97,16 @@
                         </MudStack>
                     </MudPaper>
 
-                    @* Teleport Section *@
                     <MudPaper Elevation="0"
                               Class="inset rounded-panel pa-4">
                         <MudStack Spacing="2">
                             <MudText Typo="Typo.subtitle2">@AppText.Get("Teleport")</MudText>
-                            @* Teleport Buttons *@
                             <MudButtonGroup Variant="Variant.Filled"
                                             Size="Size.Small"
                                             OverrideStyles="false"
                                             Class="align-self-start">
                                 @foreach (var teleport in s_teleports)
                                 {
-                                    @* Teleport Button *@
                                     <MudButton Variant="Variant.Filled"
                                                Color="@(_viewModel.ModifyOptions.TeleportMode == teleport.Mode ? Color.Info : Color.Default)"
                                                Size="Size.Small"
@@ -137,7 +128,6 @@
                                          Class="mud-text-secondary">
                                     @AppText.Get("PickCaveText")
                                 </MudText>
-                                @* Cave Choices *@
                                 <MudButtonGroup OverrideStyles="false"
                                                 Size="Size.Small"
                                                 Class="setting-choices">
@@ -162,14 +152,12 @@
                      md="6">
                 <MudStack Spacing="4">
 
-                    @* Changes Section *@
                     <MudPaper Elevation="0"
                               Class="inset rounded-panel pa-4">
                         <MudStack Spacing="3">
                             <MudText Typo="Typo.subtitle2">@AppText.Get("Changes")</MudText>
                             <MudStack Row
                                       Spacing="2">
-                                @* Health *@
                                 <ChangedBadge When="@_viewModel.ModifyOptions.UpdateHealth"
                                               Class="flex-grow-1">
                                     <NumberField T="float"
@@ -177,7 +165,6 @@
                                                  Label="@AppText.Get("Health")"
                                                  Min="0" />
                                 </ChangedBadge>
-                                @* Energy *@
                                 <ChangedBadge When="@_viewModel.ModifyOptions.UpdateEnergy"
                                               Class="flex-grow-1">
                                     <NumberField T="float"
@@ -189,7 +176,6 @@
                             </MudStack>
                             @if (!_viewModel.IsFollower)
                             {
-                                @* Replace Type *@
                                 <RoundedSelect T="ActorType"
                                                Variant="Variant.Outlined"
                                                @bind-Value="_viewModel.ModifyOptions.ReplaceType"
@@ -205,7 +191,6 @@
                             }
                             @if (ReachesSpawner)
                             {
-                                @* Remove Spawner *@
                                 <MudSwitch T="bool"
                                            @bind-Value="_viewModel.ModifyOptions.RemoveSpawner"
                                            Color="Color.Info">
@@ -219,7 +204,6 @@
                         </MudStack>
                     </MudPaper>
 
-                    @* Influences *@
                     <MudStack Spacing="2">
                         <MudStack Row
                                   AlignItems="AlignItems.Center"
@@ -239,7 +223,6 @@
         </MudGrid>
     </DialogContent>
     <DialogActions>
-        @* Remove Button *@
         <Tooltip Text="@AppText.Get("GameFollowersStay")"
                  Disabled="@(!RemovesGameFollower)">
             <MudButton Variant="Variant.Text"
@@ -251,7 +234,6 @@
             </MudButton>
         </Tooltip>
         <MudSpacer />
-        @* Apply Button *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    Disabled="@(MatchCount == 0 || !_viewModel.ModifyOptions.HasChanges || MissesCave)"

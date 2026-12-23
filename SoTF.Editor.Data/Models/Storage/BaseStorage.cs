@@ -43,7 +43,6 @@ public class BaseStorage : IStorage
 
         foreach (var storageBlock in saveData.Storages)
         {
-            // A Save Can Hold More Slots Than Defined, All Stay
             if (currentSlot >= Slots.Count)
             {
                 Slots.Add(new StorageSlot());
@@ -194,7 +193,6 @@ public class BaseStorage : IStorage
             return [];
         }
 
-        // No List Means Anything, Or What Fits A Shelf
         var supportedItems = new List<ItemWrapper>();
         foreach (
             var item in itemList.Where(item =>

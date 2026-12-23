@@ -11,7 +11,6 @@ public sealed class RegrowTreesViewModel
     private const VegetationState AllStates =
         VegetationState.Gone | VegetationState.HalfChopped | VegetationState.Stumps;
 
-    // Each State With Its Text Key, In Dialog Order
     private static readonly Dictionary<VegetationState, string> s_stateKeys = new()
     {
         [VegetationState.Gone] = "Gone",
@@ -84,7 +83,6 @@ public sealed class RegrowTreesViewModel
             )
             .ToArray();
 
-        // Only The Requested Share Regrows, Spread Over The Island
         var countRegrown = (int)Math.Round(PctRegrow / 100.0 * candidates.Length);
         if (countRegrown == 0)
         {
@@ -103,7 +101,6 @@ public sealed class RegrowTreesViewModel
 
     private static VegetationState VegetationStateOf(JToken serializedState)
     {
-        // Saved Values Run From 1 To 3, One Flag Each
         return serializedState["Value"]?.Value<short>() is short value and >= 1 and <= 3
             ? (VegetationState)(1 << (value - 1))
             : VegetationState.None;

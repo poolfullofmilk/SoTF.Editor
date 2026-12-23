@@ -4,7 +4,6 @@ public sealed class PlayerState
 {
     public const int MaxStrengthLevel = 100;
 
-    // Capped By Max Health, Comes Back When Max Rises
     public float CurrentHealth
     {
         get => Math.Min(field, MaxHealth);
@@ -23,7 +22,6 @@ public sealed class PlayerState
 
     public Position Pos { get; set; } = new(0, 0, 0);
 
-    // Degrees From North, Clockwise Seen From Above
     public float Heading { get; set; }
 
     public float Rest { get; set; }
@@ -46,7 +44,6 @@ public sealed class PlayerState
 
     public static float MaxHealthAt(int level)
     {
-        // The Game Adds Two Max Health Per Level Above One
         return 100 + (2 * Math.Max(level - 1, 0));
     }
 

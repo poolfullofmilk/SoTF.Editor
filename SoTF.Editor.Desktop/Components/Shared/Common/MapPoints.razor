@@ -1,4 +1,3 @@
-@* Zipline Lines *@
 <svg class="map-zipline"
      viewBox="0 0 4096 4096">
     @foreach (var zipline in MapViewModel.VisibleZiplines())
@@ -16,7 +15,6 @@
 </svg>
 @if (MapViewModel.VisiblePois().OfType<PlayerPoi>().FirstOrDefault() is { } player)
 {
-    @* Player Facing Cone *@
     <svg class="map-heading"
          viewBox="0 0 96 96"
          style="@HeadingStyle(player.MapLeft, player.MapTop, player.IconZIndex)">
@@ -42,7 +40,6 @@
                 class="map-heading-pulse" />
     </svg>
 }
-@* Points Layer *@
 <MudElement HtmlTag="div"
             @bind-Ref="_layer"
             Class="map-points" />

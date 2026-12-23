@@ -7,10 +7,8 @@
                 @AppText.Get("TeleportToCoordinatesHint")
             </MudText>
 
-            @* Paste Section *@
             <MudPaper Elevation="0"
                       Class="inset rounded-panel pa-4">
-                @* Pasted Coordinates *@
                 <MudTextField T="string"
                               Variant="Variant.Outlined"
                               Value="_viewModel.Pasted"
@@ -23,30 +21,25 @@
                               AutoFocus />
             </MudPaper>
 
-            @* Where Section *@
             <MudPaper Elevation="0"
                       Class="inset rounded-panel pa-4">
                 <MudStack Spacing="3">
                     <MudText Typo="Typo.subtitle2">@AppText.Get("SpawnWhere")</MudText>
                     <MudStack Row
                               Spacing="2">
-                        @* Position X *@
                         <NumberField T="float"
                                      @bind-Value="_viewModel.X"
                                      Label="X"
                                      Format="F2" />
-                        @* Position Y *@
                         <NumberField T="float"
                                      @bind-Value="_viewModel.Y"
                                      Label="Y"
                                      Format="F2" />
-                        @* Position Z *@
                         <NumberField T="float"
                                      @bind-Value="_viewModel.Z"
                                      Label="Z"
                                      Format="F2" />
                     </MudStack>
-                    @* Area *@
                     <RoundedSelect T="Area"
                                    Variant="Variant.Outlined"
                                    @bind-Value="_viewModel.Area"
@@ -64,7 +57,6 @@
     </DialogContent>
     <DialogActions>
         <MudSpacer />
-        @* Teleport Button *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    StartIcon="@Icons.Material.Rounded.NearMe"

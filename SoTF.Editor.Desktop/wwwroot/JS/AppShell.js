@@ -1,4 +1,3 @@
-// Rows, Cards And Map Points Marked For It Answer Enter And Space
 document.addEventListener("keydown", (event) => {
     if ((event.key === "Enter" || event.key === " ") && event.target instanceof HTMLElement && event.target.hasAttribute("data-keyclick")) {
         event.preventDefault();
@@ -6,13 +5,11 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-// A Cursor Menu (data-menu-at) Takes The Keyboard Like A Select
 (() => {
     let opener = null;
     let menu = null;
     const itemsOf = (popover) => [...popover.querySelectorAll('[role="menuitem"]:not([aria-disabled="true"])')];
 
-    // The Picked Item Or The First Gets Focus, Centred
     const focusPicked = (tries = 30) => {
         requestAnimationFrame(() => {
             const popover = document.querySelector(".mud-popover-open:has(.mud-menu-item)");
@@ -31,7 +28,6 @@ document.addEventListener("keydown", (event) => {
         });
     };
 
-    // Every Click Opens The Menu Below The Button, Never Over It
     document.addEventListener(
         "click",
         (event) => {
@@ -49,7 +45,6 @@ document.addEventListener("keydown", (event) => {
         true
     );
 
-    // Arrows Walk Items, Enter Or Space Picks, Before MudMenu Hears
     window.addEventListener(
         "keydown",
         (event) => {
@@ -74,7 +69,6 @@ document.addEventListener("keydown", (event) => {
     );
 })();
 
-// Escape Closes An Open Menu First, Focus Goes Back To Its Button
 window.addEventListener(
     "keydown",
     (event) => {
@@ -89,14 +83,12 @@ window.addEventListener(
     true
 );
 
-// An Info Icon Inside A Switch Label Never Toggles The Switch
 document.addEventListener("click", (event) => {
     if (event.target instanceof Element && event.target.closest(".info-icon")) {
         event.preventDefault();
     }
 });
 
-// Auto Reload Waits While A Dialog, Menu Or Text Field Is In Use
 window.sotfShell = {
     isInUse: () =>
         document.querySelector(".mud-dialog, .mud-popover-open:not(.mud-tooltip)") !== null ||
@@ -106,7 +98,6 @@ window.sotfShell = {
     },
 };
 
-// A Dropped Folder Opens, The Host Reads Its Path
 document.addEventListener("dragover", (event) => event.preventDefault());
 document.addEventListener("drop", (event) => {
     event.preventDefault();
@@ -115,7 +106,6 @@ document.addEventListener("drop", (event) => {
     }
 });
 
-// Pan And Zoom Stay In The Page, Blazor Hears Clicks
 window.sotfMap = (() => {
     const mapSize = 4096;
     const maxZoom = 2;
@@ -126,10 +116,8 @@ window.sotfMap = (() => {
     let frame = 0;
     let clusterTimer = 0;
 
-    // Points From Blazor, Tied To Their Layer
     let sent = null;
 
-    // Points Near A Group's First Point Join It, A Grid Finds Neighbours
     const cluster = () => {
         clearTimeout(clusterTimer);
         if (!state || sent?.layer !== state.layer) return;
@@ -185,7 +173,6 @@ window.sotfMap = (() => {
         clusterTimer = setTimeout(cluster, 120);
     };
 
-    // Map Pixels In View, A Cached Size Never Forces Layout
     const viewOf = () => {
         const { width, height, x, y, zoom } = state;
         return { left: -x / zoom, top: -y / zoom, right: (width - x) / zoom, bottom: (height - y) / zoom };
@@ -211,14 +198,12 @@ window.sotfMap = (() => {
         bubble.textContent = group.members.length;
         bubble.style.setProperty("--x", group.x);
         bubble.style.setProperty("--y", group.y);
-        // Whole Device Pixels Each Side Keep The Rim Sharp
         const size = Math.min(28 + Math.log2(group.members.length) * 2, 36);
         bubble.style.setProperty("--cluster-size", `${(Math.round((size * devicePixelRatio) / 2) * 2) / devicePixelRatio}px`);
         bubble.members = group.members.flatMap((index) => [points[index].x, points[index].y]);
         return bubble;
     };
 
-    // Only Marks Near The View Exist, Restyles Stay Small
     const draw = () => {
         if (!state?.loose || sent?.layer !== state.layer) return;
         const view = viewOf();
@@ -255,7 +240,6 @@ window.sotfMap = (() => {
             }
         });
         state.clusters.append(bubbles);
-        // An Arrow Key's Point Takes Focus Once It Exists
         const focused = state.icons.get(state.focusNext);
         if (focused) {
             focused.focus({ preventScroll: true });
@@ -263,7 +247,6 @@ window.sotfMap = (() => {
         }
     };
 
-    // Points From Blazor Replace The Last, Folded Before They Paint
     const setPoints = (layer, points) => {
         sent = { layer, points };
         if (state?.layer !== layer) return;
@@ -272,7 +255,6 @@ window.sotfMap = (() => {
         cluster();
     };
 
-    // The Map Panel's Name Tag, Placed Over The Hovered Point
     const hideLabel = () => state?.label?.classList.add("idle");
     const showLabel = (point) => {
         const { label } = state;
@@ -285,7 +267,6 @@ window.sotfMap = (() => {
         label.classList.remove("idle");
     };
 
-    // Few Marks Exist, All Follow The Zoom Each Frame
     const scaleMarks = () => {
         if (state.markZoom === state.zoom && state.ratio === devicePixelRatio) return;
         state.markZoom = state.zoom;
@@ -294,14 +275,12 @@ window.sotfMap = (() => {
         state.canvas.style.setProperty("--dpr", state.ratio);
     };
 
-    // A Click In Map Pixels, Plus The Zoom
     const toMap = (clientX, clientY) => {
         if (!state) return null;
         const bounds = state.viewport.getBoundingClientRect();
         return [(clientX - bounds.left - state.x) / state.zoom, (clientY - bounds.top - state.y) / state.zoom, state.zoom];
     };
 
-    // A Waiting Zipline Follows The Cursor, Hidden Off The Map
     const placePreview = () => {
         const preview = state?.preview;
         if (!preview) return;
@@ -316,11 +295,9 @@ window.sotfMap = (() => {
         preview.ghost.style.setProperty("--y", y);
     };
 
-    // Draw When The View Leaves Its Area, Refold After Zooming
     const apply = () => {
         hideLabel();
 
-        // Whole Device Pixels Keep The Map And Its Icons Sharp
         const bounds = state.viewport.getBoundingClientRect();
         const snap = (value, origin) => Math.round((value + origin) * devicePixelRatio) / devicePixelRatio - origin;
         state.canvas.style.transform = `translate(${snap(state.x, bounds.left)}px, ${snap(state.y, bounds.top)}px) scale(${state.zoom})`;
@@ -341,7 +318,6 @@ window.sotfMap = (() => {
         state.target = null;
     };
 
-    // Eases To A View, Zooming About The Point Both Views Share
     const glideTo = (x, y, zoom) => {
         stop();
         const from = { x: state.x, y: state.y, zoom: state.zoom };
@@ -366,7 +342,6 @@ window.sotfMap = (() => {
         frame = requestAnimationFrame(step);
     };
 
-    // The Point Under The Cursor Stays, Quick Steps Add Up
     const zoomAt = (pointX, pointY, factor) => {
         const view = state.target ?? state;
         const zoom = Math.min(Math.max(view.zoom * factor, state.minZoom), maxZoom);
@@ -374,7 +349,6 @@ window.sotfMap = (() => {
         glideTo(pointX - ((pointX - view.x) * zoom) / view.zoom, pointY - ((pointY - view.y) * zoom) / view.zoom, zoom);
     };
 
-    // The Whole Map Fits, Centred
     const wholeMap = () => {
         const { width, height } = state;
         const zoom = Math.min(width, height) / mapSize;
@@ -397,10 +371,8 @@ window.sotfMap = (() => {
         state.label = viewport.parentElement.querySelector(".map-label");
         fit();
 
-        // Points Sent Before The Map Was Ready Fold Now
         cluster();
 
-        // A Hovered Point Shows Its Name
         viewport.addEventListener("pointerover", (event) => {
             const point = event.target instanceof Element ? event.target.closest(".map-poi, .map-pin") : null;
             if (point?.alt && !state.drag) {
@@ -411,10 +383,8 @@ window.sotfMap = (() => {
         });
         viewport.addEventListener("pointerout", hideLabel);
 
-        // Decoded Whole Up Front, The First Zoom In Has Nothing To Wait For
         canvas.querySelector(".map-image")?.decode().catch(() => {});
 
-        // A Whole Map Stays Whole On Resize, Otherwise Its Middle Stays
         state.observer = new ResizeObserver(() => {
             if (!viewport.isConnected || state?.viewport !== viewport) return;
             const grownX = viewport.clientWidth - state.width;
@@ -432,7 +402,6 @@ window.sotfMap = (() => {
         });
         state.observer.observe(viewport);
 
-        // A Wheel Notch Zooms By A Fifth, A Touchpad By Its Little Steps
         viewport.addEventListener(
             "wheel",
             (event) => {
@@ -444,9 +413,7 @@ window.sotfMap = (() => {
             { passive: false }
         );
 
-        // Arrow Keys Step Through The Points, One Tab Stop For The Whole Map
         viewport.addEventListener("keydown", (event) => {
-            // Enter Clicks A Point's Middle, Stacked Points Then Ask
             if ((event.key === "Enter" || event.key === " ") && event.target.classList?.contains("map-poi")) {
                 event.preventDefault();
                 event.stopPropagation();
@@ -466,13 +433,10 @@ window.sotfMap = (() => {
             panTo(sent.points[next].x, sent.points[next].y);
         });
 
-        // A Right Click Picks A Spot, No Browser Menu
         viewport.addEventListener("contextmenu", (event) => event.preventDefault());
 
-        // Icons Are Images, The Browser Would Drag Them Away
         viewport.addEventListener("dragstart", (event) => event.preventDefault());
 
-        // The Cursor Over The Map, For A Zipline's Preview
         viewport.addEventListener("pointermove", (event) => {
             state.pointer = { x: event.clientX, y: event.clientY };
             placePreview();
@@ -490,7 +454,6 @@ window.sotfMap = (() => {
             state.moved = false;
         });
 
-        // A Drag Ending On An Icon Is No Click
         viewport.addEventListener(
             "click",
             (event) => {
@@ -500,7 +463,6 @@ window.sotfMap = (() => {
                     return;
                 }
 
-                // A Bubble Lists Its Points, The Map Click Never Runs
                 const bubble = event.target instanceof Element ? event.target.closest(".map-cluster") : null;
                 if (bubble) {
                     event.stopPropagation();
@@ -511,9 +473,7 @@ window.sotfMap = (() => {
         );
     };
 
-    // Registered Once, Every Opened Map Shares Them
     window.addEventListener("pointermove", (event) => {
-        // A Map That Left The Page Lets Its Elements Go
         if (state && !state.viewport.isConnected) {
             state.observer.disconnect();
             hideLabel();
@@ -531,7 +491,6 @@ window.sotfMap = (() => {
         apply();
     });
 
-    // Another Monitor's Scaling Snaps Every Mark And Bubble Again
     const watchScaling = () => {
         matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener(
             "change",
@@ -547,7 +506,6 @@ window.sotfMap = (() => {
     };
     watchScaling();
 
-    // A Cancelled Pointer Ends The Drag Too, Or The Map Keeps Following
     const endDrag = () => {
         if (!state) return;
         state.drag = null;
@@ -556,7 +514,6 @@ window.sotfMap = (() => {
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
 
-    // Escape Closes The Panel, Unless A Dialog, Menu Or Field
     document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape" || !state?.page || !state.viewport.isConnected) return;
         if (document.querySelector(".mud-dialog-container, .mud-popover-open .mud-list")) return;
@@ -564,7 +521,6 @@ window.sotfMap = (() => {
         state.page.invokeMethodAsync("CloseDetailsAsync").catch(() => {});
     });
 
-    // Show On Map Opens Right There, No Glide
     const centerOn = (mapX, mapY) => {
         if (!state) return;
         stop();
@@ -581,7 +537,6 @@ window.sotfMap = (() => {
         glideTo(state.width / 2 - mapX * zoom, state.height / 2 - mapY * zoom, zoom);
     };
 
-    // Blazor Shows The Preview, JS Keeps It Under The Cursor
     const preview = (on) => {
         if (!state) return;
         const line = on ? state.canvas.querySelector(".map-pick-line line") : null;

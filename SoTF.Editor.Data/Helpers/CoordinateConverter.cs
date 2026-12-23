@@ -2,7 +2,6 @@
 
 public static class CoordinateConverter
 {
-    // Pixel Coordinates And Their In Game Coordinates
     private static readonly float[] s_pixelXs =
     [
         1311,
@@ -65,7 +64,6 @@ public static class CoordinateConverter
 
     private static (float Scale, float Offset) Fit(float[] fromValues, float[] toValues)
     {
-        // Least Squares Line Through The Known Points
         var count = fromValues.Length;
         float sumX = 0,
             sumY = 0,
@@ -91,7 +89,6 @@ public static class CoordinateConverter
 
     public static float MapAngle(float headingDegrees)
     {
-        // A Step Ahead In Game, Measured Again On The Map
         var radians = headingDegrees * MathF.PI / 180;
         var (startLeft, startTop) = IngameToPixel(0, 0);
         var (aheadLeft, aheadTop) = IngameToPixel(MathF.Sin(radians), MathF.Cos(radians));

@@ -11,7 +11,6 @@ namespace SoTF.Editor.Services.Savegames;
 
 public static partial class BackupDiff
 {
-    // A Change No Page Shows Is Listed By Its File
     public const string FilesKey = "Files";
 
     public static Dictionary<string, List<Change>> Describe(
@@ -21,7 +20,6 @@ public static partial class BackupDiff
         Func<string, string> setupLabel
     )
     {
-        // Now Against What A Restore Would Bring Back
         var now = new SavegameStore(savegamePath);
         var then = new SavegameStore(backup);
         var describer = new Describer(gameData, setupLabel);
@@ -51,7 +49,6 @@ public static partial class BackupDiff
                                 or OverflowException
                     )
                 {
-                    // An Unexpected Document Shape Reads As Unable To Compare
                     throw new InvalidDataException($"Found An Unexpected {fileType}", exception);
                 }
             }
@@ -62,7 +59,6 @@ public static partial class BackupDiff
             }
         }
 
-        // Repeats Read Once With How Many
         return changes.ToDictionary(
             pair => pair.Key,
             pair =>
@@ -89,7 +85,6 @@ public static partial class BackupDiff
 
     public static string Words(string name)
     {
-        // A Trailing Id Goes, isNewItem_0042 Reads As Is New Item
         var trimmed = TrailingId().Replace(name.TrimStart('_'), "");
         var words = WordStart()
             .Replace(trimmed.Replace('_', ' ').Replace('.', ' '), " ")
@@ -299,7 +294,6 @@ public static partial class BackupDiff
 
         private static ChangeKind KindOf(JToken? now, JToken? then)
         {
-            // Since The Backup, Like The List Saved With It
             if (then is null)
             {
                 return ChangeKind.Added;
@@ -313,7 +307,6 @@ public static partial class BackupDiff
             Func<JToken, string?> keyOf
         )
         {
-            // Repeated Keys Count In Order, Like Numbered Storages
             var byKey = new Dictionary<string, JToken>();
             var seen = new Dictionary<string, int>();
             foreach (var entry in entries as JArray ?? [])
@@ -333,7 +326,6 @@ public static partial class BackupDiff
 
         private IEnumerable<(string, string, ChangeKind)> Actors(JToken? now, JToken? then)
         {
-            // An Actor Changes With Its Memory, Counted Once Per Page
             var nowActors = ById(now?["Actors"]);
             var thenActors = ById(then?["Actors"]);
             var nowMemories = ById(now?["InfluenceMemory"]);
@@ -382,7 +374,6 @@ public static partial class BackupDiff
             JToken? then
         )
         {
-            // Matched By Type And Spot, A Removal Moves No Neighbour
             static string? SpotOf(JToken entry)
             {
                 return $"{entry["Id"]}@{entry["Pos"]?.ToString(Newtonsoft.Json.Formatting.None)}";
@@ -413,7 +404,6 @@ public static partial class BackupDiff
 
         private static Dictionary<JToken, int> NumbersOf(JToken? entries)
         {
-            // Storages Numbered Per Type In Save Order, Like Their Page
             var numbers = new Dictionary<JToken, int>(ReferenceEqualityComparer.Instance);
             var perType = new Dictionary<string, int>();
             foreach (var entry in entries as JArray ?? [])

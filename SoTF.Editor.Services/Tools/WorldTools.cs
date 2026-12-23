@@ -39,7 +39,6 @@ public static class WorldTools
                 wasReset = true;
             }
 
-            // A Trap Counts Once, However Much Of It Was Reset
             countReset += wasReset ? 1 : 0;
         }
 
@@ -75,7 +74,6 @@ public static class WorldTools
         return AppText.Format("StructureDamageRepaired", entryCount);
     }
 
-    // A Sled Takes 1,000 Ml, Every Printer Holds That
     public const float PrinterResin = 1000;
 
     public static readonly SavegameStore.FileType[] Printers =
@@ -106,7 +104,6 @@ public static class WorldTools
             return AppText.Get("NothingGrowing");
         }
 
-        // Time Left Counts Down, A Plant Below Zero Is Ripe
         var ripened = 0;
         foreach (var plot in plots)
         {
@@ -135,7 +132,6 @@ public static class WorldTools
             ?.GetJsonBasedToken(Constants.JsonKeys.MultiplayerPlayerRoles)
             ?["PlayerList"] as JArray;
 
-    // Players Who Joined The Host, The Host Not Among Them
     public static List<Guest> ReadGuests(Savegame? savegame)
     {
         return
@@ -233,7 +229,6 @@ public static class WorldTools
         {
             countFound++;
 
-            // A Fire Already Burning That Way Is Not A Change
             var wasChanged = fire["IsLit"]?.Value<bool>() != true;
             fire["IsLit"] = true;
             wasChanged |= JsonModifier.CompareAndModify(fire, "Fuel", value => value != fuel, fuel);

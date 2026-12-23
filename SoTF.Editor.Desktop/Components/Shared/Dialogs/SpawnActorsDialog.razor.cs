@@ -51,13 +51,11 @@ public partial class SpawnActorsDialog
             return AppText.Get("None");
         }
 
-        // The Destination Actor's Own Family Reads As Such
         return familyId == _viewModel.OriginalFamilyId
             ? Formatter.JoinParts(familyId.ToString(), AppText.Get("DestinationFamily"))
             : familyId.ToString()!;
     }
 
-    // Spawn 5 Cannibal, Or Spawn Until A Type Is Picked
     private string SpawnLabel =>
         _viewModel.SelectedActorType is { } actorType
             ? AppText.Format("SpawnCount", _viewModel.SpawnCount, actorType.Name)

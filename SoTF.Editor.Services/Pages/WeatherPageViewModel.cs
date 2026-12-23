@@ -12,7 +12,6 @@ public sealed class WeatherPageViewModel
 
     private readonly LoadedValues _loaded = new();
 
-    // Where The Year Stood When Loaded
     public double LoadedOffset { get; private set; }
 
     public bool HasChanges => Settings.Any(IsChanged);
@@ -57,7 +56,6 @@ public sealed class WeatherPageViewModel
             return;
         }
 
-        // Seasons Follow Days Plus This Offset, Saved As 5.0
         Settings.Add(
             new GenericSetting(
                 "_startingDayOffset",

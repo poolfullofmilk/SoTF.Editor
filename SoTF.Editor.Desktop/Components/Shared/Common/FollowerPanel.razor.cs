@@ -30,16 +30,12 @@ public partial class FollowerPanel : EditorPageBase
 
     private FollowerState Follower => FollowerPage.StateOf(TypeId);
 
-    // Spawned Copies Get Picked One At A Time
     private List<FollowerState> Copies => FollowerPage.CopiesOf(TypeId);
 
-    // The First Is The Game's Own, Later Ones Were Spawned
     private bool IsSpawnedCopy => Copies.IndexOf(Follower) > 0;
 
-    // Followers Cannot Follow The Player Into Caves
     private bool PlayerOnSurface => !PlayerPage.PlayerState.Pos.Area.IsUnderground();
 
-    // A Follower Missing From The Save Sits At Origin
     private bool InSave => Follower.UniqueId != null;
 
     private bool CanFillBars =>
@@ -53,10 +49,8 @@ public partial class FollowerPanel : EditorPageBase
             Follower.Affection,
         }.Any(bar => bar < 100);
 
-    // Somewhere On The Surface For A New Follower To Appear
     private bool HasArrival => MainViewModel.ArrivalPosition() != null;
 
-    // Revive Hits Every Copy, Or Recreates One The Game Deleted
     private bool CanRevive =>
         Copies.Count == 0
             ? Follower.IsMarkedDead && HasArrival
@@ -75,7 +69,6 @@ public partial class FollowerPanel : EditorPageBase
 
     private void MoveToPlayer()
     {
-        // A Cave Blocks It, The Button Explains Instead Of Greying
         if (!PlayerOnSurface)
         {
             Snackbar.Add(AppText.Get("FollowersStayOutside"), Severity.Warning);

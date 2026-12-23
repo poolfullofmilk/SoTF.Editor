@@ -1,13 +1,11 @@
 name: Build
 
-# Every Branch Push And Pull Request Builds And Tests, Only A Tag Releases
 on:
   push:
     branches:
       - "**"
   pull_request:
 
-# A Newer Push Replaces A Run Still Going On The Same Branch
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -28,6 +26,5 @@ jobs:
       - name: Build
         run: dotnet build SoTF.Editor.slnx -c Release
 
-      # A Save Without Edits Writes Nothing, Every Page Edit Reads Back
       - name: Test Save Round Trip
         run: dotnet run Tests/SaveRoundTrip.cs

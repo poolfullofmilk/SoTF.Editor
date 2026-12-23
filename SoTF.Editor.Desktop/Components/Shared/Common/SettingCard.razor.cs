@@ -17,6 +17,5 @@ public partial class SettingCard : EditorPageBase
     [Parameter]
     public string? Caption { get; set; }
 
-    // One Setting Per Card, Its Dot Sits On The Corner
     private const string CardClass = "rounded-panel pa-4 flex-grow-1 relative";
 }

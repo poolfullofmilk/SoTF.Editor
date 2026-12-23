@@ -17,11 +17,9 @@ public static class PlayerEntries
 
     public static Dictionary<string, JToken> ByName(IEnumerable<JToken>? entries)
     {
-        // The Game Can Repeat A Name, The Newest Wins
         var byName = new Dictionary<string, JToken>();
         foreach (var entry in entries ?? [])
         {
-            // Entries Without An Object Shape Or Text Name Are Skipped
             if (entry is JObject && entry["Name"] is { Type: JTokenType.String } name)
             {
                 byName[name.ToString()] = entry;

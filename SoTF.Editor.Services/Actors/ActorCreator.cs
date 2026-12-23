@@ -58,7 +58,6 @@ internal static class ActorCreator
 
     private static HashSet<int> UniqueIdsOf(JToken vailWorldSim)
     {
-        // Deleted Actors Leave Memories, New Ones Never Reuse Their Ids
         return
         [
             .. (vailWorldSim["Actors"] ?? Enumerable.Empty<JToken>())
@@ -88,7 +87,6 @@ internal static class ActorCreator
             actorTemplate["FamilyId"] = familyId;
         }
 
-        // Spread Out Only With Room, Else All On The Spot
         var coordinates =
             spaceBetween > 0 && spawnCount > 0
                 ? position.DistributeCoordinates(spawnCount, spaceBetween, spawnPattern)

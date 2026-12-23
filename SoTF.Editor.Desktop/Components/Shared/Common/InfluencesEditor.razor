@@ -1,4 +1,3 @@
-@* Influences Editor *@
 <MudStack Spacing="3">
     @foreach (var influence in SortedInfluences)
     {
@@ -18,13 +17,11 @@
                         @AppText.Get(MoodOf(influence).LabelKey)
                     </MudChip>
                     <MudSpacer />
-                    @* Mood Buttons *@
                     <MudButtonGroup Variant="Variant.Filled"
                                     Size="Size.Small"
                                     OverrideStyles="false">
                         @foreach (var mood in s_moods)
                         {
-                            @* Mood Button *@
                             <MudButton Variant="Variant.Filled"
                                        Color="@(mood.IsExactly(influence) ? Color.Info : Color.Default)"
                                        Size="Size.Small"
@@ -35,7 +32,6 @@
                     </MudButtonGroup>
                     @if (CanRemove)
                     {
-                        @* Remove Influence *@
                         <MudIconButton Icon="@Icons.Material.Rounded.Delete"
                                        aria-label="@AppText.Get("Remove")"
                                        Size="Size.Small"
@@ -43,20 +39,17 @@
                                        OnClick="() => Remove(influence)" />
                     }
                 </MudStack>
-                @* Sentiment *@
                 <StatSlider Label="@AppText.Get("Sentiment")"
                             Info="@AppText.Get("SentimentInfo")"
                             Changed="@IsChanged(influence, nameof(influence.Sentiment))"
                             Value="influence.Sentiment"
                             ValueChanged="value => Change(() => influence.Sentiment = value)"
                             Min="-100" />
-                @* Anger *@
                 <StatSlider Label="@AppText.Get("Anger")"
                             Changed="@IsChanged(influence, nameof(influence.Anger))"
                             Value="influence.Anger"
                             ValueChanged="value => Change(() => influence.Anger = value)"
                             Min="-100" />
-                @* Fear *@
                 <StatSlider Label="@AppText.Get("Fear")"
                             Changed="@IsChanged(influence, nameof(influence.Fear))"
                             Value="influence.Fear"
@@ -73,7 +66,6 @@
                   Spacing="2">
             @foreach (var type in MissingTypes)
             {
-                @* Add Influence *@
                 <MudButton Variant="Variant.Text"
                            Size="Size.Small"
                            StartIcon="@Icons.Material.Rounded.Add"

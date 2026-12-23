@@ -26,7 +26,6 @@ using SoTF.Editor.Services.Savegames;
 using SoTF.Editor.Services.Settings;
 using SoTF.Editor.Services.Tools;
 
-// Every Write Lands In A Sandbox This Run Owns
 const string OwnerFile = "SoTF.Editor.Tests.Owner.txt";
 var testsRoot = Path.Combine(Path.GetTempPath(), "SoTF.Editor.Tests");
 RemoveAbandonedRuns(testsRoot, OwnerFile);
@@ -39,13 +38,11 @@ if (HasLinkedAncestor(sandbox))
     return 2;
 }
 
-// Written Whole, A Half Marker Never Reads As Ended
 File.WriteAllText(Path.Combine(sandbox, OwnerFile + ".new"), OwnerStamp(Environment.ProcessId));
 File.Move(Path.Combine(sandbox, OwnerFile + ".new"), Path.Combine(sandbox, OwnerFile));
 Environment.SetEnvironmentVariable("SOTF_EDITOR_ROOT", sandbox);
 var ownerFolders = OwnerManifest();
 
-// Refused Before Any Write When A Folder Lies Outside
 string[] writableFolders =
 [
     AppInfo.DataDirectory,
@@ -61,7 +58,6 @@ if (!writableFolders.All(folder => IsInside(folder, sandbox)))
     return 2;
 }
 
-// Explicit Nulls In Settings, Read Before Anything Else Loads Them
 Directory.CreateDirectory(AppInfo.DataDirectory);
 File.WriteAllText(
     Path.Combine(AppInfo.DataDirectory, "settings.json"),
@@ -74,7 +70,6 @@ if (!IsInside(SavegameManager.GetSavePath(), sandbox))
     return 2;
 }
 
-// The Sample Save, Copied So The Test Never Touches It
 const string SampleSteamId = "76561190000000000";
 var work = Path.Combine(sandbox, "Work");
 CopyDirectory(Path.Combine(SourceDirectory(), "Sample"), work);
@@ -84,7 +79,6 @@ var deniedFolders = new List<string>();
 
 try
 {
-    // Null Settings Read As Defaults, Kept Usable For Older Code
     var copiedSavegames = UserSettings.Current.CopiedSavegames;
     Check(
         NoThrow(() =>
@@ -119,7 +113,6 @@ try
     var actorModifier = provider.GetRequiredService<ActorModifier>();
     var map = provider.GetRequiredService<MapViewModel>();
 
-    // Nothing Open Shows No Changes, Before And After A Load
     string[] pageRoutes =
     [
         "Player",
@@ -135,12 +128,10 @@ try
     var pristine = HashFiles(savegamePath);
     main.SelectSavegame(new Savegame(savegamePath, "1000000001", new SavegameStore(savegamePath)));
 
-    // A Save Without Edits Writes Nothing And Shows No Changes
     Check(pageRoutes.All(route => !main.HasChanges(route)), "Fresh Load Shows No Changes");
     Check(!main.SaveChanges(), "No Edits Report No Changes");
     Check(SameHashes(pristine, HashFiles(savegamePath)), "No Edits Leave Every File Identical");
 
-    // One Edit Per Page, Each Saved, Reloaded And Read Back
     EditAndCheck(
         "Player",
         "Player",
@@ -199,7 +190,6 @@ try
         () => followers.CopiesOf(Constants.Actors.KelvinTypeId).Count == kelvinCount
     );
 
-    // A Follower The Game Deleted Comes Back Through Revive
     EditAndCheck(
         "Follower Revive",
         "Followers",
@@ -213,7 +203,6 @@ try
                 is [{ State: Constants.Actors.StateAlive }]
     );
 
-    // Underground, New Followers Appear Beside One On The Surface
     var surfacePosition = player.PlayerState.Pos;
     player.PlayerState.Pos = surfacePosition.WithoutOffset(
         gameData.AreaManager.GetAreaForGraphMask(16)
@@ -269,7 +258,6 @@ try
             npcs.AllActors.First(candidate => candidate.UniqueId == actorId).Stats?["Health"] == 33
     );
 
-    // Cannibal Anger Reaches Every Living Cannibal And The NPCs Page
     EditAndCheck(
         "Cannibal Anger",
         "Npcs",
@@ -284,7 +272,6 @@ try
                 .All(influence => influence.Anger == 70 && influence.Sentiment == -70)
     );
 
-    // Calm Lowers That Anger Again And Forgets Kills
     EditAndCheck(
         "Cannibal Calm",
         "Npcs",
@@ -326,7 +313,6 @@ try
         () => player.PlayerState.Pos.HasSameCoordinates(target)
     );
 
-    // A Copied Position Pastes Back With Its Area
     var areas = gameData.AreaManager;
     var caveD = areas.GetAreaForAreaMask(16);
     var inCave = new Position(-64.12f, 152.96f, -374.81f) { Area = caveD };
@@ -342,7 +328,6 @@ try
         "Copied Position Reads Back With Its Area"
     );
 
-    // Teleport To Coordinates Lands On The Pasted Spot
     var coordinates = new TeleportToCoordinatesViewModel(player, areas);
     Check(!coordinates.CanTeleport, "Coordinates Start Where The Player Stands");
     coordinates.Paste("somewhere in the cave");
@@ -361,7 +346,6 @@ try
         () => player.PlayerState.Pos.Equals(inCave)
     );
 
-    // Three Numbers Are Surface, Revert Page Undoes It
     coordinates = new TeleportToCoordinatesViewModel(player, areas);
     coordinates.Paste("-910.58 88.22 856.4");
     Check(
@@ -387,7 +371,6 @@ try
         () => player.PlayerState.Pos.Equals(target)
     );
 
-    // A Removed Zipline Lights The Map And Saves
     map.Build();
     var ziplineCount = map.AllPois().OfType<ZiplinePoi>().Count();
     EditAndCheck(
@@ -401,13 +384,11 @@ try
         }
     );
 
-    // A Setting Switched And Switched Back Leaves Nothing To Save
     var paused = setup.GetBool(Constants.GameSetupKeys.PausedInInventory, false);
     setup.SetBool(Constants.GameSetupKeys.PausedInInventory, !paused, false);
     setup.SetBool(Constants.GameSetupKeys.PausedInInventory, paused, false);
     Check(!main.HasChanges("Game") && !main.SaveChanges(), "Setting Switched Back Saves Nothing");
 
-    // Edits On Several Pages And A Tool Save Together
     EditAndCheck(
         "Mixed",
         "Player",
@@ -424,7 +405,6 @@ try
             && setup.GetString(Constants.GameSetupKeys.EnemyDamage, "") == "LOW"
     );
 
-    // Every Tool Runs Once, Saves, And Leaves Nothing Unsaved
     ToolCheck("Regrow Trees", () => new RegrowTreesViewModel(main.SelectedSavegame!).Save());
     ToolCheck("Eternal Fires", () => WorldTools.EternalFires(main.SelectedSavegame));
     Check(
@@ -478,7 +458,6 @@ try
         return "";
     });
 
-    // The Plater Saves At Once, Then Nothing Is Left
     var plating = new ItemPlaterViewModel(gameData).AddPlating(main.SelectedSavegame!);
     main.SaveWrappers(plating.WrappersToSave);
     Check(
@@ -486,7 +465,6 @@ try
         "Item Plater Leaves Nothing Unsaved"
     );
 
-    // Unlocks Write The Profile After Its Own Backup
     var profilePath = Path.Combine(work, SampleSteamId, "PlayerProfile.json");
     File.WriteAllText(profilePath, """{ "_settings": [] }""");
     var unlocks = new UnlocksViewModel(profilePath);
@@ -497,7 +475,6 @@ try
         "Unlocks Read Back"
     );
 
-    // Revert Takes One Page Back, Other Pages Keep Their Edits
     var fullness = player.PlayerState.Fullness;
     player.PlayerState.Fullness = fullness == 11 ? 12 : 11;
     followers.KelvinState.Health = 22;
@@ -522,7 +499,6 @@ try
         "Reverted Storage Keeps Its Selection"
     );
 
-    // A Food Slot In Another State Counts As Changed
     var foodSlot = storage
         .StorageCollections.SelectMany(collection => collection.Storages)
         .OfType<FoodStorage>()
@@ -536,12 +512,10 @@ try
     main.RevertPage("Storage");
     Check(main.SaveChanges() && !main.SaveChanges(), "Edits Left After Revert Save");
 
-    // Followers And NPCs Revert Apart, Each Keeps The Other's Edit
     var copiesBefore = followers.CopiesOf(Constants.Actors.KelvinTypeId).Count;
     var removedNpc = npcs.AllActors.First(candidate => candidate.ActorType?.IsFollower() != true);
     main.SpawnFollower(Constants.Actors.KelvinTypeId);
 
-    // Kelvin's Own Dialog Reaches Every Kelvin, The Filters Guard Others
     var kelvins = npcs
         .AllActors.Where(candidate => candidate.TypeId == Constants.Actors.KelvinTypeId)
         .ToList();
@@ -593,14 +567,12 @@ try
         "Reverted NPCs Leave Nothing Unsaved"
     );
 
-    // A Removed Zipline And Tools Revert Too
     map.Build();
     map.RemoveZipline(map.AllPois().OfType<ZiplinePoi>().First());
     Check(main.HasChanges("Map"), "Removed Zipline Is Seen");
     main.RevertPage("Map");
     Check(!main.HasUnsavedChanges(), "Reverted Map Leaves Nothing Unsaved");
 
-    // Near Player Leaves Only Points Within Reach
     map.Build();
     map.SetAllEnabled(true);
     map.MapFilter.NearPlayerMetres = 250;
@@ -618,7 +590,6 @@ try
     map.ResetToDefault();
     map.ApplyFilterToAllPois();
 
-    // A Clicked Spot Takes A Moved Anchor And New Zipline
     map.Build();
     var anchor = map.AllPois().OfType<ZipPointPoi>().First();
     var anchorX = anchor.X;
@@ -651,7 +622,6 @@ try
     main.RevertPage("Map");
     Check(!main.HasUnsavedChanges(), "Reverted Zipline Picks Leave Nothing Unsaved");
 
-    // Ziplines Count Lines, A Line Hides With Its Anchors
     map.Build();
     var ziplineGroup = map.AllGroups().First(group => group.GroupType == PoiGroupType.ZipLines);
     Check(
@@ -665,7 +635,6 @@ try
     map.MapFilter.FullText = null;
     map.ApplyFilterToAllPois();
 
-    // Show On Map At A Zipline's Middle Picks That Zipline
     var line = map.AllPois().OfType<ZiplinePoi>().First();
     map.FocusPosition = new Position(
         (line.PointA.Position!.X + line.PointB.Position!.X) / 2,
@@ -674,7 +643,6 @@ try
     );
     Check(map.TakeFocus() == line.PointA, "Show on Map Finds A Zipline");
 
-    // A Visit Keeps Its Points, Leaving Ends A Pick
     map.Open();
     var firstPoint = map.AllPois().First();
     map.TogglePick(map.AllPois().OfType<ZipPointPoi>().First(), false);
@@ -685,7 +653,6 @@ try
         "Map Keeps Its Points And Ends A Pick"
     );
 
-    // A Save's First Zipline Makes Its Group, Shown
     foreach (var zipline in map.AllPois().OfType<ZiplinePoi>().ToList())
     {
         map.RemoveZipline(zipline);
@@ -708,7 +675,6 @@ try
     main.RevertPage("Map");
     Check(!main.HasUnsavedChanges(), "Reverted Zipline Group Leaves Nothing Unsaved");
 
-    // A Clicked Spot Is Surface With A Borrowed Height
     map.Build();
     var (caveLeft, caveTop) = CoordinateConverter.IngameToPixel(-61, -377);
     map.Click(caveLeft, caveTop, 1, true);
@@ -727,7 +693,6 @@ try
         "Only A Far Height Source Warns"
     );
 
-    // A Map Teleport Lands Right On The Point, Never Sideways
     var itemPoint = map.AllPois().OfType<ItemPoi>().First(poi => poi.IsUnderground);
     new MapTeleportWindowViewModel(itemPoint, TeleportTarget.Player, areas, followers).DoTeleport(
         player.PlayerState
@@ -750,7 +715,6 @@ try
         "Place Teleport Lands On The Point, One Metre Up"
     );
 
-    // Caves F And G Share A Graph Mask
     var sharedCaves = areas.CavesSharingGraphMask(areas.GetAreaForGraphMask(4096));
     Check(
         sharedCaves.Count == 2
@@ -787,7 +751,6 @@ try
         "Reverted Map Teleports Leave Nothing Unsaved"
     );
 
-    // Actor Dialog Player To NPC Takes The Picked Cave
     if (caveActor != null)
     {
         var toNpc = new EditActorViewModel(caveActor, gameData.ActorTypes);
@@ -804,7 +767,6 @@ try
         Check(!main.HasUnsavedChanges(), "Reverted Player To NPC Leaves Nothing Unsaved");
     }
 
-    // An Unknown Build Cost Never Reads As Done
     var platform = new ScrewStructureWrapper(
         gameData.ScrewStructures.First(structure => structure.Id == 98),
         new JObject(),
@@ -840,7 +802,6 @@ try
     main.RevertPage("Tools");
     Check(!main.HasUnsavedChanges(), "Reverted Tools Leave Nothing Unsaved");
 
-    // Reset Containers Saves, Every Cleared State Reads Back
     EditAndCheck(
         "Reset Containers",
         "Game",
@@ -848,7 +809,6 @@ try
         () => gameState.ResetContainers() == AppText.Get("NothingToReset")
     );
 
-    // Guest Roles Change Only Who Moved, Revert Takes Them Back
     var rolesPath = Path.Combine(savegamePath, "MultiplayerPlayerRolesSaveData.json");
     File.WriteAllText(
         rolesPath,
@@ -925,7 +885,6 @@ try
     File.Delete(rolesPath);
     main.ReloadSavegame();
 
-    // A Clone Shows On The Next Map Visit
     map.Open();
     var worldItems = map.AllPois().OfType<WorldItemPoi>().Count();
     var cloneBefore = main.ToolState();
@@ -943,7 +902,6 @@ try
     main.RevertPage("Tools");
     Check(!main.HasUnsavedChanges(), "Reverted Clone Leaves Nothing Unsaved");
 
-    // A Deleted Follower Keeps Its Memory, Revive Never Doubles It
     var deletedId = followers.CopiesOf(Constants.Actors.VirginiaTypeId)[0].UniqueId;
     main.ModifyActors(save =>
         save
@@ -967,7 +925,6 @@ try
         "Reverted Revive Leaves Nothing Unsaved"
     );
 
-    // A Repeated Memory Reads Once, The Newest Wins
     main.ModifyActors(save =>
     {
         var memories = (JArray)
@@ -986,7 +943,6 @@ try
     main.RevertPage("Followers");
     Check(!main.HasUnsavedChanges(), "Reverted Repeat Leaves Nothing Unsaved");
 
-    // Armour Moves Through The Backpack, Revert Takes Both Back
     var armourCount = armor.Armour.Count();
     var movable = armor.Armour.FirstOrDefault(armor.CanMoveToInventory);
     Check(movable != null, "Sample Has Armour To Move");
@@ -1007,7 +963,6 @@ try
         Check(!main.HasUnsavedChanges(), "Reverted Armour Move Leaves Nothing Unsaved");
     }
 
-    // Deleting An Inventory Piece Changes Only The Inventory
     var heldArmour = armor.InventoryArmour.FirstOrDefault(inventory.IsHeld);
     Check(heldArmour != null, "Sample Holds Armour In The Inventory");
     if (heldArmour != null)
@@ -1024,7 +979,6 @@ try
         Check(!main.HasUnsavedChanges(), "Reverted Inventory Delete Leaves Nothing Unsaved");
     }
 
-    // An Exported Inventory Imports Back With Nothing Changed
     var exportedInventory = inventory.ExportText();
     inventory.RemoveAllEquipped();
     Check(
@@ -1038,7 +992,6 @@ try
     );
     Check(inventory.Import("nothing here") == 0, "Import Without Known Items Changes Nothing");
 
-    // A Worn Piece Takes Another Type At Its Default Durability
     var worn = armor.Armour.FirstOrDefault();
     var otherType = armor.ArmourTypes.FirstOrDefault(type => type.Id != worn?.Id);
     Check(worn != null && otherType != null, "Sample Wears Armour");
@@ -1057,7 +1010,6 @@ try
         Check(!main.HasUnsavedChanges(), "Reverted Type Change Leaves Nothing Unsaved");
     }
 
-    // Add Piece Wears A Type At Its Default Durability
     var weakest = armor.ArmourTypes[0];
     var wornBefore = armor.Armour.Count();
     Check(armor.FreeSlots.Any(), "Sample Has A Free Armour Slot");
@@ -1075,7 +1027,6 @@ try
     main.RevertPage("Player");
     Check(!main.HasUnsavedChanges(), "Reverted Added Piece Leaves Nothing Unsaved");
 
-    // A Backpack Stack Turns Into A Type Not Held Yet
     var stack = armor.InventoryArmour.FirstOrDefault(inventory.IsHeld);
     var freeType =
         stack == null ? null : armor.TypesFor(stack).FirstOrDefault(type => type.Id != stack.Id);
@@ -1098,7 +1049,6 @@ try
         Check(!main.HasUnsavedChanges(), "Reverted Stack Change Leaves Nothing Unsaved");
     }
 
-    // Fill All Bars Raises Strength, Then Health To Its Max
     player.FillAllBars();
     Check(
         player.PlayerState.StrengthLevel == PlayerState.MaxStrengthLevel
@@ -1113,7 +1063,6 @@ try
         "Reverted Fill Leaves Nothing Unsaved"
     );
 
-    // Picking A Day, Then The Loaded One, Leaves No Change
     var dayOffset = SettingOf(weather.Settings, "_startingDayOffset");
     var playedDays =
         (SettingOf(gameState.Settings, Constants.GameStateKeys.GameDays).IntValue ?? 0)
@@ -1143,7 +1092,6 @@ try
     );
     Check(!main.HasUnsavedChanges(), "Picking The Loaded Day Again Leaves No Change");
 
-    // A Stat The Save Left Out Is Written Once Set
     var playerWrapper = main.SelectedSavegame!.SavegameStore.LoadJsonRaw(
         SavegameStore.FileType.PlayerStateSaveData
     )!;
@@ -1159,7 +1107,6 @@ try
         () => Math.Abs(player.PlayerState.Sickness - 12) < 0.01
     );
 
-    // A Save Keeps Its Change List In Its Backup
     player.PlayerState.Fullness = 44;
     Check(main.SaveChanges(new() { ["Player"] = [new Change("Fullness")] }), "Listed Change Saves");
     var newest = BackupManager.List(savegamePath)[0];
@@ -1179,14 +1126,12 @@ try
         "Backup Difference Names The Setting"
     );
 
-    // A Pinned Backup Keeps Its Label, Never Restored
     BackupManager.Pin(BackupManager.List(savegamePath)[^1], " Before Boss ");
     Check(
         BackupManager.List(savegamePath)[^1].Label == "Before Boss",
         "Pinned Backup Keeps Its Label"
     );
 
-    // Restore Oldest Brings Back The Sample, Without The List
     var oldest = BackupManager.List(savegamePath)[^1];
     BackupManager.Restore(savegamePath, oldest.Path);
     Check(SameHashes(pristine, HashFiles(savegamePath)), "Restore Oldest Brings Every File Back");
@@ -1195,14 +1140,12 @@ try
         "Restored Backup Matches The Save"
     );
 
-    // A Missing Backup Fails Before Any File Is Touched
     Check(
         Throws(() => BackupManager.Restore(savegamePath, Path.Combine(work, "Missing")))
             && SameHashes(pristine, HashFiles(savegamePath)),
         "Missing Backup Changes Nothing"
     );
 
-    // An Unreadable Backup File Leaves The Save Untouched
     var partialBackup = Path.Combine(work, "PartialBackup");
     CopyDirectory(BackupManager.List(savegamePath)[0].Path, partialBackup);
     var unreadable = Path.Combine(partialBackup, "Unreadable.json");
@@ -1216,7 +1159,6 @@ try
         );
     }
 
-    // A Failed Copy Leaves No Backup Behind
     var archivePath = Path.Combine(savegamePath, "SaveData.zip");
     var backupCount = BackupManager.List(savegamePath).Count;
     using (File.Open(archivePath, FileMode.Open, FileAccess.Read, FileShare.None))
@@ -1226,7 +1168,6 @@ try
 
     Check(BackupManager.List(savegamePath).Count == backupCount, "Failed Backup Leaves No Folder");
 
-    // A Savegame Too Damaged To Open Still Restores
     File.WriteAllText(archivePath, "Not A Zip");
     var damagedOpened = true;
     try
@@ -1246,14 +1187,12 @@ try
         "Damaged Savegame Restores And Opens"
     );
 
-    // A File Rewritten In Place Counts As An Outside Change
     main.ReloadSavegame();
     var store = main.SelectedSavegame!.SavegameStore;
     Check(!store.HasChanged(store.Stamps()), "Fresh Load Shows No Outside Change");
     File.SetLastWriteTimeUtc(archivePath, File.GetLastWriteTimeUtc(archivePath).AddMinutes(1));
     Check(store.HasChanged(store.Stamps()), "Rewritten File Shows As Outside Change");
 
-    // A Missing File Fails The Save And Keeps The Edit
     var fullnessBefore = player.PlayerState.Fullness;
     player.PlayerState.Fullness = fullnessBefore + 7;
     var movedPath = Path.Combine(work, "Moved.zip");
@@ -1262,14 +1201,12 @@ try
     Check(main.HasUnsavedChanges(), "Failed Save Keeps The Edit");
     File.Move(movedPath, archivePath);
 
-    // The Failed Save Merged Nothing, So Revert Still Undoes It
     main.RevertPage("Player");
     Check(
         !main.HasUnsavedChanges() && player.PlayerState.Fullness == fullnessBefore,
         "Revert After A Failed Save Undoes The Edit"
     );
 
-    // A Singleplayer Copy Matches Byte For Byte, Save Time Included
     var copied = SavegameManager.Duplicate(
         main.SelectedSavegame!,
         SavegameManager.SinglePlayerFolder
@@ -1284,7 +1221,6 @@ try
         "Copy To Singleplayer Matches The Save"
     );
 
-    // Progress Reads Every Collectible Group And The Counts
     var progress = ProgressReader.Read(
         main.SelectedSavegame!,
         gameData,
@@ -1299,7 +1235,6 @@ try
         "Progress Reads Collectibles And Counts"
     );
 
-    // Every Bunker And Most Pages Open On Their Map Point
     var located = progress
         .Collectibles.SelectMany(group => group.Items)
         .Where(collectible => collectible.Position is not null)
@@ -1315,7 +1250,6 @@ try
         "Progress Collectibles Show On Map"
     );
 
-    // A Copied Player Fills The Other Save After A Backup
     var emptied = new SavegameStore(copied);
     var emptiedInventory = emptied.LoadJsonRaw(SavegameStore.FileType.PlayerInventorySaveData)!;
     emptiedInventory.GetJsonBasedToken(Constants.JsonKeys.PlayerInventory)![
@@ -1342,7 +1276,6 @@ try
         "Copied Player Matches, After A Backup"
     );
 
-    // Only A Copy The Editor Made Can Be Deleted
     var multiplayerCopy = SavegameManager.Load(
         SavegameManager.Duplicate(main.SelectedSavegame!, SavegameManager.MultiplayerFolder)
     )!;
@@ -1353,7 +1286,6 @@ try
             && Throws(() => SavegameManager.DeleteCopy(main.SelectedSavegame!)),
         "Only Copies Count As Copies"
     );
-    // A Repeated Stat Copies Once, The Newest Wins
     var repeated = new SavegameStore(copied);
     var repeatedState = repeated.LoadJsonRaw(SavegameStore.FileType.PlayerStateSaveData)!;
     var repeatedEntries = (JArray)
@@ -1385,7 +1317,6 @@ try
         "Deleting A Copy Keeps The Original"
     );
 
-    // An Export Never Overwrites
     var exported = SavegameManager.Export(main.SelectedSavegame!);
     var exportedAgain = SavegameManager.Export(main.SelectedSavegame!);
     using (var archive = ZipFile.OpenRead(exported))
@@ -1402,7 +1333,6 @@ try
     File.Delete(exported);
     File.Delete(exportedAgain);
 
-    // A Failed Export Leaves No Half Zip Behind
     var exportsBefore = Directory.GetFiles(AppInfo.ExportsDirectory).Length;
     using (File.Open(archivePath, FileMode.Open, FileAccess.Read, FileShare.None))
     {
@@ -1413,7 +1343,6 @@ try
         );
     }
 
-    // A Failed Restore Leaves Every File, Stale Temporaries Too
     var restoreSave = FreshSample(sandbox, "Restore");
     var oddBackup = Path.Combine(sandbox, "OddBackup");
     CopyDirectory(restoreSave, oddBackup);
@@ -1456,7 +1385,6 @@ try
         );
     }
 
-    // A Finished Restore Matches The Backup, Nested Files Too
     BackupManager.Restore(restoreSave, oddBackup);
     Check(
         SameHashes(HashTree(oddBackup), HashTree(restoreSave))
@@ -1466,7 +1394,6 @@ try
         "Restore Matches The Backup And Keeps Extras In Its Safety Copy"
     );
 
-    // A Save Writes Every File Or None, Edits Stay
     var mixedSave = FreshSample(sandbox, "Mixed");
     EditArchive(mixedSave, archive =>
         archive
@@ -1493,7 +1420,6 @@ try
         "Failed Save Writes No File And Keeps Every Edit"
     );
 
-    // Revert After A Failed Write Takes Back Only That Page
     main.RevertPage("Player");
     Check(
         Math.Abs(player.PlayerState.Fullness - loadedFullness) < 0.01
@@ -1510,7 +1436,6 @@ try
         "Retried Save Writes The Loose File And The Archive"
     );
 
-    // A Target Gone At Write Time Fails, Never Skipped Silently
     var mixedStore = main.SelectedSavegame!.SavegameStore;
     var playerWrapperOnDisk = mixedStore.LoadJsonRaw(SavegameStore.FileType.PlayerStateSaveData)!;
     (
@@ -1527,7 +1452,6 @@ try
         "Vanished Target Fails And Stays Marked"
     );
 
-    // A Tool Put Back By Hand Leaves Nothing To Save
     var toolSave = FreshSample(sandbox, "Tool");
     main.SelectSavegame(SavegameManager.Load(toolSave));
     var heldValues = gameState
@@ -1548,7 +1472,6 @@ try
         "Tool Put Back By Hand Leaves Nothing To Save"
     );
 
-    // Revert Tools Keeps A Game Days Edit Made Beside It
     var toolDays = SettingOf(gameState.Settings, Constants.GameStateKeys.GameDays).IntValue ?? 0;
     var heldBefore = gameState.NamedIntDatas.Count(setting => setting.IntValue != null);
     SettingOf(gameState.Settings, Constants.GameStateKeys.GameDays).IntValue = toolDays + 3;
@@ -1563,7 +1486,6 @@ try
     );
     main.RevertPage("Game");
 
-    // An Unreadable Old Backup Never Blocks A Save
     var unreadableBackup = Path.Combine(
         BackupManager.BackupDirectory,
         "Unrelated",
@@ -1597,7 +1519,6 @@ try
     SetDenied(unreadableBackup, false);
     deniedFolders.Remove(unreadableBackup);
 
-    // Twelve Backups In One Second List Newest First
     var twins = Enumerable
         .Range(1, 12)
         .Select(number =>
@@ -1623,7 +1544,6 @@ try
     );
     twins.ForEach(twin => Directory.Delete(twin, true));
 
-    // A Damaged Change List Drops Its Nulls
     var metadata = Path.Combine(sandbox, "Metadata");
     Directory.CreateDirectory(metadata);
     File.WriteAllText(
@@ -1636,7 +1556,6 @@ try
         "Damaged Change Lists Drop Their Nulls"
     );
 
-    // A Wrong Shaped Save Never Breaks The Healthy List
     var savesRoot = SavegameManager.GetSavePath();
     CopyDirectory(Path.Combine(SourceDirectory(), "Sample"), savesRoot);
     var wrongShaped = Path.Combine(savesRoot, SampleSteamId, "Multiplayer", "1000000003");
@@ -1652,7 +1571,6 @@ try
         "A Wrong Shaped Save Never Breaks The List"
     );
 
-    // Copy Player Changes Nothing It Cannot Finish
     var copyTarget = FreshSample(sandbox, "CopyTarget");
     EditArchive(copyTarget, archive => archive.GetEntry("PlayerStateSaveData.json")!.Delete());
     var copySource = FreshSample(sandbox, "CopySource");
@@ -1672,7 +1590,6 @@ try
         "Copy Player Changes Nothing It Cannot Finish"
     );
 
-    // Damaged Profiles Are Refused And Stay Byte For Byte
     var profile = Path.Combine(sandbox, "Profile", "PlayerProfile.json");
     Directory.CreateDirectory(Path.GetDirectoryName(profile)!);
     string[] brokenProfiles =
@@ -1698,7 +1615,6 @@ try
         "Damaged Profiles Are Refused Untouched"
     );
 
-    // Unlocks Change Every Repeat And Keep What Changed Outside
     const string RepeatedProfile = """
         { "_settings": [
             { "Name": "Stats.CreativeModeUnlocked", "BoolValue": false },
@@ -1728,7 +1644,6 @@ try
     );
     main.SelectSavegame(SavegameManager.Load(savegamePath));
 
-    // A Linked Folder Inside The Save Refuses The Restore
     var linkedSave = FreshSample(sandbox, "Linked");
     var outside = Path.Combine(sandbox, "Outside");
     Directory.CreateDirectory(outside);
@@ -1747,7 +1662,6 @@ try
         "Linked Folder In The Save Refuses The Restore"
     );
 
-    // Editor Files Count Only At The Backup's Root
     var metadataSave = FreshSample(sandbox, "MetadataSave");
     var metadataBackup = Path.Combine(sandbox, "MetadataBackup");
     CopyDirectory(metadataSave, metadataBackup);
@@ -1761,7 +1675,6 @@ try
         "Only Root Editor Files Stay Out Of A Restore"
     );
 
-    // A Loose File Document Is Never Written Into The Archive
     var sourceSave = FreshSample(sandbox, "Source");
     EditArchive(sourceSave, archive =>
         archive
@@ -1779,7 +1692,6 @@ try
         "Loose File Gone Since Loading Fails Instead Of Moving Into The Archive"
     );
 
-    // A Target Gone After Staging Fails, Never Created Anew
     var transaction = Path.Combine(sandbox, "Transaction");
     Directory.CreateDirectory(transaction);
     var firstFile = Path.Combine(transaction, "A.json");
@@ -1806,7 +1718,6 @@ try
         "Target Gone After Staging Fails And Is Not Recreated"
     );
 
-    // A Failure After The First Replacement Puts It Back
     File.WriteAllText(firstFile, "old a");
     using (File.Open(secondFile, FileMode.Open, FileAccess.Read, FileShare.Read))
     {
@@ -1827,7 +1738,6 @@ try
         );
     }
 
-    // Saving Over A Version Changed Since It Was Confirmed Fails
     var confirmSave = FreshSample(sandbox, "Confirm");
     main.SelectSavegame(SavegameManager.Load(confirmSave));
     player.PlayerState.Fullness = 13;
@@ -1845,7 +1755,6 @@ try
         "Save Confirmed For An Older Version Writes Nothing"
     );
 
-    // Cannibal Anger Revert Keeps An Independent Fear Edit
     var angerSave = FreshSample(sandbox, "Anger");
     main.SelectSavegame(SavegameManager.Load(angerSave));
     var cannibal = npcs.AllActors.First(npc =>
@@ -1881,7 +1790,6 @@ try
         "Cannibal Anger Revert Keeps An Independent Fear Edit"
     );
 
-    // A Tool Undone By Hand Stays Clean Beside Game Edits
     var dotSave = FreshSample(sandbox, "Dot");
     main.SelectSavegame(SavegameManager.Load(dotSave));
     var dotValues = gameState.NamedIntDatas.Select(setting => (setting, setting.IntValue)).ToList();
@@ -1898,13 +1806,11 @@ try
     );
     main.RevertPage("Game");
 
-    // A Sandbox Ignores Outside Save Folders And Never Installs
     UserSettings.Current.SavegamePath = Path.GetPathRoot(Path.GetTempPath())!;
     var ignoredOutside = IsInside(SavegameManager.GetSavePath(), sandbox);
     UserSettings.Current.SavegamePath = "";
     Check(ignoredOutside && !Updater.CanInstall, "Sandbox Ignores Outside Folders And Updates");
 
-    // A Malformed Owner Marker Never Counts As An Ended Run
     var strangerRun = Path.Combine(testsRoot, Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(strangerRun);
     File.WriteAllText(Path.Combine(strangerRun, OwnerFile), "not a marker");
@@ -1912,7 +1818,6 @@ try
     Check(Directory.Exists(strangerRun), "Malformed Owner Marker Keeps Its Folder");
     Directory.Delete(strangerRun, true);
 
-    // Array Shaped Game State Lists And Compares As Damaged
     var arrayShaped = Path.Combine(savesRoot, SampleSteamId, "Multiplayer", "1000000004");
     CopyDirectory(Path.Combine(savesRoot, SampleSteamId, "Multiplayer", "1000000001"), arrayShaped);
     File.WriteAllText(
@@ -1933,7 +1838,6 @@ try
         "Array Shaped Game State Lists And Compares As Damaged"
     );
 
-    // Vanished Or Already Satisfied Profiles Write Nothing
     File.WriteAllText(profile, """{ "_settings": [] }""");
     var goneUnlocks = new UnlocksViewModel(profile);
     goneUnlocks.Values["Stats.EscapedIsland"] = true;
@@ -1952,7 +1856,6 @@ try
     );
     main.SelectSavegame(SavegameManager.Load(savegamePath));
 
-    // Every Language Reads Back As Picked, Brazilian Portuguese Too
     Check(
         AppText.Languages.All(language =>
         {
@@ -1963,7 +1866,6 @@ try
     );
     AppCulture.Apply(AppText.DefaultCulture);
 
-    // Every Language Holds Every Text With English Placeholders
     var resources = Path.Combine(SourceDirectory(), "..", "SoTF.Editor.Data", "Resources");
     var englishTexts = ResxTexts(Path.Combine(resources, "SharedResource.resx"));
     foreach (
@@ -1993,7 +1895,6 @@ try
 
     void ToolCheck(string tool, Func<string> run)
     {
-        // A Tool That Finds Nothing Saves Nothing, Nothing Stays
         run();
         main.SaveChanges();
         Check(
@@ -2014,7 +1915,6 @@ try
 }
 finally
 {
-    // Only This Run's Sandbox Goes, Readable Again First
     deniedFolders.ForEach(folder => SetDenied(folder, false));
     try
     {
@@ -2022,12 +1922,10 @@ finally
     }
     catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
     {
-        // A Junction Can Report Denied Once While Its Removal Lands
         Directory.Delete(sandbox, true);
     }
 }
 
-// The Owner's Own Folders Never Saw This Run
 Check(SameHashes(ownerFolders, OwnerManifest()), "Owner Folders Untouched");
 Console.WriteLine(failures.Count == 0 ? "All Checks Passed" : $"{failures.Count} Checks Failed");
 return failures.Count == 0 ? 0 : 1;
@@ -2129,7 +2027,6 @@ static bool SameHashes(Dictionary<string, string> left, Dictionary<string, strin
 
 static Dictionary<string, string> HashTree(string directory)
 {
-    // Every Nested File By Its Relative Path
     return Directory
         .GetFiles(directory, "*", SearchOption.AllDirectories)
         .ToDictionary(
@@ -2157,7 +2054,6 @@ static string OwnerStamp(int processId)
 
 static void RemoveAbandonedRuns(string testsRoot, string ownerFile)
 {
-    // Only Ended Runs' Sandboxes, Never Unmarked Or Unreadable Ones
     foreach (var folder in Directory.Exists(testsRoot) ? Directory.GetDirectories(testsRoot) : [])
     {
         var owner = Path.Combine(folder, ownerFile);
@@ -2171,7 +2067,6 @@ static void RemoveAbandonedRuns(string testsRoot, string ownerFile)
             continue;
         }
 
-        // A Whole Marker Whose Process Is Verifiably Gone Or Replaced
         if (
             parts.Length != 2
             || !int.TryParse(parts[0], out var processId)
@@ -2207,7 +2102,6 @@ static void RemoveAbandonedRuns(string testsRoot, string ownerFile)
 
 static Dictionary<string, string> OwnerManifest()
 {
-    // Owner Debug And Release Folders Plus Game Saves, Hashed
     var manifest = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
     var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
@@ -2265,7 +2159,6 @@ static Dictionary<string, string> OwnerManifest()
 
 static bool HasLinkedAncestor(string folder)
 {
-    // The Sandbox And Every Folder Above It, None A Link
     for (var current = new DirectoryInfo(folder); current != null; current = current.Parent)
     {
         if (current.Attributes.HasFlag(FileAttributes.ReparsePoint))
@@ -2306,7 +2199,6 @@ static bool NoThrow(Action action)
 
 static bool Refused(Action action)
 {
-    // Refused As Damaged, Not Crashed On Something Unexpected
     try
     {
         action();
@@ -2331,7 +2223,6 @@ static void SetDenied(string folder, bool denied)
         throw new PlatformNotSupportedException("Folder Permissions Need Windows");
     }
 
-    // Listing Denied To This Account, Through The Windows Tool
     var account = $"*{System.Security.Principal.WindowsIdentity.GetCurrent().User!.Value}";
     using var process = System.Diagnostics.Process.Start(
         new System.Diagnostics.ProcessStartInfo(
@@ -2351,7 +2242,6 @@ static void SetDenied(string folder, bool denied)
 
 static string FreshSample(string sandbox, string name)
 {
-    // Its Own Copy, So A Failure Never Touches Another Check
     var root = Path.Combine(sandbox, name);
     CopyDirectory(Path.Combine(SourceDirectory(), "Sample"), root);
     return Path.Combine(root, "76561190000000000", "Multiplayer", "1000000001");

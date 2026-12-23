@@ -11,7 +11,6 @@
         }
         else
         {
-            @* Consumed Items Table *@
             <MudTable T="ModifyConsumedItemsViewModel.ConsumedItemWrapper"
                       Items="_viewModel.ConsumedItems"
                       MultiSelection
@@ -41,7 +40,6 @@
         }
     </DialogContent>
     <DialogActions>
-        @* Remove All *@
         <MudButton Color="Color.Error"
                    Disabled="@(_viewModel.ConsumedItems.Count == 0)"
                    OnClick="RemoveAllAsync"
@@ -49,7 +47,6 @@
             @AppText.Get("RemoveAll")
         </MudButton>
         <MudSpacer />
-        @* Apply Button *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    Disabled="@(_selected.Count == 0)"

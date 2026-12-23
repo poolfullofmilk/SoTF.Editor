@@ -6,12 +6,10 @@
             <MudItem xs="12">
                 <MudStack Spacing="4">
 
-                    @* What Section *@
                     <MudPaper Elevation="0"
                               Class="inset rounded-panel pa-4">
                         <MudStack Spacing="3">
                             <MudText Typo="Typo.subtitle2">@AppText.Get("SpawnWhat")</MudText>
-                            @* Actor Type *@
                             <RoundedSelect T="ActorType"
                                            Variant="Variant.Outlined"
                                            @bind-Value="_viewModel.SelectedActorType"
@@ -29,14 +27,12 @@
                             </RoundedSelect>
                             <MudStack Row
                                       Spacing="2">
-                                @* Count *@
                                 <NumberField T="int"
                                              @bind-Value="_viewModel.SpawnCount"
                                              Min="1"
                                              Max="500"
                                              Label="@AppText.Get("Count")"
                                              Style="width:110px" />
-                                @* Family *@
                                 <RoundedSelect T="int?"
                                                Variant="Variant.Outlined"
                                                @bind-Value="_viewModel.FamilyId"
@@ -55,7 +51,6 @@
                         </MudStack>
                     </MudPaper>
 
-                    @* Where Section *@
                     <MudPaper Elevation="0"
                               Class="inset rounded-panel pa-4">
                         <MudStack Spacing="3">
@@ -82,7 +77,6 @@
                             </MudStack>
                             @if (_viewModel.Landing.FarHeightSourceMetres is { } metres)
                             {
-                                @* Guessed Height Warning *@
                                 <MudAlert Severity="Severity.Warning"
                                           Icon="@Icons.Material.Rounded.Warning"
                                           Dense
@@ -96,14 +90,12 @@
 
                     @if (_viewModel.SpawnCount > 1)
                     {
-                        @* Spread Section *@
                         <MudPaper Elevation="0"
                                   Class="inset rounded-panel pa-4">
                             <MudStack Spacing="3">
                                 <MudText Typo="Typo.subtitle2">@AppText.Get("SpawnPattern")</MudText>
                                 <MudStack Row
                                           Spacing="2">
-                                    @* Spawn Pattern *@
                                     <RoundedSelect T="SpawnPattern"
                                                    Variant="Variant.Outlined"
                                                    @bind-Value="_viewModel.SelectedSpawnPattern"
@@ -115,7 +107,6 @@
                                             <MudSelectItem Value="pattern">@PatternName(pattern)</MudSelectItem>
                                         }
                                     </RoundedSelect>
-                                    @* Space Between *@
                                     <NumberField T="int"
                                                  @bind-Value="_viewModel.SpaceBetween"
                                                  Min="0"
@@ -133,7 +124,6 @@
             </MudItem>
 
             <MudItem xs="12">
-                @* Influences *@
                 <MudStack Spacing="2">
                     <MudStack Row
                               AlignItems="AlignItems.Center"
@@ -155,7 +145,6 @@
             @AppText.Get("SpawnActorsWarning")
         </MudText>
         <MudSpacer />
-        @* Spawn Button *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    StartIcon="@Icons.Material.Rounded.GroupAdd"

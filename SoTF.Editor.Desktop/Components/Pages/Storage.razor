@@ -3,7 +3,6 @@
 
 <RequiresSavegame NeedsWorld>
     @{
-        // The Shown Storages, Worked Out Once Per Render
         var collections = FilteredCollections();
     }
     <MudStack Row
@@ -15,7 +14,6 @@
                     Class="fit">
                 <TitleContent>
                     <MudSpacer />
-                    @* Fill All Storages *@
                     <Tooltip Text="@AppText.Get("FillAllStorages")"
                              Disabled="@(!StoragePage.CanFillAllStorages())"
                              RootClass="d-flex">
@@ -29,7 +27,6 @@
                     </Tooltip>
                 </TitleContent>
                 <ChildContent>
-                    @* Storage Search *@
                     <SearchField @bind-Value="_filter"
                                  FullWidth />
                     <MudPaper Elevation="4"
@@ -48,7 +45,6 @@
                                         Highlight="@_filter" />
                             @foreach (var storage in storages)
                             {
-                                @* Storage Row *@
                                 <MudElement HtmlTag="div"
                                             Class="@AppTheme.ListRowClass(StoragePage.SelectedStorage == storage)"
                                             role="button"
@@ -94,7 +90,6 @@
                             @selected.TotalStored
                         </MudText>
                         <MudSpacer />
-                        @* Slot Item Menu *@
                         <MudMenu @ref="_slotMenu"
                                  PositionAtCursor
                                  Dense
@@ -117,7 +112,6 @@
                                 }
                             </ChildContent>
                         </MudMenu>
-                        @* Set All Max *@
                         <MudButton Variant="Variant.Text"
                                    Size="Size.Small"
                                    Disabled="@(!StoragePageViewModel.CanSetAllToMax(selected))"
@@ -125,7 +119,6 @@
                                    StartIcon="@Icons.Material.Rounded.KeyboardDoubleArrowUp">
                             @AppText.Get("SetAllToMax")
                         </MudButton>
-                        @* Apply To Same Type *@
                         <Tooltip Text="@AppText.Get("ApplyToSameTypeTooltip")"
                                  Disabled="@(!StoragePage.HasSameTypeStorages(selected))"
                                  RootClass="d-flex">
@@ -135,7 +128,6 @@
                                            Disabled="@(!StoragePage.HasSameTypeStorages(selected))"
                                            OnClick="() => ApplyToSameTypeAsync(selected)" />
                         </Tooltip>
-                        @* Clear All *@
                         <MudButton Variant="Variant.Text"
                                    Color="Color.Error"
                                    Size="Size.Small"
@@ -154,7 +146,6 @@
                                           AlignItems="AlignItems.Center"
                                           Wrap="Wrap.Wrap"
                                           Spacing="2">
-                                    @* Fill Item *@
                                     <MudElement HtmlTag="div"
                                                 Class="fixed-width"
                                                 Style="width:220px">
@@ -181,14 +172,12 @@
                                             }
                                         </RoundedSelect>
                                     </MudElement>
-                                    @* Fill Count *@
                                     <NumberField T="int"
                                                  @bind-Value="_fillCount"
                                                  Min="1"
                                                  Max="_fillItem?.Max ?? 1000"
                                                  Margin="Margin.Dense"
                                                  Style="width:110px" />
-                                    @* Fill Button *@
                                     <Tooltip Text="@AppText.Get("FillFittingSlotsTooltip")"
                                              Disabled="@(_fillItem is null)">
                                         <MudButton Variant="Variant.Filled"
@@ -219,7 +208,6 @@
                                             <MudElement HtmlTag="span"
                                                         Class="thumb thumb-empty" />
                                         }
-                                        @* Slot Item *@
                                         <MudButton Variant="Variant.Text"
                                                    Size="Size.Small"
                                                    EndIcon="@Icons.Material.Rounded.ArrowDropDown"
@@ -229,7 +217,6 @@
                                             @(storedItem.SelectedItem?.Name ?? AppText.Get("EmptySlot"))
                                         </MudButton>
                                         <MudSpacer />
-                                        @* Slot Count *@
                                         <ChangedBadge When="@StoragePage.IsChanged(selected, storedItem)">
                                             <NumberField T="int"
                                                          @bind-Value="storedItem.Count"
@@ -239,11 +226,9 @@
                                                          Margin="Margin.Dense"
                                                          Style="width:110px" />
                                         </ChangedBadge>
-                                        @* Slot Max *@
                                         <MaxButton Max="storedItem.Max"
                                                    Disabled="@(!storedItem.HasItem() || storedItem.Count >= storedItem.Max)"
                                                    OnClick="storedItem.SetToMax" />
-                                        @* Slot Remove *@
                                         <MudIconButton Icon="@Icons.Material.Rounded.Delete"
                                                        aria-label="@AppText.Get("Remove")"
                                                        title="@(storedItem.HasItem() ? AppText.Get("Remove") : null)"

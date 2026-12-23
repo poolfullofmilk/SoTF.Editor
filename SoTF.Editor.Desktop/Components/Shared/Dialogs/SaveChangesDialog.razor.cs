@@ -53,17 +53,13 @@ public partial class SaveChangesDialog
     [Parameter]
     public required List<MainLayout.PageLink> Pages { get; set; }
 
-    // Revert Shows What Goes Back Instead Of What Gets Saved
     [Parameter]
     public bool Revert { get; set; }
 
-    // A Running Game Saves Over Edits Outside Its Menu
     private readonly bool _gameRunning = SavegameManager.IsGameRunning();
 
-    // Worked Out Once, The Backup Keeps The Same List
     private Dictionary<string, List<Change>> _changes = [];
 
-    // A Page Reverted Here Leaves The List
     private List<MainLayout.PageLink> _pages = [];
 
     protected override void OnInitialized()
@@ -80,7 +76,6 @@ public partial class SaveChangesDialog
 
     private void RevertPage(MainLayout.PageLink link)
     {
-        // Its Edits Go Back Now, The Rest Still Saves
         MainViewModel.RevertPage(link.Href);
         _pages.Remove(link);
         _changes.Remove(link.Href);
@@ -93,7 +88,6 @@ public partial class SaveChangesDialog
 
     private List<Change> ChangesOf(string page)
     {
-        // Added First, Then Changed, Then Removed
         return
         [
             .. AllChangesOf(page)

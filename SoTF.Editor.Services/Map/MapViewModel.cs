@@ -14,7 +14,6 @@ public sealed class MapViewModel
 {
     private const float MinimumZiplineMetres = 2;
 
-    // What The Map Shows Before Any Choice, And After Reset
     private static readonly HashSet<string> s_defaultGroups =
     [
         nameof(PoiGroupType.Bunkers),
@@ -37,7 +36,6 @@ public sealed class MapViewModel
 
     private List<IPoiGrouper> _poiGroups = [];
 
-    // What The Points Were Built From, Reused While Unchanged
     private int _builtRevision = -1;
     private int _builtStructures;
     private HashSet<int> _builtOwnedItems = [];
@@ -58,13 +56,11 @@ public sealed class MapViewModel
         _structuresPage = structuresPage;
         MapFilter = new MapFilter(gameData.AreaManager);
 
-        // Points Of An Older Load Hold Its JSON
         mainViewModel.Changed += ReleaseIfStale;
     }
 
     public MapFilter MapFilter { get; }
 
-    // Moves When A Point Shows, Hides Or Moves
     public int PointsVersion { get; private set; }
 
     public IReadOnlyList<IPoiGrouper> PoiGroups
@@ -78,14 +74,11 @@ public sealed class MapViewModel
 
     public IPoi? SelectedPoi { get; private set; }
 
-    // Points Under One Click, Picked From A List
     public IReadOnlyList<BasePoi> StackedPois { get; private set; } = [];
 
-    // An Anchor Move Or New Zipline Waiting For Its Spot
     public BasePoi? PickFrom { get; private set; }
     public bool PicksNewZipline { get; private set; }
 
-    // The Fixed End: The Pick, Or A Moved Anchor's Partner
     public BasePoi? PickLineStart =>
         PickFrom switch
         {
@@ -98,7 +91,6 @@ public sealed class MapViewModel
 
     public Position? FocusPosition { get; set; }
 
-    // Each Visit Keeps The Points While Nothing They Show Changed
     public void Open()
     {
         var ownedItems = _poiLoader.OwnedItemIds();
@@ -134,7 +126,6 @@ public sealed class MapViewModel
 
     public void Close()
     {
-        // The Points Stay For The Next Visit, A Pick Ends
         SelectPoi(null);
     }
 
@@ -150,7 +141,6 @@ public sealed class MapViewModel
 
     private int StructuresStamp()
     {
-        // A Type Change Regroups Its Point, So Types Count
         var stamp = new HashCode();
         foreach (var structure in _structuresPage.Structures)
         {
@@ -162,7 +152,6 @@ public sealed class MapViewModel
 
     private void RebuildIfStale()
     {
-        // Points From An Older Load Hold Stale JSON
         if (_builtRevision != _mainViewModel.Revision)
         {
             Build();
@@ -189,11 +178,9 @@ public sealed class MapViewModel
 
     public IEnumerable<IPoi> VisiblePois()
     {
-        // Stacking Comes From Each Icon's Z Index, Not The Order
         return AllPois().Where(poi => poi.Visible && poi is not ZiplinePoi);
     }
 
-    // The Version The Points Layer Renders, Pages Moved Some Since
     public int SyncPoints()
     {
         RebuildIfStale();
@@ -208,7 +195,6 @@ public sealed class MapViewModel
 
     private void SyncLivePositions()
     {
-        // Pages Move These While The Map Is Open
         foreach (var poi in AllPois())
         {
             var livePosition = poi switch
@@ -235,7 +221,6 @@ public sealed class MapViewModel
 
     public IPoi? TakeFocus()
     {
-        // Picks The Point Itself, Turns Its Group On, Clears Filters
         if (FocusPosition is not { } position)
         {
             return null;
@@ -276,7 +261,6 @@ public sealed class MapViewModel
 
     private ZiplinePoi? ZiplineAt(Position position)
     {
-        // A Zipline Structure Sits At The Middle Of Its Line
         return AllPois()
             .OfType<ZiplinePoi>()
             .FirstOrDefault(zipline =>
@@ -288,7 +272,6 @@ public sealed class MapViewModel
             );
     }
 
-    // Every Point The Search Finds, Shown Or Not
     public List<MapSearchResult> SearchResults()
     {
         if (MapFilter.NormalizedLowercaseFullText?.Trim() is not { Length: >= 2 })
@@ -310,7 +293,6 @@ public sealed class MapViewModel
         ];
     }
 
-    // A Picked Result Shows For Good And Opens
     public void FocusOn(BasePoi poi)
     {
         foreach (var group in AllGroups().Where(group => group.Pois.Contains(poi)))
@@ -323,7 +305,6 @@ public sealed class MapViewModel
         SelectPoi(poi);
     }
 
-    // A Group With Nothing Left After The Search And Filters
     public static bool HasMatches(PoiGroup group)
     {
         return group.Pois.OfType<BasePoi>().Any(poi => !poi.Filtered);
@@ -331,7 +312,6 @@ public sealed class MapViewModel
 
     public void SelectPoi(IPoi? poi)
     {
-        // A New Pick Ends Any List Or Waiting Zipline
         StackedPois = [];
         PickFrom = null;
         SelectedPoi?.IsSelected = false;
@@ -341,7 +321,6 @@ public sealed class MapViewModel
 
     public void Click(float left, float top, float zoom, bool spotOnly)
     {
-        // Icons Under The Pointer, Topmost First, At Screen Size
         List<BasePoi> hits = spotOnly
             ? []
             :
@@ -357,7 +336,6 @@ public sealed class MapViewModel
                     .ThenByDescending(poi => poi.IconZIndex),
             ];
 
-        // A Waiting Zipline Takes The Point Clicked, Or The Spot
         if (PickFrom is { } from)
         {
             var spot = hits.FirstOrDefault(poi =>
@@ -365,7 +343,6 @@ public sealed class MapViewModel
             )?.Position
                 ?? SpotAt(left, top).Spot;
 
-            // Both Ends On One Spot Is No Zipline, Keep Waiting
             if (PickLineStart?.Position?.GroundDistanceTo(spot) < MinimumZiplineMetres)
             {
                 return;
@@ -389,7 +366,6 @@ public sealed class MapViewModel
 
     public void ShowStack(IReadOnlyList<float> positions)
     {
-        // A Bubble's Pixel Pairs, Its Styles Rounded To A Tenth
         var spots = positions.Chunk(2).ToList();
         List<BasePoi> stacked =
         [
@@ -409,7 +385,6 @@ public sealed class MapViewModel
 
     public void TogglePick(BasePoi from, bool newZipline)
     {
-        // The Same Button Again Stops Waiting
         PickFrom = IsPicking(from, newZipline) ? null : from;
         PicksNewZipline = newZipline;
     }
@@ -438,13 +413,11 @@ public sealed class MapViewModel
             SelectPoi(zipline.PointB);
         }
 
-        // A Moved Or New Zipline Lights The Map Menu
         _mainViewModel.NotifyChanged();
     }
 
     private LocationPoi ClickedSpot(float left, float top)
     {
-        // A Clicked Spot Is Surface, Its Height Borrowed From Elsewhere
         var (spot, heightSourceMetres) = SpotAt(left, top);
         return new LocationPoi(spot)
         {
@@ -457,7 +430,6 @@ public sealed class MapViewModel
     {
         var (x, z) = CoordinateConverter.PixelToIngame(left, top);
 
-        // Ponytail: Nearest Known Height, A Heightmap Would Be Exact
         var nearest = AllPois()
             .Where(poi => poi is not (StructurePoi or ZipPointPoi))
             .Select(poi => poi.Position)
@@ -468,13 +440,11 @@ public sealed class MapViewModel
             );
         var spot = new Position(x, nearest?.Y ?? 0, z);
 
-        // No Known Point At All Counts As Endlessly Far
         return (spot, nearest?.GroundDistanceTo(spot) ?? float.MaxValue);
     }
 
     private void AddZipline(ZiplinePoi zipline)
     {
-        // A Save Without Ziplines Gets Its Group Now
         if (
             _poiGroups
                 .OfType<PoiGroup>()
@@ -488,7 +458,6 @@ public sealed class MapViewModel
 
         ziplineGroup.Pois.UnionWith([zipline.PointA, zipline.PointB, zipline]);
 
-        // A New Zipline Shows, Its Group Turned On For Good
         ziplineGroup.Enabled = true;
         SaveSettings();
         zipline.ApplyFilter(MapFilter);
@@ -532,7 +501,6 @@ public sealed class MapViewModel
             poi.ApplyFilter(MapFilter);
         }
 
-        // Every Toggle, Search And Filter Ends Here
         PointsVersion++;
     }
 

@@ -16,13 +16,11 @@
                 @AppText.Get("GameRunningRestoreWarning")
             </MudText>
         }
-        @* Backup List *@
         <MudPaper Elevation="0"
                   Class="inset rounded-panel panel-flush overflow-y-auto fit"
                   Style="@ListStyle">
             @foreach (var backup in Backups)
             {
-                @* Backup Row *@
                 <MudElement HtmlTag="div"
                             Class="@RowClass(backup)"
                             role="button"
@@ -64,12 +62,10 @@
         </MudPaper>
         @if (_selected is { } selected && !_deleting)
         {
-            @* Pin Row *@
             <MudStack Row
                       AlignItems="AlignItems.Center"
                       Spacing="2"
                       Class="flex-shrink-0">
-                @* Pin Button *@
                 <Tooltip Text="@AppText.Get(selected.IsPinned ? "UnpinBackup" : "PinBackup")"
                          RootClass="d-flex">
                     <MudIconButton Icon="@Icons.Material.Rounded.PushPin"
@@ -78,7 +74,6 @@
                                    Style="@PinStyle"
                                    OnClick="TogglePin" />
                 </Tooltip>
-                @* Label Field *@
                 <MudTextField T="string"
                               Value="@selected.Label"
                               ValueChanged="SetLabel"
@@ -89,7 +84,6 @@
                               Class="flex-grow-1" />
                 <InfoIcon Text="@AppText.Get("PinBackupInfo")" />
             </MudStack>
-            @* Change Views *@
             <MudButtonGroup OverrideStyles="false"
                             Size="Size.Small"
                             Class="setting-choices flex-shrink-0">
@@ -137,20 +131,17 @@
     <DialogActions>
         @if (_deleting)
         {
-            @* Back Button *@
             <MudButton Variant="Variant.Text"
                        StartIcon="@Icons.Material.Rounded.ArrowBack"
                        OnClick="StopDeleting">
                 @AppText.Get("Back")
             </MudButton>
-            @* All But Newest Button *@
             <MudButton Variant="Variant.Text"
                        Disabled="@AllButNewestMarked"
                        OnClick="MarkAllButNewest">
                 @AppText.Get("AllButNewest")
             </MudButton>
             <MudSpacer />
-            @* Delete Marked Button *@
             <MudButton Variant="Variant.Filled"
                        Color="Color.Error"
                        StartIcon="@Icons.Material.Rounded.Delete"
@@ -161,7 +152,6 @@
         }
         else
         {
-            @* Delete Backups Button *@
             <MudButton Variant="Variant.Text"
                        Color="Color.Error"
                        StartIcon="@Icons.Material.Rounded.DeleteSweep"
@@ -170,7 +160,6 @@
                 @AppText.Get("DeleteBackups")
             </MudButton>
             <MudSpacer />
-            @* Restore Button *@
             <MudButton Variant="Variant.Filled"
                        Color="Color.Info"
                        StartIcon="@Icons.Material.Rounded.Restore"

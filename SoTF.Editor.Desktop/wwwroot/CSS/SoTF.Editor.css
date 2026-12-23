@@ -1,4 +1,3 @@
-/* Nunito, Self Hosted, Latin, Latin Extended And Cyrillic */
 @font-face {
     font-family: "Nunito";
     font-style: normal;
@@ -26,7 +25,6 @@
     unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
-/* Shared Tokens */
 :root {
     --radius-panel: 20px;
     --radius-inner: 10px;
@@ -59,7 +57,6 @@
     --quick: 120ms ease-out;
 }
 
-/* A 1080p Screen At 125 Or 150 Percent Gets A Slimmer Frame */
 @media (max-width: 1440px) {
     :root {
         --nav-width: 200px;
@@ -68,13 +65,11 @@
     }
 }
 
-/* Menus, Selects And Dropdowns Frost Nearly Opaque, Text Behind Never Shows */
 .mud-popover.mud-paper {
     background-color: color-mix(in srgb, var(--mud-palette-surface) var(--popover-opacity), transparent);
     backdrop-filter: var(--glass-blur);
 }
 
-/* Thin Scrollbars With No Arrows, Like The Rest Of Windows */
 ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -100,18 +95,15 @@
         background-color: var(--scrollbar-thumb-hover);
     }
 
-/* Dialogs Blur The Page Behind Them */
 .mud-overlay-scrim.mud-overlay-dark {
     backdrop-filter: var(--glass-blur);
 }
 
-/* Sticky Table Headers Frost The Rows Scrolling Under Them */
 .mud-table-sticky-header .mud-table-head .mud-table-cell {
     background-color: color-mix(in srgb, var(--mud-palette-surface) var(--glass-opacity), transparent);
     backdrop-filter: var(--glass-blur);
 }
 
-/* Inset Surfaces And Page Coloured Dialogs, Whose Sections Rise Like Panels */
 .inset,
 .dialog-page {
     background-color: var(--mud-palette-background) !important;
@@ -122,7 +114,6 @@
         box-shadow: var(--mud-elevation-4);
     }
 
-/* Shared Radii */
 .rounded-panel {
     border-radius: var(--radius-panel) !important;
 }
@@ -136,14 +127,12 @@
     border-radius: var(--radius-thumb) !important;
 }
 
-/* Actor Portraits And Icons Share One Round Frame */
 .thumb-round {
     border-radius: 50%;
     object-fit: cover;
     background-color: var(--mud-palette-background);
 }
 
-/* Item, Actor And Structure Icons In Rows */
 .thumb {
     width: var(--thumb-size);
     height: var(--thumb-size);
@@ -151,7 +140,6 @@
     flex-shrink: 0;
 }
 
-    /* Pictures Sit On A Tile Like The Map's, Icons Bring Their Own */
     .thumb[src$=".png"]:not(.thumb-round),
     .thumb-empty {
         box-sizing: border-box;
@@ -160,29 +148,24 @@
         background-color: var(--inset-fill);
     }
 
-    /* An Empty Slot Is A Dashed Tile */
     .thumb-empty {
         border: 2px dashed var(--mud-palette-lines-default);
     }
 
-/* Page Gutters, Top Clears The App Bar */
 .page-gutter {
     padding: var(--page-top) var(--page-gutter) var(--page-bottom) !important;
 }
 
-/* Fill Pages End On The Bottom Gutter, Lists Scroll Inside */
 .page-fill,
 .mud-tabs:has(.mud-tab-panel-active > .fill) {
     height: calc(100vh - var(--page-top) - var(--page-bottom));
     min-height: 0;
 }
 
-/* A Tab Opens At Its Full Height, MudBlazor Grew It Over 0.3 Seconds */
 .mud-tabs-panels {
     transition: none;
 }
 
-/* Tabs Fill The Page While The Open Tab Fills */
 .fill-column,
 .mud-tabs:has(.mud-tab-panel-active > .fill),
 .mud-tabs-panels:has(> .mud-tab-panel-active > .fill) {
@@ -191,7 +174,6 @@
     min-height: 0;
 }
 
-    /* MudBlazor Inputs Grow, A Column Keeps Their Height */
     .fill-column > .mud-input-control {
         flex: 0 0 auto;
     }
@@ -200,7 +182,6 @@
     flex: 1 1 0;
 }
 
-/* Fill Takes What Is Left, Fit Shrinks Only When Needed */
 .fill {
     flex: 1 1 0;
     min-height: 0;
@@ -224,29 +205,24 @@
         overflow: auto;
     }
 
-/* Lists Run Edge To Edge, The Panel Clips Them To Its Corners */
 .panel-flush {
     padding: 0 !important;
     overflow: hidden;
 }
 
-    /* Tables Stay Square, The Panel Rounds Their Corners */
     .panel-flush .mud-table,
     .panel-flush .mud-table-head .mud-table-cell {
         border-radius: 0 !important;
     }
 
-/* A Scrolling List Keeps Scrolling, Auto Clips The Corners Too */
 .panel-flush.overflow-y-auto {
     overflow-y: auto;
 }
 
-/* Info Icons Lift Softly On A Wide Light Shadow */
 .info-icon svg {
     filter: drop-shadow(0 3px 12px rgba(0,0,0, 0.22));
 }
 
-/* Top Right Dots: Red For Updates, Amber For Changes */
 .update-dot .mud-menu-item-text::after,
 .changed-dot,
 .card-changed::before {
@@ -267,7 +243,6 @@
     background-color: var(--mud-palette-error);
 }
 
-/* An Input's Dot Sits On Its Top Right Corner Like A MudBadge Dot */
 .changed-host {
     position: relative;
     display: inline-block;
@@ -287,7 +262,6 @@
         margin-left: 0;
     }
 
-/* A Card Holding One Setting Wears Its Dot In The Top Right Corner */
 .card-changed {
     position: relative;
 }
@@ -304,23 +278,19 @@
         pointer-events: none;
     }
 
-/* Badges Lift Off Their Surface Like Chips */
 .mud-badge {
     box-shadow: var(--mud-elevation-1);
 }
 
-/* Inside A Switch Label The Button Follows The Text Line */
 .mud-switch .mud-tooltip-root {
     vertical-align: middle;
 }
 
-/* List Pages Keep One Fixed List Width Beside The Main Panel */
 .side-panel {
     width: var(--side-width);
     flex-shrink: 0;
 }
 
-/* The Map Can Take The Width Of Both Menus, They Slide Away */
 .side-panel,
 .nav-panel {
     transition: width 0.25s ease, margin-right 0.25s ease, padding 0.25s ease, opacity 0.15s ease;
@@ -342,7 +312,6 @@ body:has(.menus-hidden) .nav-panel {
     min-width: 0;
 }
 
-/* Fields And Searches Keep One Width, Highlights Add No Padding */
 .fixed-width,
 .search-field {
     flex: none !important;
@@ -361,7 +330,6 @@ mark {
     color: inherit;
 }
 
-/* Each Change In The Save Summary Leads With Its Mark */
 .change-mark {
     display: inline-flex;
     flex-shrink: 0;
@@ -375,17 +343,14 @@ mark {
     padding-left: 24px;
 }
 
-/* Items Not In The Backpack Stay Grey Until Added */
 .not-held > * {
     opacity: 0.5;
 }
 
-/* Opaque Tables Scroll On The GPU, Transparent Ones Repaint */
 .mud-table-container {
     background-color: inherit;
 }
 
-/* Fixed Columns Keep Their Width While Rows Scroll */
 .fixed-columns .mud-table-root {
     table-layout: fixed;
     min-width: var(--table-min-width, 0);
@@ -399,7 +364,6 @@ mark {
     width: 170px;
 }
 
-/* Revert Sits Inside Its Page Button On The Right */
 .nav-action {
     position: absolute !important;
     top: 50%;
@@ -407,7 +371,6 @@ mark {
     transform: translateY(-50%);
 }
 
-/* The Navigation Panel Stays Beside The Page While It Scrolls */
 .nav-panel {
     position: sticky;
     top: var(--page-top);
@@ -415,7 +378,6 @@ mark {
     flex-shrink: 0;
 }
 
-/* Current And New Sit Above Their Day */
 .season-marks {
     position: relative;
     height: 18px;
@@ -433,7 +395,6 @@ mark {
     gap: 4px;
 }
 
-    /* Long Seasons Touch, So They Read As One Bar */
     .season-days.dense {
         gap: 0;
     }
@@ -466,7 +427,6 @@ mark {
         background-color: var(--season-color);
     }
 
-    /* The Loaded Day And The Picked One Wear A Ring, Today Pulses Slowly */
     .season-day.marked {
         outline: 2px solid var(--mud-palette-text-primary);
         outline-offset: 2px;
@@ -488,7 +448,6 @@ mark {
     }
 }
 
-/* Header Actions Keep One Line, Only The Title Gives Way */
 .header-row > * {
     flex-shrink: 0;
     white-space: nowrap;
@@ -501,7 +460,6 @@ mark {
         text-overflow: ellipsis;
     }
 
-/* Two Line Heights, Titles Tight And Prose Relaxed */
 .text-tight {
     line-height: 1.3 !important;
 }
@@ -510,13 +468,11 @@ mark {
     line-height: 1.6 !important;
 }
 
-/* An Empty Or Error State Sits Centred In The Page */
 .empty-state {
     min-height: 60vh;
     height: 100%;
 }
 
-/* Theme Values For The Page */
 html, body {
     margin: 0;
     background-color: var(--mud-palette-background);
@@ -524,12 +480,10 @@ html, body {
     font-family: var(--mud-typography-default-family);
 }
 
-/* Marks Values Selectable Where MudBlazor Suppresses Selection */
 .selectable-text {
     user-select: text;
 }
 
-/* Tooltips Rise On A Lighter Surface, Long Ones Wrap, Each Line Centred */
 .mud-tooltip.mud-tooltip-default {
     max-width: 320px !important;
     padding: 6px 10px;
@@ -546,12 +500,10 @@ html, body {
         border-color: var(--tooltip-surface) transparent transparent transparent;
     }
 
-/* A Button's Tooltip Steps Aside While Its Menu Is Open */
 .mud-popover-provider:has(.mud-popover-open .mud-menu-list) .mud-tooltip {
     visibility: hidden;
 }
 
-/* Blazor Shows This Only After A Crash */
 #blazor-error-ui {
     display: none;
     position: fixed;
@@ -569,39 +521,31 @@ html, body {
         margin-left: 8px;
     }
 
-/* #region MudBlazor Overrides */
-/* Clip Horizontally Only So Sticky Children Still Work */
 .mud-main-content {
     min-height: 0 !important;
     overflow-x: clip !important;
 }
 
-/* Dialogs Are Panels, So Their Cards Never Out Round Them */
 .mud-dialog {
     border-radius: var(--radius-panel) !important;
 }
 
-    /* Raised Sections Keep Their Shadow Clear Of The Actions */
     .mud-dialog .mud-dialog-content {
         padding-bottom: 24px;
     }
 
-    /* Actions Line Up With The Content's Edges */
     .mud-dialog .mud-dialog-actions {
         padding: 0 24px 20px;
     }
 
-/* A Question Keeps Its Line Breaks, Yes And No Each On Their Own Line */
 .pre-line {
     white-space: pre-line;
 }
 
-/* Chips Carry The Slightest Theme Shadow */
 .mud-chip {
     box-shadow: var(--mud-elevation-1);
 }
 
-/* No Material Ripple, Buttons Fade Their Colour Instead */
 .mud-ripple-effect {
     display: none !important;
 }
@@ -610,7 +554,6 @@ html, body {
     transition: background-color var(--quick), color var(--quick), opacity var(--quick);
 }
 
-/* Filled Buttons Take The Theme Shadow Instead Of Material's Own */
 .mud-button-filled,
 .mud-button-filled:hover,
 .mud-button-filled:focus-visible,
@@ -618,7 +561,6 @@ html, body {
     box-shadow: var(--mud-elevation-1);
 }
 
-/* Every Blue Button, Pick And Info Alert Is Tonal Like The Open Page */
 .mud-button-filled.mud-button-filled-info:not(:disabled, .mud-disabled) {
     background-color: var(--tonal-info);
     color: var(--tonal-info-text);
@@ -629,7 +571,6 @@ html, body {
         background-color: var(--tonal-info-hover);
     }
 
-/* A Removal Is Tonal Too, In Red */
 .mud-button-filled.mud-button-filled-error:not(:disabled, .mud-disabled) {
     background-color: var(--tonal-error);
     color: var(--tonal-error-text);
@@ -649,19 +590,16 @@ html, body {
         color: var(--tonal-info-text);
     }
 
-/* A Picked Chip Is Tonal Like A Picked Button */
 .mud-chip.mud-chip-selected.mud-chip-color-info {
     background-color: var(--tonal-info);
     color: var(--tonal-info-text);
     box-shadow: none;
 }
 
-/* A Row's Delete Stays Grey Until It Is Aimed At */
 .danger-hover:not(:disabled):is(:hover, :focus-visible) {
     color: var(--mud-palette-error) !important;
 }
 
-/* Fields Sit Inset, Their Edge Shows On Hover And Turns Blue On Focus */
 .mud-input.mud-input-outlined {
     border-radius: var(--mud-default-borderradius);
     background-color: var(--inset-fill);
@@ -680,7 +618,6 @@ html, body {
     color: var(--mud-palette-info);
 }
 
-/* The Navigation Marks Its Page Tonal And Darkens On Hover */
 .mud-navmenu.mud-navmenu-info .mud-nav-link.active:not(.mud-nav-link-disabled) {
     background-color: var(--tonal-info);
     color: var(--tonal-info-text);
@@ -702,23 +639,19 @@ html, body {
     font-weight: 500;
 }
 
-/* Icon Text Buttons Take Filled Padding, Clear Of The Edge */
 .mud-button-text-size-small:has(.mud-button-icon-start) {
     padding-inline: 10px;
 }
 
-/* Table */
 .mud-elevation-4.mud-table .mud-table-head .mud-table-cell {
     border-radius: 0 !important;
 }
 
-/* The Last Row Has No Line Under It, Virtualize Spacers Aside */
 .mud-table-body .mud-table-row:not(:has(~ .mud-table-row)) > .mud-table-cell,
 .mud-simple-table tbody tr:last-child > td {
     border-bottom: none;
 }
 
-/* Group Titles Stay On Top Of Their Rows While They Scroll */
 .group-title {
     position: sticky;
     top: 0;
@@ -726,7 +659,6 @@ html, body {
     background-color: var(--mud-palette-surface);
 }
 
-    /* A Title And Its Count Stand Apart From Their Rows */
     .group-underline {
         text-decoration: underline;
         text-decoration-color: var(--mud-palette-info);
@@ -734,7 +666,6 @@ html, body {
         text-underline-offset: 5px;
     }
 
-/* A Number At Its Limit Greys Out That Spin Button */
 .number-field {
     display: contents;
 }
@@ -745,7 +676,6 @@ html, body {
         pointer-events: none;
     }
 
-/* A Real Size Thumb, A Scaled 4 Px One Rasterizes Lopsided At 125% */
 .mud-slider.mud-slider-medium .mud-slider-input::-webkit-slider-thumb {
     width: 16px;
     height: 16px;
@@ -753,7 +683,6 @@ html, body {
     transform: none;
 }
 
-/* Tracks Run Rounded, The Filled Part Too */
 .mud-slider .mud-slider-filled {
     border-radius: 4px;
 }
@@ -762,29 +691,23 @@ html, body {
     box-shadow: 0 0 0 8px rgba(var(--mud-palette-info-rgb), 0.24);
 }
 
-/* Tabs, The Open One Reads Brightest */
 .mud-tabs .mud-tab.mud-tab-active {
     background-color: color-mix(in srgb, var(--mud-palette-background) 38%, transparent);
     color: var(--mud-palette-text-primary);
 }
 
-/* Tab Names Are Title Case With Normal Spacing Like Every Label */
 .mud-tab {
     min-width: initial !important;
     text-transform: none;
     letter-spacing: normal;
 }
-/* #endregion */
 
-/* #region Game Setup */
-/* Cards Scroll Inside, With Room Left For Their Shadow */
 .card-scroll {
     overflow-y: auto;
     padding: 8px 16px 24px;
     margin: -8px -16px -24px;
 }
 
-/* Choices Share The Card's Width Like One Control */
 .setting-choices {
     display: flex;
     width: 100%;
@@ -797,10 +720,7 @@ html, body {
         overflow: hidden;
         text-overflow: ellipsis;
     }
-/* #endregion */
 
-/* #region Rows And Cards */
-/* Rows Darken And Never Lighten */
 .list-row {
     cursor: pointer;
 }
@@ -814,7 +734,6 @@ html, body {
     background: var(--row-selected) !important;
 }
 
-/* Cards Darken As One Surface In A Faint Blue Ring And Never Move */
 .hover-card {
     cursor: pointer;
     transition: background-color var(--quick), box-shadow var(--quick);
@@ -825,12 +744,10 @@ html, body {
         box-shadow: 0 0 0 2px var(--tonal-info-hover), var(--mud-elevation-4);
     }
 
-/* A Tool The Open Savegame Cannot Use Stays Grey */
 .tool-unavailable {
     opacity: 0.5;
 }
 
-/* The Open Savegame Wears The Accent Ring Over Its Picture */
 .card-open {
     position: relative;
 }
@@ -844,7 +761,6 @@ html, body {
         pointer-events: none;
     }
 
-/* Savegame Thumbnails Half The Game's 256 By 160 */
 .savegame-thumb {
     width: 128px;
     aspect-ratio: 16 / 10;
@@ -853,13 +769,11 @@ html, body {
     align-self: flex-start;
 }
 
-/* A Joined Save Has No Picture, Its Tile Takes The Card's Height */
 .savegame-thumb.thumb-fill {
     aspect-ratio: auto;
     align-self: stretch;
 }
 
-/* Backups Read As A Timeline, A Dot Each On One Line */
 .timeline-row {
     position: relative;
 }
@@ -899,7 +813,6 @@ html, body {
     background-color: var(--mud-palette-info);
 }
 
-/* Small Pictures In Menus And Choices */
 .thumb.thumb-small {
     --thumb-size: 24px;
 }
@@ -907,10 +820,7 @@ html, body {
     .thumb.thumb-small[src$=".png"] {
         padding: 2px;
     }
-/* #endregion */
 
-/* #region Map */
-/* A Fixed Size Canvas That JS Pans And Zooms */
 .map-viewport {
     position: relative;
     height: 100%;
@@ -932,7 +842,6 @@ html, body {
     transform-origin: 0 0;
 }
 
-/* JS Draws The Icons Here, Only Those Near The View */
 .map-points {
     position: absolute;
     left: 0;
@@ -947,21 +856,18 @@ html, body {
     pointer-events: none;
 }
 
-/* Keyboard Focus On Rows, Cards And Map Points */
 [data-keyclick]:focus-visible,
 .map-viewport:focus-visible {
     outline: 2px solid var(--mud-palette-info);
     outline-offset: -2px;
 }
 
-/* A Typed Size, So Only It Eases And Zooming Never Lags */
 @property --poi-scale {
     syntax: "<number>";
     inherits: false;
     initial-value: 1;
 }
 
-/* Marks Keep Their Screen Size Whatever The Zoom, Growing About Their Middle On Whole Device Pixels */
 .map-poi,
 .map-ring,
 .map-cluster {
@@ -985,7 +891,6 @@ html, body {
         --poi-scale: 1.2;
     }
 
-    /* Item And Creature Pictures Sit On A Tile Like The Icons */
     .map-poi[src$=".png"] {
         box-sizing: border-box;
         padding: 3px;
@@ -994,7 +899,6 @@ html, body {
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px var(--map-edge);
     }
 
-/* A Count Bubble For Points Too Close To Tell Apart, Under The Rest */
 .map-cluster {
     z-index: 99;
     width: var(--cluster-size);
@@ -1016,7 +920,6 @@ html, body {
         --poi-scale: 1.12;
     }
 
-/* A Name Over The Hovered Point, Above The Map */
 .map-label {
     position: absolute;
     z-index: 5;
@@ -1035,7 +938,6 @@ html, body {
         visibility: hidden;
     }
 
-/* A Soft Cone Under The Player Shows Where They Looked */
 .map-heading {
     position: absolute;
     width: 96px;
@@ -1044,7 +946,6 @@ html, body {
     transform: translate(-50%, -50%) scale(calc(1 / var(--map-zoom, 1))) rotate(var(--heading));
 }
 
-    /* A Slow Ripple Marks The Player */
     .map-heading-pulse {
         fill: none;
         stroke: var(--mud-palette-info);
@@ -1066,7 +967,6 @@ html, body {
     }
 }
 
-/* The Picked Point Steps Forward In A Blue Halo That Grows With It */
 .map-poi.map-picked,
 .map-ring {
     --poi-scale: 1.15;
@@ -1081,7 +981,6 @@ html, body {
     width: 36px;
     height: 36px;
     border: 3px solid var(--mud-palette-info);
-    /* Concentric With The Tile, 18 Of 64 Plus The Ring's Reach */
     border-radius: calc(29.7% + 0.8px);
     box-shadow: 0 0 18px 4px color-mix(in srgb, var(--mud-palette-info) 60%, transparent);
     pointer-events: none;
@@ -1092,7 +991,6 @@ html, body {
         border-radius: 50%;
     }
 
-/* A Gentle Breath, Opacity Alone For The Compositor */
 @keyframes pick-flash {
     0%,
     100% {
@@ -1104,7 +1002,6 @@ html, body {
     }
 }
 
-/* The Anchor To Be Follows The Cursor, Clicks Pass Through */
 .map-pick-ghost {
     opacity: 0.7;
     pointer-events: none;
@@ -1115,7 +1012,6 @@ html, body {
         visibility: hidden;
     }
 
-/* A Location's Pin Tip Stays On Its Spot While Zooming */
 .map-pin {
     position: absolute;
     width: 30px;
@@ -1134,20 +1030,17 @@ html, body {
     pointer-events: none;
 }
 
-    /* Lines Keep Their Screen Width At Every Zoom, Like Icons */
     .map-zipline line {
         stroke: rgba(255, 255, 255, 0.92);
         stroke-width: calc(2px / var(--map-zoom, 1));
         stroke-linecap: round;
     }
 
-    /* A Dark Edge Under Each Line, So It Reads On Snow */
     .map-zipline .map-zipline-edge {
         stroke: var(--map-edge);
         stroke-width: calc(5px / var(--map-zoom, 1));
     }
 
-    /* A Picked Zipline Runs Solid Blue In A Soft Glow */
     .map-zipline .map-zipline-picked {
         stroke: var(--mud-palette-info);
         stroke-width: calc(3px / var(--map-zoom, 1));
@@ -1162,13 +1055,11 @@ html, body {
         animation: pick-flash 2s ease-in-out infinite;
     }
 
-    /* A Waiting Zipline Runs Dashed Blue To The Cursor */
     .map-pick-line line {
         stroke: var(--mud-palette-info);
         stroke-dasharray: calc(8px / var(--map-zoom, 1)) calc(6px / var(--map-zoom, 1));
     }
 
-/* After The Rules It Undoes, Or They Win */
 @media (prefers-reduced-motion: reduce) {
     .map-ring,
     .map-zipline-pick,
@@ -1183,9 +1074,7 @@ html, body {
     }
 }
 
-/* Panels And Buttons Over The Map Take The Glass Look */
 .map-overlay {
     background-color: color-mix(in srgb, var(--mud-palette-surface) var(--glass-opacity), transparent) !important;
     backdrop-filter: var(--glass-blur);
 }
-/* #endregion */

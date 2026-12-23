@@ -11,7 +11,6 @@
             </MudText>
             <MudStack Spacing="2">
                 <MudText Typo="Typo.subtitle2">@AppText.Get("WhatToCopy")</MudText>
-                @* Part Chips *@
                 <RoundedChipSet T="PlayerPart"
                                 SelectionMode="SelectionMode.MultiSelection"
                                 CheckMark
@@ -28,7 +27,6 @@
             </MudStack>
             <MudStack Spacing="2">
                 <MudText Typo="Typo.subtitle2">@AppText.Get("CopyIntoSavegame")</MudText>
-                @* Savegame List *@
                 <MudPaper Elevation="0"
                           Class="inset rounded-panel panel-flush overflow-y-auto"
                           Style="max-height:320px">
@@ -41,7 +39,6 @@
                     }
                     @foreach (var savegame in _savegames ?? [])
                     {
-                        @* Savegame Row *@
                         <MudElement HtmlTag="div"
                                     Class="@AppTheme.ListRowClass(savegame == _target)"
                                     role="button"
@@ -73,7 +70,6 @@
             </MudText>
         }
         <MudSpacer />
-        @* Copy Button *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    StartIcon="@Icons.Material.Rounded.SwitchAccount"

@@ -59,10 +59,8 @@ public partial class PoiDetails
     [Inject]
     public required NavigationManager NavigationManager { get; set; }
 
-    // Within This Many Metres Someone Is Already There
     private const float NearbyMetres = 10;
 
-    // A Joined Save Holds No World, Its Map Only Shows
     private bool IsClientSave => MainViewModel.SelectedSavegame?.IsMultiPlayerClient() == true;
 
     private bool PlayerIsThere =>
@@ -80,7 +78,6 @@ public partial class PoiDetails
 
     private bool IsThere(int typeId)
     {
-        // Every Copy Of The Follower Stands There Already
         var copies = FollowerPage.CopiesOf(typeId);
         return Poi.Position is { } destination
             && copies.Count > 0
@@ -89,7 +86,6 @@ public partial class PoiDetails
 
     private bool CanTeleport(int typeId)
     {
-        // A Follower Missing From The Save Has Nothing To Move
         return Poi.Position is not null
             && FollowerPage.CopiesOf(typeId).Count > 0
             && !IsThere(typeId);
@@ -102,7 +98,6 @@ public partial class PoiDetails
 
     private Color PickColor(bool newZipline)
     {
-        // A Waiting Pick Shows Selected, Pressing Again Stops It
         return MapViewModel.IsPicking(Poi, newZipline) ? Color.Info : Color.Default;
     }
 
@@ -140,7 +135,6 @@ public partial class PoiDetails
                 ),
             ]);
 
-            // Type Specific Rows Follow The Shared Ones
             switch (Poi)
             {
                 case ActorPoi actorPoi:
@@ -223,7 +217,6 @@ public partial class PoiDetails
 
     private async Task CopyCoordinatesAsync()
     {
-        // The Line Teleport To Coordinates Reads, Area Included
         if (Poi.Position is not { } position)
         {
             return;
@@ -253,7 +246,6 @@ public partial class PoiDetails
 
     private async Task BringToPlayerAsync(ActorPoi actorPoi)
     {
-        // Followers Cannot Follow Into Caves, Other Actors Can
         if (actorPoi.IsFollower && PlayerPage.PlayerState.Pos.Area.IsUnderground())
         {
             Snackbar.Add(AppText.Get("FollowersStayOutside"), Severity.Warning);
@@ -267,7 +259,6 @@ public partial class PoiDetails
         }
         else
         {
-            // One Actor, Through The Same Change The NPC Dialog Makes
             var edit = new EditActorViewModel(actorPoi.Actor, GameData.ActorTypes);
             edit.ModifyOptions.TeleportMode = ActorTeleport.NpcToPlayer;
             MainViewModel.ModifyActors(savegame => ActorModifier.Modify(savegame, edit));
@@ -277,7 +268,6 @@ public partial class PoiDetails
         await OnMapChanged.InvokeAsync();
     }
 
-    // A Storage Opens On Storage, Any Other Structure On Structures
     private IStorage? StorageAt(StructurePoi structurePoi)
     {
         return StoragePage
@@ -333,7 +323,6 @@ public partial class PoiDetails
 
     private async Task TeleportToCoordinatesAsync()
     {
-        // The Player Point Follows, The Map Draws It Again
         await TeleportToCoordinatesDialog.ShowAsync(DialogService);
         await OnMapChanged.InvokeAsync();
     }

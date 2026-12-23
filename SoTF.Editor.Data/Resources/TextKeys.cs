@@ -61,7 +61,6 @@ public static class TextKeys
     public static string GameMode(string mode) =>
         mode is "Creative" or "Custom" ? "Mode" + mode : mode;
 
-    // Fields That Need A Word Of Explanation
     public static IReadOnlyList<string> SettingsWithInfo { get; } =
     [
         "GameName",
@@ -78,7 +77,6 @@ public static class TextKeys
         "_startingDayOffset",
     ];
 
-    // Game State And Weather Fields The Pages Show
     public static IReadOnlyList<string> SettingNames { get; } =
     [
         "GameName",
@@ -99,7 +97,6 @@ public static class TextKeys
         "_startingDayOffset",
     ];
 
-    // Values The Game Writes For These, Checked Like The Rest
     private static readonly string[] s_crashSites = ["tree", "ocean", "snow"];
     private static readonly string[] s_gameModes =
     [
@@ -118,7 +115,6 @@ public static class TextKeys
 
     public static List<string> MissingKeys(GameData gameData)
     {
-        // Every Runtime Key, Built The Way The App Builds It
         var gameKeys = gameData
             .Items.Select(item => Item(item.Id))
             .Concat(gameData.ActorTypes.Select(actorType => ActorType(actorType.Id)))
@@ -184,7 +180,6 @@ public static class TextKeys
                     .Select(PoiGroup)
             );
 
-        // English Lives In The Neutral Resx
         var cultures = AppText
             .Languages.Select(language =>
                 language.Culture == AppText.DefaultCulture

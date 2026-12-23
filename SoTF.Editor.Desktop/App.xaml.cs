@@ -32,7 +32,6 @@ public partial class App : Application
                     .WriteToFile(Path.Combine(logDirectory, "log-${shortdate}.txt"))
             );
 
-        // Updates Wait For The Old Exe, Failures Only Skip Cleanup
         try
         {
             Updater.FinishPreviousVersion(eventArgs.Args);
@@ -48,7 +47,6 @@ public partial class App : Application
             s_logger.Error(exception, "Failed To Finish The Previous Version");
         }
 
-        // Two Editors On One Save Could Overwrite Each Other
         _showSignal = new EventWaitHandle(
             false,
             EventResetMode.AutoReset,
@@ -70,7 +68,6 @@ public partial class App : Application
         }
         catch (Exception exception)
         {
-            // Without A Window The Process Would Linger Unseen
             s_logger.Fatal(exception, "Failed To Start");
             MessageBox.Show(
                 $"{AppInfo.DisplayName} Could Not Start, See The Log In {logDirectory}",
@@ -91,7 +88,6 @@ public partial class App : Application
         );
         AppCulture.Apply(UserSettings.Current.Language);
 
-        // A Failure In The Page Is Logged, Never Fatal
         DispatcherUnhandledException += (_, exceptionArgs) =>
         {
             exceptionArgs.Handled = true;
@@ -114,7 +110,6 @@ public partial class App : Application
 #endif
         services.AddMudServices(configuration =>
         {
-            // Snackbars Default To Outlined Icons, Every Other Icon Is Rounded
             configuration.SnackbarConfiguration.SuccessIcon = Icons.Material.Rounded.CheckCircle;
             configuration.SnackbarConfiguration.WarningIcon = Icons.Material.Rounded.Warning;
             configuration.SnackbarConfiguration.InfoIcon = Icons.Material.Rounded.Info;
@@ -124,13 +119,11 @@ public partial class App : Application
                 .Position
                 .BottomRight;
 
-            // Barely See-Through With A Quick Fade
             configuration.SnackbarConfiguration.MaximumOpacity = 92;
             configuration.SnackbarConfiguration.ShowTransitionDuration = 200;
             configuration.SnackbarConfiguration.HideTransitionDuration = 250;
         });
 
-        // Tooltips Wait A Moment Before Showing
         MudGlobal.TooltipDefaults.Delay = TimeSpan.FromMilliseconds(300);
 
         services.AddSingleton(gameData);
@@ -159,7 +152,6 @@ public partial class App : Application
     [Conditional("DEBUG")]
     private static void CheckTextKeys(GameData gameData)
     {
-        // A Missing Runtime Key Shows Its Raw Name
         var missingKeys = TextKeys.MissingKeys(gameData);
         if (missingKeys.Count > 0)
         {

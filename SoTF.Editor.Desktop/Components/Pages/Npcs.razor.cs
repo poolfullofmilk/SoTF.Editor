@@ -13,7 +13,6 @@ public partial class Npcs : EditorPageBase
     [Inject]
     public required NpcsPageViewModel NpcsPage { get; set; }
 
-    // Page State, Picked By Name To Outlive Actor Changes
     private bool _byFamily;
     private string? _selectedName;
     private string? _filter;
@@ -26,11 +25,9 @@ public partial class Npcs : EditorPageBase
 
     private string? FirstShownName()
     {
-        // The First Shown Row Is Picked Until Another Is
         return Groupings().SelectMany(group => group.Collections).FirstOrDefault()?.Name;
     }
 
-    // A Matching Group Shows Whole, Otherwise Only Its Matching Rows
     private List<CollectionGroup> Groupings()
     {
         return
@@ -57,7 +54,6 @@ public partial class Npcs : EditorPageBase
 
     private bool Matches(ActorCollection collection)
     {
-        // A Family Row Also Matches The Creatures In It
         return Formatter.Matches(collection.Name, _filter)
             || Formatter.Matches(DetailOf(collection.SharedType), _filter)
             || collection.Actors.Any(actor =>
@@ -65,7 +61,6 @@ public partial class Npcs : EditorPageBase
             );
     }
 
-    // Only A Shown Row, A Search Can Hide It
     private ActorCollection? SelectedIn(List<CollectionGroup> groupings)
     {
         return _selectedName == null
@@ -77,7 +72,6 @@ public partial class Npcs : EditorPageBase
 
     private void SetByFamily(bool byFamily)
     {
-        // The Other Grouping Has Other Rows, Its First Is Picked
         if (_byFamily != byFamily)
         {
             _byFamily = byFamily;
@@ -92,7 +86,6 @@ public partial class Npcs : EditorPageBase
 
     private string HeaderTitleOf(ActorCollection collection)
     {
-        // A Family Is A Number, The Title Names It
         return _byFamily ? AppText.Format("FamilyTitle", collection.Name) : collection.Name;
     }
 

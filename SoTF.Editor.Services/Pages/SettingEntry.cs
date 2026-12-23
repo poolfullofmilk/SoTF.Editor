@@ -27,7 +27,6 @@ public static class SettingEntry
 
     public static bool WriteInt(JToken? target, int newValue)
     {
-        // The Game Leaves Out Zero, Missing Reads As Zero
         if (target == null || (ReadInt(target) ?? 0) == newValue)
         {
             return false;

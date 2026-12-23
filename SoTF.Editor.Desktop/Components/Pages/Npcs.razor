@@ -3,7 +3,6 @@
 
 <RequiresSavegame NeedsWorld>
     @{
-        // The Shown Rows, Worked Out Once Per Render
         var groupings = Groupings();
     }
     <MudStack Row
@@ -15,18 +14,15 @@
                     Class="fill">
                 <TitleContent>
                     <MudSpacer />
-                    @* Grouping Buttons *@
                     <MudButtonGroup Variant="Variant.Filled"
                                     Size="Size.Small"
                                     OverrideStyles="false">
-                        @* By Type *@
                         <MudButton Variant="Variant.Filled"
                                    Color="@(_byFamily ? Color.Default : Color.Info)"
                                    Size="Size.Small"
                                    OnClick="() => SetByFamily(false)">
                             @AppText.Get("ByType")
                         </MudButton>
-                        @* By Family *@
                         <MudButton Variant="Variant.Filled"
                                    Color="@(_byFamily ? Color.Info : Color.Default)"
                                    Size="Size.Small"
@@ -36,7 +32,6 @@
                     </MudButtonGroup>
                 </TitleContent>
                 <ChildContent>
-                    @* Npc Search *@
                     <SearchField @bind-Value="_filter"
                                  FullWidth />
                     <MudPaper Elevation="4"
@@ -58,7 +53,6 @@
                             }
                             @foreach (var collection in grouping.Collections)
                             {
-                                @* Collection Row *@
                                 <MudElement HtmlTag="div"
                                             Class="@AppTheme.ListRowClass(_selectedName == collection.Name)"
                                             role="button"
@@ -172,7 +166,6 @@
                                     </MudTd>
                                     <MudTd Style="text-align:right">
                                         <ShowOnMapButton Position="context.Position" />
-                                        @* Edit Actor *@
                                         <MudIconButton Icon="@Icons.Material.Rounded.Edit"
                                                        aria-label="@AppText.Get("Edit")"
                                                        title="@AppText.Get("Edit")"

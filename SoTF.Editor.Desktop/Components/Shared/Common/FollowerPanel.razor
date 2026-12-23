@@ -1,7 +1,6 @@
 @inherits EditorPageBase
 
 <MudStack Spacing="6">
-    @* Follower Panel *@
     <Header Title="@Name">
         <TitleContent>
             <MudChip T="string"
@@ -10,7 +9,6 @@
                 @Follower.Status
             </MudChip>
             <MudSpacer />
-            @* Remove Copy *@
             <Tooltip Text="@AppText.Get("RemoveCopy")"
                      Disabled="@(!IsSpawnedCopy)">
                 <MudIconButton Icon="@Icons.Material.Rounded.Delete"
@@ -39,7 +37,6 @@
                         <MudStack Spacing="0">
                             @if (Copies.Count > 1)
                             {
-                                @* Copy Select *@
                                 <MudElement HtmlTag="div"
                                             Class="fixed-width mb-2"
                                             Style="width:140px">
@@ -72,7 +69,6 @@
                     <MudStack Row
                               Wrap="Wrap.Wrap"
                               Spacing="2">
-                        @* Fill Bars *@
                         <MudButton Variant="Variant.Filled"
                                    Color="Color.Info"
                                    Size="Size.Small"
@@ -81,7 +77,6 @@
                                    OnClick="() => FollowerPageViewModel.FillAllBars(Follower)">
                             @AppText.Get("FillAllBars")
                         </MudButton>
-                        @* Move To Player *@
                         <MudButton Variant="Variant.Text"
                                    Size="Size.Small"
                                    StartIcon="@Icons.Material.Rounded.NearMe"
@@ -89,7 +84,6 @@
                                    OnClick="MoveToPlayer">
                             @AppText.Get("MoveToPlayer")
                         </MudButton>
-                        @* Revive *@
                         <Tooltip Text="@AppText.Get("ReviveTooltip")"
                                  Disabled="@(!CanRevive)">
                             <MudButton Variant="Variant.Text"
@@ -100,7 +94,6 @@
                                 @AppText.Get("Revive")
                             </MudButton>
                         </Tooltip>
-                        @* Spawn *@
                         <MudButton Variant="Variant.Text"
                                    Size="Size.Small"
                                    StartIcon="@Icons.Material.Rounded.GroupAdd"
@@ -109,35 +102,28 @@
                         </MudButton>
                     </MudStack>
 
-                    @* Health *@
                     <StatSlider Label="@AppText.Get("Health")"
                                 Tint="@StatColors.Health"
                                 Changed="@FollowerPage.IsChanged(Follower, nameof(FollowerState.Health))"
                                 @bind-Value="Follower.Health" />
-                    @* Anger *@
                     <StatSlider Label="@AppText.Get("Anger")"
                                 Changed="@FollowerPage.IsChanged(Follower, nameof(FollowerState.Anger))"
                                 @bind-Value="Follower.Anger" />
-                    @* Fear *@
                     <StatSlider Label="@AppText.Get("Fear")"
                                 Changed="@FollowerPage.IsChanged(Follower, nameof(FollowerState.Fear))"
                                 @bind-Value="Follower.Fear" />
-                    @* Fullness *@
                     <StatSlider Label="@AppText.Get("Fullness")"
                                 Tint="@StatColors.Fullness"
                                 Changed="@FollowerPage.IsChanged(Follower, nameof(FollowerState.Fullness))"
                                 @bind-Value="Follower.Fullness" />
-                    @* Hydration *@
                     <StatSlider Label="@AppText.Get("Hydration")"
                                 Tint="@StatColors.Hydration"
                                 Changed="@FollowerPage.IsChanged(Follower, nameof(FollowerState.Hydration))"
                                 @bind-Value="Follower.Hydration" />
-                    @* Energy *@
                     <StatSlider Label="@AppText.Get("Energy")"
                                 Tint="@StatColors.Stamina"
                                 Changed="@FollowerPage.IsChanged(Follower, nameof(FollowerState.Energy))"
                                 @bind-Value="Follower.Energy" />
-                    @* Affection *@
                     <StatSlider Label="@AppText.Get("Affection")"
                                 Tint="@StatColors.Affection"
                                 Changed="@FollowerPage.IsChanged(Follower, nameof(FollowerState.Affection))"
@@ -148,7 +134,6 @@
                         <MudText Typo="Typo.subtitle2">
                             @AppText.Get("Outfit")
                         </MudText>
-                        @* Outfit *@
                         <ChangedBadge When="@FollowerPage.IsChanged(Follower, nameof(FollowerState.Outfit))"
                                       Class="d-block">
                             <RoundedSelect T="Outfit"
@@ -170,7 +155,6 @@
                         <MudText Typo="Typo.subtitle2">
                             @AppText.Get("Equipment")
                         </MudText>
-                        @* Equipment Chips *@
                         <RoundedChipSet T="string"
                                         SelectionMode="SelectionMode.MultiSelection"
                                         CheckMark
@@ -192,7 +176,6 @@
         </ChildContent>
     </Header>
 
-    @* Influences *@
     <Header Title="@AppText.Get("Influences")"
             Info="@AppText.Get("InfluencesInfo")">
         <InfluencesEditor Influences="Follower.Influences"

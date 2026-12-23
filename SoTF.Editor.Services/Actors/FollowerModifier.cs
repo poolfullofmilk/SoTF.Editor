@@ -39,7 +39,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
 
             if (actor["Stats"] is { } stats)
             {
-                // Every Bar Full, No Fear Left
                 foreach (
                     var (key, full) in new (string, float)[]
                     {
@@ -71,7 +70,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
 
         vailWorldSimChanged |= ResetPlayerKillStatsForType(typeId, vailWorldSim);
 
-        // A Follower Gone From The Save Is Created Anew
         if (
             actorsByUniqueId.Count == 0
             && pos is not null
@@ -105,7 +103,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
             return false;
         }
 
-        // Its Feelings And Carried Items Go With It
         JsonModifier.RemoveByUniqueId(vailWorldSim["InfluenceMemory"], [uniqueId]);
         var npcItemInstancesChanged = JsonModifier.RemoveByUniqueId(
             saveDataWrapper.GetJsonBasedToken(Constants.JsonKeys.NpcItemInstances)?["ActorItems"],
@@ -137,7 +134,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
             vailWorldSim["InfluenceMemory"] = influenceMemory;
         }
 
-        // A New Follower Likes The Player And Fears Everyone Else
         influenceMemory.Add(
             JToken.FromObject(
                 new InfluenceMemory(
@@ -222,7 +218,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
             return hasChanges;
         }
 
-        // Unequipped Items Leave, Every Kept Block Holds At Least One
         foreach (
             var itemBlock in itemBlocks
                 .Where(token =>
@@ -261,7 +256,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
 
     private static bool EquipOutfit(JToken actor, Outfit? outfit)
     {
-        // The Game Leaves Out The Default Outfit
         var outfitIdToken = actor["OutfitId"];
         var newOutfitId = outfit?.Id ?? 0;
         if ((outfitIdToken?.Value<int>() ?? 0) == newOutfitId)
@@ -300,7 +294,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
 
     private static bool ResetPlayerInfluence(JToken vailWorldSim, int uniqueId)
     {
-        // The Newest Memory Of This Follower, Its First Player Influence
         if (
             (vailWorldSim["InfluenceMemory"] ?? Enumerable.Empty<JToken>())
                 .LastOrDefault(memory => memory["UniqueId"]?.Value<int>() == uniqueId)
@@ -352,7 +345,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
 
         foreach (var actor in vailWorldSim["Actors"]?.ToList() ?? [])
         {
-            // Each Loaded Follower Writes Only Its Own Actor
             if (
                 actor["UniqueId"]?.Value<int>() is not { } uniqueId
                 || !statesByUniqueId.Remove(uniqueId, out var followerModel)
@@ -372,7 +364,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
                 vailWorldSimChanged = true;
             }
 
-            // Entering Or Leaving A Cave Changes The Graph Mask
             if (
                 actor["GraphMask"]?.Value<int>() is { } graphMask
                 && graphMask != followerModel.Pos.Area.GraphMask
@@ -382,7 +373,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
                 vailWorldSimChanged = true;
             }
 
-            // The Item Instances Follow Only A Real Change
             var itemIds = followerModel.GetSelectedInventoryItemIds();
             if (EquipItemsInActor(actor, itemIds))
             {
@@ -448,7 +438,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
             return true;
         }
 
-        // The Newest Memory Counts, An Edit Folds Repeats Into It
         if (
             memories[^1]["Influences"] is JArray followersInfluences
             && !HasDifferencesInMemories(followersInfluences, influences)
@@ -467,7 +456,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
         List<Influence> newInfluences
     )
     {
-        // A Repeated Type Counts Once, As The Page Loaded It
         var existingByType = (existingInfluences.ToObject<List<Influence>>() ?? [])
             .DistinctBy(influence => influence.TypeId)
             .ToDictionary(influence => influence.TypeId);
@@ -482,7 +470,6 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
 
     public bool CreateFollower(int typeId, HashSet<int> itemIds, Outfit? outfit, Position pos)
     {
-        // A Step Beside The Player And A Little Above
         if (
             saveDataWrapper.GetJsonBasedToken(Constants.JsonKeys.VailWorldSim)
                 is not { } vailWorldSim

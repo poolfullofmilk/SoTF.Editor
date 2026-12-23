@@ -18,7 +18,6 @@ public partial class MainLayout : IDisposable
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
-    // Savegames, Then You, Then The World, Then The Game Itself
     private static readonly PageLink[][] s_pageGroups =
     [
         [new("/", "Savegames", Icons.Material.Rounded.Folder, false)],
@@ -74,19 +73,16 @@ public partial class MainLayout : IDisposable
 
     private bool IsClientSave => MainViewModel.SelectedSavegame?.IsMultiPlayerClient() == true;
 
-    // Only A Page With Unsaved Edits It Can Take Back
     private bool CanRevert(PageLink link)
     {
         return MainViewModel.HasChanges(link.Href);
     }
 
-    // A Client Save Holds Only The Player, World Pages Shut
     private bool IsDisabled(PageLink link)
     {
         return (link.NeedsSavegame && !HasSavegame) || (link.NeedsWorld && IsClientSave);
     }
 
-    // The Dot Leads From Help Down To Check For Updates
     private string? UpdateDotClass => _availableUpdate is null ? null : "update-dot";
 
     protected override void OnInitialized()
@@ -124,7 +120,6 @@ public partial class MainLayout : IDisposable
             var token = _watching.Token;
             _ = Task.Run(() => Polling.EveryTwoSecondsAsync(() => WatchAsync(token), token));
 
-            // Screen Readers And Spelling Follow The Picked Language
             await JavaScript.InvokeVoidAsync("sotfShell.setLanguage", AppText.Culture.Name);
             await CheckForUpdatesAsync(false);
         }
@@ -152,7 +147,6 @@ public partial class MainLayout : IDisposable
             StateHasChanged();
         }
 
-        // The Game Writes Several Files, Wait Until They Settle
         var hasSettled = stamps == _seenStamps;
         _seenStamps = stamps;
         if (
@@ -206,10 +200,8 @@ public partial class MainLayout : IDisposable
             return;
         }
 
-        // The Outside Change Check Can Fail, Edits Stay Either Way
         try
         {
-            // Files As When Asked, Checked Again At The Write
             var stamps = savegame.SavegameStore.Stamps();
             if (
                 savegame.SavegameStore.HasChanged(stamps)
@@ -222,7 +214,6 @@ public partial class MainLayout : IDisposable
                 return;
             }
 
-            // Answers Count Only For The Savegame They Were Asked About
             if (
                 await ConfirmSaveAsync() is not { } changes
                 || MainViewModel.SelectedSavegame != savegame
@@ -251,7 +242,6 @@ public partial class MainLayout : IDisposable
 
     private async Task<Dictionary<string, List<Change>>?> ConfirmSaveAsync()
     {
-        // No Page Marked Saves Straight Away, The Store Decides
         var changedPages = s_pages.Where(page => MainViewModel.HasChanges(page.Href)).ToList();
         if (changedPages.Count == 0)
         {
@@ -303,7 +293,6 @@ public partial class MainLayout : IDisposable
 
     private async Task RestoreFromCardAsync(Savegame savegame)
     {
-        // A Card's Backups Belong To Its Savegame, It Opens First
         if (MainViewModel.SelectedSavegame?.FullPath != savegame.FullPath)
         {
             if (!await DialogService.ConfirmDiscardAsync(MainViewModel))
@@ -311,7 +300,6 @@ public partial class MainLayout : IDisposable
                 return;
             }
 
-            // A Savegame Too Damaged To Open Can Still Be Restored
             await TryBusyAsync(
                 savegame,
                 () => MainViewModel.SelectSavegame(savegame),
@@ -324,7 +312,6 @@ public partial class MainLayout : IDisposable
 
     private async Task RevertPageAsync(PageLink page)
     {
-        // The Save Dialog's List, For That Page Only
         var dialog = await DialogService.ShowAsync<SaveChangesDialog>(
             (string?)null,
             new DialogParameters<SaveChangesDialog>
@@ -360,7 +347,6 @@ public partial class MainLayout : IDisposable
         }
         catch (Exception exception)
         {
-            // A Half Loaded Savegame Is Closed, Its Backups Stay Reachable
             s_logger.Error(exception, "Failed To Load Savegame");
             MainViewModel.SelectSavegame(null);
             Snackbar.Add(AppText.Get(failureKey), Severity.Error, options =>
@@ -380,7 +366,6 @@ public partial class MainLayout : IDisposable
 
     private async Task RunBusyAsync(Action work)
     {
-        // The Overlay Shows Before The Work Holds The Thread
         _isBusy = true;
         StateHasChanged();
         await Task.Yield();
@@ -501,7 +486,6 @@ public partial class MainLayout : IDisposable
 
         if (latest.Version > AppInfo.Version)
         {
-            // The Badge Stays After The Dialog Is Dismissed
             _availableUpdate = latest;
             StateHasChanged();
             await UpdateDialog.ShowAsync(DialogService, latest);

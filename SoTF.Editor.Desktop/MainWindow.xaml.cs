@@ -15,10 +15,8 @@ public partial class MainWindow : Window
 
     private readonly MainViewModel _mainViewModel;
 
-    // Windows Shutting Down Or An Update Restarting
     public bool ClosesWithoutAsking { get; set; }
 
-    // A Download In Flight Keeps The Window Open
     public bool IsUpdating { get; set; }
 
     public MainWindow(IServiceProvider services, MainViewModel mainViewModel)
@@ -34,13 +32,11 @@ public partial class MainWindow : Window
 
     private void ConfirmClose(object? sender, CancelEventArgs eventArgs)
     {
-        // Windows Shutting Down Is Never Held Up
         if (ClosesWithoutAsking)
         {
             return;
         }
 
-        // The Update Closes The Window Itself Once Downloaded
         if (IsUpdating)
         {
             eventArgs.Cancel = true;
@@ -61,7 +57,6 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            // A Failed Check Asks Anyway, Edits Are Never Dropped Unasked
             s_logger.Error(exception, "Failed To Check For Unsaved Changes");
             hasUnsavedChanges = true;
         }
@@ -89,13 +84,10 @@ public partial class MainWindow : Window
 
     private void SetUpBrowser(CoreWebView2 browser)
     {
-        // Page Background Before The First Paint, No White Flash
         WebView.WebView.DefaultBackgroundColor = System.Drawing.Color.FromArgb(0x20, 0x20, 0x20);
 
-        // Browser Keys Like F5 And Ctrl P Stay Off
         browser.Settings.AreBrowserAcceleratorKeysEnabled = false;
 
-        // Ctrl Wheel And Touchpad Pinch Never Resize The Whole App
         browser.Settings.IsZoomControlEnabled = false;
         browser.Settings.IsPinchZoomEnabled = false;
 
@@ -112,13 +104,11 @@ public partial class MainWindow : Window
         CoreWebView2WebResourceRequestedEventArgs eventArgs
     )
     {
-        // Requests For Other Hosts Belong To Blazor Or The Web
         if (LocalFiles.PathOf(eventArgs.Request.Uri) is not { } path)
         {
             return;
         }
 
-        // Serve Only Savegame Thumbnails
         var contentType = Path.GetExtension(path).ToLowerInvariant() switch
         {
             ".png" => "image/png",
@@ -152,14 +142,12 @@ public partial class MainWindow : Window
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            // A Thumbnail Mid Write Shows The Placeholder
             return null;
         }
     }
 
     private void OpenDroppedSavegame(CoreWebView2WebMessageReceivedEventArgs eventArgs)
     {
-        // Blazor Shares This Channel, Its Own Messages Pass Untouched
         if (
             eventArgs.TryGetWebMessageAsString() != DropMessage
             || eventArgs.AdditionalObjects.OfType<CoreWebView2File>().FirstOrDefault()?.Path
@@ -169,7 +157,6 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Only A Folder Holding Save Data Opens
         var directory = Directory.Exists(path) ? path : Path.GetDirectoryName(path);
         if (
             directory == null

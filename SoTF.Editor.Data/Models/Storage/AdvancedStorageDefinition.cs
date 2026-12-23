@@ -18,7 +18,6 @@ public sealed class AdvancedStorageSlotDefinition(
 {
     public Dictionary<int, int> RestrictedItems { get; } = restrictedItems;
 
-    // Each Item's Place In The Slot's Saved Order
     public Dictionary<int, int> SlotOrder { get; } =
         slotOrder.Index().ToDictionary(entry => entry.Item, entry => entry.Index);
 }

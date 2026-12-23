@@ -31,14 +31,12 @@ public sealed class StorageSaveDataModuleConverter : JsonConverter<BaseStorageMo
             return null;
         }
 
-        // Throws When The Current Token Is Not An Object
         var moduleToken = JObject.Load(reader);
         if (moduleToken["ModuleId"]?.Value<int>() is not { } moduleId)
         {
             return new GenericModule(-1, moduleToken);
         }
 
-        // Missing Fields Are Zero, The Game Leaves Them Out
         BaseStorageModule instance = moduleId switch
         {
             1 => new SourceActorStorageModule(0),

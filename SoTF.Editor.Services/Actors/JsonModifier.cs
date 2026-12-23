@@ -16,7 +16,6 @@ public static class JsonModifier
             return false;
         }
 
-        // The Game Leaves Out Zero, Missing Reads As Zero
         if (!comparator(token[key]?.Value<float>() ?? 0f))
         {
             return false;
@@ -33,7 +32,6 @@ public static class JsonModifier
 
     public static bool RemoveByUniqueId(JToken? entries, HashSet<int> uniqueIds)
     {
-        // Every Match Goes, The Game Can Repeat A Memory
         var removed = (entries ?? Enumerable.Empty<JToken>())
             .Where(entry => UniqueIdOf(entry) is { } uniqueId && uniqueIds.Contains(uniqueId))
             .ToList();
@@ -58,7 +56,6 @@ public static class JsonModifier
             return;
         }
 
-        // Owned Entries Go Back, Others Keep Their Edits And Tokens
         var byKey = currentArray
             .Where(entry => keyOf?.Invoke(entry) != null)
             .GroupBy(entry => keyOf!(entry)!.Value)
@@ -104,7 +101,6 @@ public static class JsonModifier
             }
         }
 
-        // New Entries Not Owned Stay At The End
         merged.AddRange(currentArray.Where(entry => !owned(entry) && !used.Contains(entry)));
         if (merged.SequenceEqual(currentArray, ReferenceEqualityComparer.Instance))
         {

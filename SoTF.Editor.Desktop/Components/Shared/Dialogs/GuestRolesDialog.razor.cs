@@ -18,7 +18,6 @@ public partial class GuestRolesDialog
     [Inject]
     public required ISnackbar Snackbar { get; set; }
 
-    // Weakest To Strongest, Banned Last
     private static readonly GuestRole[] s_roles =
     [
         GuestRole.Guest,

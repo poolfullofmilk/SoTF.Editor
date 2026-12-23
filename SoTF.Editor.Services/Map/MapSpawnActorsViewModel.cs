@@ -18,7 +18,6 @@ public sealed class MapSpawnActorsViewModel
         List<ActorType> allActorTypes
     )
     {
-        // Minus One Means No Family, Inserted Into Our Own Copy
         AllFamilyIds = [-1, .. allFamilyIds];
         AllActorTypes = destination.IsUnderground
             ? [.. allActorTypes.Where(actorType => !actorType.IsFollower())]
