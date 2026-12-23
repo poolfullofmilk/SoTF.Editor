@@ -156,6 +156,17 @@
     padding: var(--page-top) var(--page-gutter) var(--page-bottom) !important;
 }
 
+.page-gutter > * > section > *,
+.mud-tab-panel-active > * {
+    animation: fade-in 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
 .page-fill,
 .mud-tabs:has(.mud-tab-panel-active > .fill) {
     height: calc(100vh - var(--page-top) - var(--page-bottom));
@@ -439,12 +450,6 @@ mark {
 @keyframes slow-pulse {
     50% {
         opacity: 0.35;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .season-day.today {
-        animation: none;
     }
 }
 
@@ -1059,20 +1064,6 @@ html, body {
         stroke: var(--mud-palette-info);
         stroke-dasharray: calc(8px / var(--map-zoom, 1)) calc(6px / var(--map-zoom, 1));
     }
-
-@media (prefers-reduced-motion: reduce) {
-    .map-ring,
-    .map-zipline-pick,
-    .map-heading-pulse {
-        animation: none;
-    }
-
-    .map-poi,
-    .map-ring,
-    .map-cluster {
-        transition: none;
-    }
-}
 
 .map-overlay {
     background-color: color-mix(in srgb, var(--mud-palette-surface) var(--glass-opacity), transparent) !important;
