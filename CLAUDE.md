@@ -1,6 +1,6 @@
 # SoTF Editor
 
-A savegame editor for Sons of the Forest. A WPF window hosts a `BlazorWebView` whose whole UI is MudBlazor, laid out like `WiFiWatch`. It reads a savegame folder, lets people edit it page by page, and writes back only what changed, after a verified copy of the whole savegame.
+A savegame editor for Sons of the Forest. A WPF window hosts a `BlazorWebView` whose whole UI is MudBlazor. It reads a savegame folder, lets people edit it page by page, and writes back only what changed, after a verified copy of the whole savegame.
 
 | Project | Holds |
 |---|---|
