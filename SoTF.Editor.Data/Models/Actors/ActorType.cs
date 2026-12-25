@@ -1,4 +1,5 @@
 using SoTF.Editor.Data.Helpers;
+using SoTF.Editor.Data.Models.Map;
 using SoTF.Editor.Data.Resources;
 
 namespace SoTF.Editor.Data.Models.Actors;
@@ -11,12 +12,12 @@ public sealed record ActorType(
     string? Icon = null
 )
 {
-    public string IconPath =>
-        Icon != null ? $"images/actors/icons/{Icon}" : "images/icons/question-mark.svg";
+    public string IconPath => Icon != null ? $"images/actors/icons/{Icon}" : BasePoi.DefaultIcon;
 
-    public string Name => Id == -1 ? "???" : GameNames.Get(TextKeys.ActorType(Id));
+    public string Name => GameNames.Get(TextKeys.ActorType(Id), "Unknown", Id);
 
-    public string PrintableClassification => AppText.Get(TextKeys.Classification(Classification));
+    public string PrintableClassification =>
+        AppText.Get(TextKeys.Classification(Classification), AppText.Get("Unknown"));
 
     public string PrintableGender => Gender == null ? "-" : AppText.Get(TextKeys.Gender(Gender));
 
@@ -24,17 +25,7 @@ public sealed record ActorType(
 
     public bool Equals(ActorType? other)
     {
-        if (other is null)
-        {
-            return false;
-        }
-
-        if (ReferenceEquals(this, other))
-        {
-            return true;
-        }
-
-        return Id == other.Id;
+        return other is not null && Id == other.Id;
     }
 
     public override int GetHashCode()
@@ -42,8 +33,8 @@ public sealed record ActorType(
         return Id;
     }
 
-    public bool IsFollower()
+    public static bool IsFollower(int? typeId)
     {
-        return Id is Constants.Actors.KelvinTypeId or Constants.Actors.VirginiaTypeId;
+        return typeId is Constants.Actors.KelvinTypeId or Constants.Actors.VirginiaTypeId;
     }
 }

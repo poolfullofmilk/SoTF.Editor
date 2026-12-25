@@ -10,7 +10,7 @@ using SoTF.Editor.Services.Map;
 
 namespace SoTF.Editor.Desktop.Components.Pages;
 
-public partial class Map : EditorPageBase
+public sealed partial class Map : EditorPageBase
 {
     private const string MapBackground = "#6186be";
 
@@ -96,10 +96,11 @@ public partial class Map : EditorPageBase
     {
         if (
             await JavaScript.InvokeAsync<float[]?>("sotfMap.toMap", args.ClientX, args.ClientY)
-            is [var left, var top, var zoom]
+                is [var left, var top, var zoom]
+            && !MapViewModel.Click(left, top, zoom, args.Button == 2)
         )
         {
-            MapViewModel.Click(left, top, zoom, args.Button == 2);
+            Snackbar.Add(AppText.Get("NothingToChange"), Severity.Info);
         }
     }
 

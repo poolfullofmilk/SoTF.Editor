@@ -4,7 +4,6 @@ using Microsoft.Win32;
 using MudBlazor;
 using NLog;
 using SoTF.Editor.Data.Helpers;
-using SoTF.Editor.Data.Resources;
 using SoTF.Editor.Data.ViewModels;
 using SoTF.Editor.Desktop.Components.Shared.Common;
 using SoTF.Editor.Desktop.Components.Shared.Dialogs;
@@ -14,7 +13,7 @@ using SoTF.Editor.Services.Settings;
 
 namespace SoTF.Editor.Desktop.Components.Pages;
 
-public partial class Home : EditorPageBase
+public sealed partial class Home : EditorPageBase
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
@@ -152,11 +151,11 @@ public partial class Home : EditorPageBase
         return $"{AppText.Format("SavegameStrength", summary.StrengthLevel)} · {AppText.Format("SavegameItems", summary.ItemCount)}";
     }
 
-    private async Task OpenAsync(Savegame savegame)
+    private async Task RequestAsync(Savegame savegame, Action<Savegame> request)
     {
         if (SavegameManager.Load(savegame.FullPath) is { } fresh)
         {
-            MainViewModel.RequestOpen(fresh);
+            request(fresh);
             return;
         }
 
@@ -183,14 +182,6 @@ public partial class Home : EditorPageBase
         if (_duplicateMenu is not null)
         {
             await _duplicateMenu.OpenMenuAsync(args);
-        }
-    }
-
-    private void RestoreFromCard(Savegame savegame)
-    {
-        if (SavegameManager.Load(savegame.FullPath) is { } fresh)
-        {
-            MainViewModel.RequestRestore(fresh);
         }
     }
 
@@ -244,7 +235,7 @@ public partial class Home : EditorPageBase
         var isOpen = IsOpen(savegame);
         if (
             isOpen && !await DialogService.ConfirmDiscardAsync(MainViewModel)
-            || !await ConfirmAsync("DeleteCopy", "DeleteCopyText")
+            || !await ConfirmAsync("DeleteCopy", "DeleteCopyText", true)
         )
         {
             return;

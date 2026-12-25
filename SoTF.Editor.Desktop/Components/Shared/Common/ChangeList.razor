@@ -74,7 +74,7 @@
                     <MudSpacer />
                     <MudText Typo="Typo.caption"
                              Class="mud-text-secondary">
-                        @count
+                        @count.ToString("N0")
                     </MudText>
                 }
             </MudStack>
@@ -86,7 +86,7 @@
                      Underline="Underline.Always"
                      Class="change-more align-self-start"
                      OnClick="ShowAllAsync">
-                @AppText.Format("AndMore", Hidden)
+                @AppText.Format("AndMore", Hidden.ToString("N0"))
             </MudLink>
         }
     </MudStack>

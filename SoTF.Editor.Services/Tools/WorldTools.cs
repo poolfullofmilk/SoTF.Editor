@@ -71,7 +71,7 @@ public static class WorldTools
         destructionData.Clear();
         saveDataWrapper.MarkAsModified(Constants.JsonKeys.StructureDestruction);
 
-        return AppText.Format("StructureDamageRepaired", entryCount);
+        return AppText.Format("StructureDamageRepaired", entryCount.ToString("N0"));
     }
 
     public const float PrinterResin = 1000;
@@ -196,17 +196,27 @@ public static class WorldTools
         return filled == 0 ? AppText.Get("PrintersFull") : AppText.Format("PrintersFilled", filled);
     }
 
+    private const float FreshFuel = 300;
+    private const float EternalDrainRateLimit = 0.001f;
+
     public static string EternalFires(Savegame? savegame)
     {
-        return ChangeFires(savegame, 65535f, 0.00001f);
+        return ChangeFires(savegame, (_, _) => (65535f, 0.00001f));
     }
 
     public static string ResetFires(Savegame? savegame)
     {
-        return ChangeFires(savegame, 300f, 1.0f);
+        return ChangeFires(savegame, (fuel, drainRate) =>
+            drainRate < EternalDrainRateLimit
+                ? (FreshFuel, 1.0f)
+                : (Math.Max(fuel, FreshFuel), drainRate)
+        );
     }
 
-    private static string ChangeFires(Savegame? savegame, float fuel, float fuelDrainRate)
+    private static string ChangeFires(
+        Savegame? savegame,
+        Func<float, float, (float Fuel, float DrainRate)> change
+    )
     {
         if (
             savegame is not { } selectedSavegame
@@ -229,14 +239,18 @@ public static class WorldTools
         {
             countFound++;
 
+            var (fuel, drainRate) = change(
+                fire["Fuel"]?.Value<float>() ?? 0f,
+                fire["FuelDrainRate"]?.Value<float>() ?? 0f
+            );
             var wasChanged = fire["IsLit"]?.Value<bool>() != true;
             fire["IsLit"] = true;
             wasChanged |= JsonModifier.CompareAndModify(fire, "Fuel", value => value != fuel, fuel);
             wasChanged |= JsonModifier.CompareAndModify(
                 fire,
                 "FuelDrainRate",
-                value => value != fuelDrainRate,
-                fuelDrainRate
+                value => value != drainRate,
+                drainRate
             );
             countChanged += wasChanged ? 1 : 0;
         }

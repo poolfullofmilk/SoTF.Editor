@@ -1,4 +1,3 @@
-using NLog;
 using SoTF.Editor.Data.Models.SaveData.Storage;
 using SoTF.Editor.Data.Models.SaveData.Storage.Module;
 
@@ -7,15 +6,14 @@ namespace SoTF.Editor.Data.Models.Storage;
 public class BaseStorage : IStorage
 {
     private readonly int _index;
-    private readonly Logger _logger = LogManager.GetCurrentClassLogger();
+    private readonly ItemList _items;
 
     protected readonly StorageDefinition Definition;
-
-    public Position? Pos { get; set; }
 
     public BaseStorage(StorageDefinition definition, ItemList itemList, int index)
     {
         Definition = definition;
+        _items = itemList;
         _index = index;
         SupportedItems = SupportedItemsOf(itemList, definition);
 
@@ -24,6 +22,8 @@ public class BaseStorage : IStorage
             Slots.Add(new StorageSlot());
         }
     }
+
+    public Position? Pos { get; init; }
 
     public List<StorageSlot> Slots { get; } = [];
 
@@ -35,131 +35,73 @@ public class BaseStorage : IStorage
 
     public virtual void SetSaveData(StorageSaveData saveData)
     {
-        var currentSlot = 0;
-
-        Pos = saveData.Pos;
-
-        var supportedItems = SupportedItems;
-
-        foreach (var storageBlock in saveData.Storages)
+        var slotCount = Math.Max(Slots.Count, saveData.Storages.Count);
+        for (var slotNumber = 0; slotNumber < slotCount; slotNumber++)
         {
-            if (currentSlot >= Slots.Count)
+            if (slotNumber == Slots.Count)
             {
                 Slots.Add(new StorageSlot());
             }
 
-            if (storageBlock.ItemBlocks.Count == 0)
+            var storedItems = Slots[slotNumber].StoredItems;
+            storedItems.Clear();
+            if (slotNumber < saveData.Storages.Count)
             {
-                currentSlot++;
-                continue;
+                storedItems.AddRange(saveData.Storages[slotNumber].ItemBlocks.Select(StoredItemOf));
             }
 
-            foreach (var itemBlock in storageBlock.ItemBlocks)
+            if (storedItems.Count == 0)
             {
-                var candidates = supportedItems
-                    .Where(supportedItem => supportedItem.Item.Id == itemBlock.ItemId)
-                    .ToList();
-
-                if (candidates.Count == 0)
-                {
-                    _logger.Warn(
-                        $"Skipped Item {itemBlock.ItemId} Not Supported By {Definition.Name} ({Definition.Id})"
-                    );
-                    continue;
-                }
-
-                ItemWrapper? foundCandidate = null;
-
-                if (candidates.Count == 1 || itemBlock.UniqueItems.Count == 0)
-                {
-                    foundCandidate = candidates[0];
-                }
-                else
-                {
-                    foreach (var candidate in candidates)
-                    {
-                        if (
-                            candidate.FoodSpoilStorageModuleWrapper is not { } moduleWrapper
-                            || !itemBlock.HasModuleEqualTo(moduleWrapper.FoodSpoilStorageModule)
-                        )
-                        {
-                            continue;
-                        }
-
-                        foundCandidate = candidate;
-                        break;
-                    }
-                }
-
-                if (foundCandidate != null)
-                {
-                    var storedItem = new StoredItem(
-                        foundCandidate,
-                        itemBlock.TotalCount,
-                        supportedItems,
-                        Definition.MaxPerSlot,
-                        itemBlock.UniqueItems
-                    );
-
-                    if (currentSlot >= Slots.Count)
-                    {
-                        _logger.Warn(
-                            $"Found Slot {currentSlot} Above Slot Count {Slots.Count} For {Definition.Name} ({Definition.Id})"
-                        );
-                        Slots.Add(new StorageSlot());
-                    }
-
-                    Slots[currentSlot++].StoredItems.Add(storedItem);
-                }
-                else
-                {
-                    _logger.Warn(
-                        $"Skipped Item {itemBlock.ItemId} Without A Slot In {Definition.Name} ({Definition.Id})"
-                    );
-                }
+                storedItems.Add(new StoredItem(null, 0, SupportedItems, Definition.MaxPerSlot));
             }
         }
+    }
 
-        foreach (var storageSlot in Slots.Where(slot => slot.StoredItems.Count == 0))
-        {
-            storageSlot.StoredItems.Add(
-                new StoredItem(null, 0, supportedItems, Definition.MaxPerSlot)
-            );
-        }
+    private StoredItem StoredItemOf(StorageItemBlock itemBlock)
+    {
+        var candidates = SupportedItems.FindAll(supportedItem =>
+            supportedItem.Item.Id == itemBlock.ItemId
+        );
+        var selectedItem =
+            candidates.Count == 1 || itemBlock.UniqueItems.Count == 0
+                ? candidates.FirstOrDefault()
+                : candidates.Find(candidate =>
+                    candidate.FoodSpoilStorageModuleWrapper is { } moduleWrapper
+                    && itemBlock.HasModuleEqualTo(moduleWrapper.FoodSpoilStorageModule)
+                );
+
+        return new StoredItem(
+            selectedItem
+                ?? new ItemWrapper(
+                    _items.GetItemOrUnknown(itemBlock.ItemId),
+                    Definition.MaxPerSlot,
+                    Definition.PreferHolder
+                ),
+            itemBlock.TotalCount,
+            SupportedItems,
+            Definition.MaxPerSlot,
+            itemBlock.UniqueItems
+        );
     }
 
     public virtual StorageSaveData ToStorageSaveData()
     {
-        var storageSaveData = new StorageSaveData { Id = Definition.Id, Storages = [] };
-
-        foreach (var slot in Slots)
+        return new StorageSaveData
         {
-            var storageBlock = new StorageBlock
-            {
-                ItemBlocks = new List<StorageItemBlock>(slot.StoredItems.Count),
-            };
-
-            foreach (var storedItem in slot.StoredItems)
-            {
-                if (storedItem.Count == 0 || storedItem.SelectedItem is not { } item)
+            Id = Definition.Id,
+            Storages =
+            [
+                .. Slots.Select(slot => new StorageBlock
                 {
-                    continue;
-                }
-
-                storageBlock.ItemBlocks.Add(
-                    new StorageItemBlock
-                    {
-                        TotalCount = storedItem.Count,
-                        ItemId = item.Item.Id,
-                        UniqueItems = storedItem.UniqueItemsToSave(),
-                    }
-                );
-            }
-
-            storageSaveData.Storages.Add(storageBlock);
-        }
-
-        return storageSaveData;
+                    ItemBlocks =
+                    [
+                        .. slot
+                            .StoredItems.Select(storedItem => storedItem.ToItemBlock())
+                            .OfType<StorageItemBlock>(),
+                    ],
+                }),
+            ],
+        };
     }
 
     public virtual void SetAllToMax()
@@ -177,8 +119,9 @@ public class BaseStorage : IStorage
 
     public void ApplyFrom(IStorage storage)
     {
-        Slots.Clear();
+        var slotCount = Slots.Count;
         SetSaveData(storage.ToStorageSaveData());
+        Slots.RemoveRange(slotCount, Slots.Count - slotCount);
     }
 
     private static List<ItemWrapper> SupportedItemsOf(
@@ -220,13 +163,18 @@ public class BaseStorage : IStorage
     {
         if (item.FoodSpoilModuleDefinition is { } foodSpoilModule)
         {
+            var sourceActorModule =
+                storageDefinition.Type == StorageType.Food
+                    ? item.SourceActorModuleDefinition?.BuildNewModuleWithDefaults()
+                    : null;
             target.AddRange(
                 from variant in foodSpoilModule.Variants
                 select new ItemWrapper(
                     item,
                     storageDefinition.MaxPerSlot,
                     storageDefinition.PreferHolder,
-                    BuildFoodSpoilStorageModuleWrapper(foodSpoilModule, item.Id, variant)
+                    BuildFoodSpoilStorageModuleWrapper(foodSpoilModule, item.Id, variant),
+                    sourceActorModule
                 )
             );
         }

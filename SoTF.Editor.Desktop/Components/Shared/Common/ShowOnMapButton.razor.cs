@@ -5,7 +5,7 @@ using SoTF.Editor.Services.Map;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class ShowOnMapButton
+public sealed partial class ShowOnMapButton
 {
     [Parameter]
     public Position? Position { get; set; }
@@ -19,7 +19,11 @@ public partial class ShowOnMapButton
     private string? Title =>
         Position is null
             ? null
-            : $"{AppText.Get("ShowOnMap")}: {Formatter.JoinParts(Position.PrintableShort, Position.Area.Name)}";
+            : AppText.Format(
+                "LabelValue",
+                AppText.Get("ShowOnMap"),
+                Formatter.JoinParts(Position.PrintableShort, Position.Area.Name)
+            );
 
     private void Show()
     {

@@ -22,7 +22,7 @@
                     <Tooltip Text="@AppText.Get("ResetToDefault")"
                              Disabled="@MapViewModel.IsAtDefault()"
                              RootClass="d-flex">
-                        <MudIconButton Icon="@Icons.Material.Rounded.RestartAlt"
+                        <MudIconButton Icon="@Icons.Material.Rounded.SettingsBackupRestore"
                                        aria-label="@AppText.Get("ResetToDefault")"
                                        Size="Size.Small"
                                        Disabled="@MapViewModel.IsAtDefault()"
@@ -41,7 +41,7 @@
                                      Dense
                                      AnchorOrigin="Origin.BottomRight"
                                      TransformOrigin="Origin.TopRight">
-                                <MudMenu Label="@($"{AppText.Get("Area")}: {MapViewModel.MapFilter.AreaFilter.Name}")"
+                                <MudMenu Label="@AppText.Format("LabelValue", AppText.Get("Area"), MapViewModel.MapFilter.AreaFilter.Name)"
                                          MaxHeight="400"
                                          Dense>
                                     @foreach (var areaFilter in MapViewModel.MapFilter.AreaFilterTypeValues)
@@ -52,7 +52,7 @@
                                         </MudMenuItem>
                                     }
                                 </MudMenu>
-                                <MudMenu Label="@($"{AppText.Get("Requirements")}: {RequirementsName(MapViewModel.MapFilter.RequirementsFilter)}")"
+                                <MudMenu Label="@AppText.Format("LabelValue", AppText.Get("Requirements"), RequirementsName(MapViewModel.MapFilter.RequirementsFilter))"
                                          Dense>
                                     @foreach (var requirementsFilter in Enum.GetValues<MapFilter.RequirementsFilterType>())
                                     {
@@ -62,7 +62,7 @@
                                         </MudMenuItem>
                                     }
                                 </MudMenu>
-                                <MudMenu Label="@($"{AppText.Get("NearPlayer")}: {NearPlayerName(MapViewModel.MapFilter.NearPlayerMetres)}")"
+                                <MudMenu Label="@AppText.Format("LabelValue", AppText.Get("NearPlayer"), NearPlayerName(MapViewModel.MapFilter.NearPlayerMetres))"
                                          Dense>
                                     @foreach (var metres in MapFilter.NearPlayerChoices)
                                     {
@@ -94,8 +94,7 @@
                                          Value="StateOf(MapViewModel.AllGroups())"
                                          ValueChanged="ToggleAll"
                                          TriState
-                                         Color="Color.Info"
-                                         Dense />
+                                         AriaLabel="@AppText.Get("SelectAll")" />
                     </Tooltip>
                 </MudStack>
 
@@ -118,7 +117,7 @@
                             <MudSpacer />
                             <MudText Typo="Typo.body2"
                                      Class="mud-text-secondary">
-                                @results.Count
+                                @results.Count.ToString("N0")
                             </MudText>
                         </MudStack>
                         <MudElement HtmlTag="div"
@@ -161,7 +160,7 @@
                             {
                                 <MudText Typo="Typo.caption"
                                          Class="mud-text-secondary px-4 py-2">
-                                    @AppText.Format("AndMore", results.Count - MaxResults)
+                                    @AppText.Format("AndMore", (results.Count - MaxResults).ToString("N0"))
                                 </MudText>
                             }
                         </MudElement>
@@ -181,8 +180,7 @@
                                                      Value="StateOf(collection.PoiGroups)"
                                                      ValueChanged="() => SetEnabled(collection, StateOf(collection.PoiGroups) != true)"
                                                      TriState
-                                                     Color="Color.Info"
-                                                     Dense />
+                                                     AriaLabel="@collection.Title" />
                                     <MudElement HtmlTag="div"
                                                 Class="list-row rounded-inner d-flex align-center align-self-stretch gap-1 flex-grow-1 px-1"
                                                 role="button"
@@ -198,7 +196,7 @@
                                         </MudText>
                                         <MudText Typo="Typo.body2"
                                                  Class="mud-text-secondary">
-                                            @collection.Count
+                                            @collection.Count.ToString("N0")
                                         </MudText>
                                     </MudElement>
                                 </MudStack>
@@ -211,9 +209,7 @@
                                           Class="@RowClass(poiGroup, grouper)">
                                     <RoundedCheckBox T="bool"
                                                      Value="poiGroup.Enabled"
-                                                     ValueChanged="value => SetEnabled(poiGroup, value)"
-                                                     Color="Color.Info"
-                                                     Dense>
+                                                     ValueChanged="value => SetEnabled(poiGroup, value)">
                                         <MudStack Row
                                                   AlignItems="AlignItems.Center"
                                                   Spacing="2">
@@ -227,7 +223,7 @@
                                     <MudSpacer />
                                     <MudText Typo="Typo.body2"
                                              Class="mud-text-secondary pr-1">
-                                        @poiGroup.Count
+                                        @poiGroup.Count.ToString("N0")
                                     </MudText>
                                 </MudStack>
                             }
@@ -258,7 +254,8 @@
                                 Class="map-clusters" />
                     @if (MapViewModel.SelectedPoi is ZipPointPoi { Parent: { Visible: true } zipline })
                     {
-                        <svg class="map-zipline map-zipline-pick"
+                        <svg @key="zipline"
+                             class="map-zipline map-zipline-pick"
                              viewBox="0 0 4096 4096">
                             <line x1="@MapPoints.Pixel(zipline.PointA.MapLeft)"
                                   y1="@MapPoints.Pixel(zipline.PointA.MapTop)"
@@ -277,7 +274,8 @@
                                  alt="@anchor.Title"
                                  class="map-poi map-picked"
                                  style="@MapPoints.PoiStyle(anchor.MapLeft, anchor.MapTop, anchor.IconSize, PickedZIndex)" />
-                            <span class="map-ring"
+                            <span @key="anchor"
+                                  class="map-ring"
                                   style="@MapPoints.RingStyle(anchor.MapLeft, anchor.MapTop, anchor.IconSize, PickedZIndex)" />
                         }
                     }
@@ -294,7 +292,8 @@
                              alt="@picked.Title"
                              class="map-poi map-picked"
                              style="@MapPoints.PoiStyle(picked.MapLeft, picked.MapTop, picked.IconSize, PickedZIndex)" />
-                        <span class="@(picked is PlayerPoi ? "map-ring round" : "map-ring")"
+                        <span @key="picked"
+                              class="@(picked is PlayerPoi ? "map-ring round" : "map-ring")"
                               style="@MapPoints.RingStyle(picked.MapLeft, picked.MapTop, picked.IconSize, PickedZIndex)" />
                     }
                     @if (MapViewModel.PickLineStart is { } pickStart)
@@ -320,18 +319,26 @@
             <MudStack Spacing="2"
                       Class="absolute ma-4"
                       Style="top:0;left:0">
-                <MudIconButton Icon="@Icons.Material.Rounded.Add"
-                               aria-label="@AppText.Get("ZoomIn")"
-                               Variant="Variant.Filled"
-                               Size="Size.Small"
-                               Class="map-overlay"
-                               OnClick="() => ZoomAsync(1.25)" />
-                <MudIconButton Icon="@Icons.Material.Rounded.Remove"
-                               aria-label="@AppText.Get("ZoomOut")"
-                               Variant="Variant.Filled"
-                               Size="Size.Small"
-                               Class="map-overlay"
-                               OnClick="() => ZoomAsync(1 / 1.25)" />
+                <Tooltip Text="@AppText.Get("ZoomIn")"
+                         Placement="Placement.Right"
+                         RootClass="d-flex">
+                    <MudIconButton Icon="@Icons.Material.Rounded.Add"
+                                   aria-label="@AppText.Get("ZoomIn")"
+                                   Variant="Variant.Filled"
+                                   Size="Size.Small"
+                                   Class="map-overlay"
+                                   OnClick="() => ZoomAsync(1.25)" />
+                </Tooltip>
+                <Tooltip Text="@AppText.Get("ZoomOut")"
+                         Placement="Placement.Right"
+                         RootClass="d-flex">
+                    <MudIconButton Icon="@Icons.Material.Rounded.Remove"
+                                   aria-label="@AppText.Get("ZoomOut")"
+                                   Variant="Variant.Filled"
+                                   Size="Size.Small"
+                                   Class="map-overlay"
+                                   OnClick="() => ZoomAsync(1 / 1.25)" />
+                </Tooltip>
                 <Tooltip Text="@AppText.Get("CenterMap")"
                          Placement="Placement.Right"
                          RootClass="d-flex">
@@ -375,10 +382,13 @@
                                     @AppText.Format("PointsHere", MapViewModel.StackedPois.Count)
                                 </MudText>
                                 <MudSpacer />
-                                <MudIconButton Icon="@Icons.Material.Rounded.Close"
-                                               aria-label="@AppText.Get("Close")"
-                                               Size="Size.Small"
-                                               OnClick="() => MapViewModel.SelectPoi(null)" />
+                                <Tooltip Text="@AppText.Get("Close")"
+                                         RootClass="d-flex">
+                                    <MudIconButton Icon="@Icons.Material.Rounded.Close"
+                                                   aria-label="@AppText.Get("Close")"
+                                                   Size="Size.Small"
+                                                   OnClick="() => MapViewModel.SelectPoi(null)" />
+                                </Tooltip>
                             </MudStack>
                             <MudStack Spacing="0">
                                 @foreach (var poi in MapViewModel.StackedPois.Take(MaxStackRows))

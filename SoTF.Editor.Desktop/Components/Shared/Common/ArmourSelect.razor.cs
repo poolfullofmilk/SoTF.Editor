@@ -3,7 +3,7 @@ using SoTF.Editor.Data.Models;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class ArmourSelect
+public sealed partial class ArmourSelect
 {
     [Parameter]
     public Item? Value { get; set; }

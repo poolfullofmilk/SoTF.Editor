@@ -32,8 +32,7 @@
                                 <MudItem xs="12"
                                          sm="6"
                                          md="4"
-                                         lg="2"
-                                         Class="d-flex">
+                                         Class="d-flex mode-item">
                                     <MudPaper Elevation="4"
                                               Class="@ModeClass(mode)"
                                               role="button"
@@ -185,7 +184,6 @@
             <MudStack Row
                       Spacing="6"
                       Class="fill">
-
                 <MudElement HtmlTag="div"
                             Class="main-panel fill-column">
                     <Header Title="@AppText.Get("GameState")"
@@ -309,17 +307,13 @@
                                     </MudTd>
                                 </RowTemplate>
                                 <NoRecordsContent>
-                                    <MudText Typo="Typo.body2"
-                                             Class="mud-text-secondary">
-                                        @AppText.Get("NothingFound")
-                                    </MudText>
+                                    <NoRecords />
                                 </NoRecordsContent>
 
                             </MudTable>
                         </MudPaper>
                     </Header>
                 </MudElement>
-
             </MudStack>
         </MudTabPanel>
 

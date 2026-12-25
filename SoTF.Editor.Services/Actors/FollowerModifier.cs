@@ -21,22 +21,21 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
             return false;
         }
 
-        var actorsByUniqueId = (vailWorldSim["Actors"] ?? Enumerable.Empty<JToken>())
-            .Where(actor =>
-                actor["TypeId"]?.Value<int>() == typeId && actor["UniqueId"]?.Value<int>() != null
-            )
-            .DistinctBy(actor => actor["UniqueId"]!.Value<int>())
-            .ToDictionary(actor => actor["UniqueId"]!.Value<int>());
+        List<JToken> copies =
+        [
+            .. (vailWorldSim["Actors"] ?? Enumerable.Empty<JToken>()).Where(actor =>
+                actor["TypeId"]?.Value<int>() == typeId && JsonModifier.UniqueIdOf(actor) != null
+            ),
+        ];
+        var revived = copies
+            .Where(actor => FollowerState.CanRevive(actor["State"]?.Value<int>()))
+            .DistinctBy(JsonModifier.UniqueIdOf)
+            .ToDictionary(actor => JsonModifier.UniqueIdOf(actor)!.Value);
 
-        var vailWorldSimChanged = false;
-        foreach (var (uniqueId, actor) in actorsByUniqueId)
+        var vailWorldSimChanged = revived.Count > 0;
+        foreach (var (uniqueId, actor) in revived)
         {
-            if (actor["State"] is { } state && state.Value<int>() != StateAlive)
-            {
-                state.Replace(StateAlive);
-                vailWorldSimChanged = true;
-            }
-
+            actor["State"] = StateAlive;
             if (actor["Stats"] is { } stats)
             {
                 foreach (
@@ -71,28 +70,33 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
         vailWorldSimChanged |= ResetPlayerKillStatsForType(typeId, vailWorldSim);
 
         if (
-            actorsByUniqueId.Count == 0
+            copies.Count == 0
             && pos is not null
             && ActorCreator.CreateFollower(typeId, vailWorldSim, pos) is (var newId, var newActor)
         )
         {
-            actorsByUniqueId.Add(newId, newActor);
+            revived.Add(newId, newActor);
             AddInfluencesForNewFollower(vailWorldSim, newId);
             vailWorldSimChanged = true;
         }
 
         var npcItemInstancesChanged = false;
-        foreach (var (uniqueId, actor) in actorsByUniqueId)
+        foreach (var (uniqueId, actor) in revived)
         {
-            vailWorldSimChanged |= EquipItemsInActor(actor, itemIds);
-            npcItemInstancesChanged |= EquipItemsInNpcItemInstances(uniqueId, itemIds);
+            var equippedBefore = EquippedItemsOf(actor);
+            vailWorldSimChanged |= EquipItemsInActor(actor, itemIds, equippedBefore);
+            npcItemInstancesChanged |= EquipItemsInNpcItemInstances(
+                uniqueId,
+                itemIds,
+                equippedBefore
+            );
             vailWorldSimChanged |= EquipOutfit(actor, outfit);
         }
 
         return MarkModified(vailWorldSimChanged, npcItemInstancesChanged);
     }
 
-    public bool Remove(int uniqueId)
+    public void Remove(int uniqueId)
     {
         if (
             saveDataWrapper.GetJsonBasedToken(Constants.JsonKeys.VailWorldSim)
@@ -100,15 +104,11 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
             || !JsonModifier.RemoveByUniqueId(vailWorldSim["Actors"], [uniqueId])
         )
         {
-            return false;
+            return;
         }
 
-        JsonModifier.RemoveByUniqueId(vailWorldSim["InfluenceMemory"], [uniqueId]);
-        var npcItemInstancesChanged = JsonModifier.RemoveByUniqueId(
-            saveDataWrapper.GetJsonBasedToken(Constants.JsonKeys.NpcItemInstances)?["ActorItems"],
-            [uniqueId]
-        );
-        return MarkModified(true, npcItemInstancesChanged);
+        ActorModifier.Forget(saveDataWrapper, vailWorldSim, [uniqueId]);
+        saveDataWrapper.MarkAsModified(Constants.JsonKeys.VailWorldSim);
     }
 
     private bool MarkModified(bool vailWorldSimChanged, bool npcItemInstancesChanged)
@@ -166,9 +166,18 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
         );
     }
 
-    private static bool EquipItemsInActor(JToken actor, HashSet<int> itemIds)
+    private static HashSet<int> EquippedItemsOf(JToken actor)
     {
-        if (itemIds.SetEquals(actor["EquippedItems"]?.ToObject<HashSet<int>>() ?? []))
+        return actor["EquippedItems"]?.ToObject<HashSet<int>>() ?? [];
+    }
+
+    private static bool EquipItemsInActor(
+        JToken actor,
+        HashSet<int> itemIds,
+        HashSet<int> equippedBefore
+    )
+    {
+        if (itemIds.SetEquals(equippedBefore))
         {
             return false;
         }
@@ -177,7 +186,11 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
         return true;
     }
 
-    private bool EquipItemsInNpcItemInstances(int uniqueId, HashSet<int> itemIds)
+    private bool EquipItemsInNpcItemInstances(
+        int uniqueId,
+        HashSet<int> itemIds,
+        HashSet<int> equippedBefore
+    )
     {
         if (
             saveDataWrapper.GetJsonBasedToken(Constants.JsonKeys.NpcItemInstances)
@@ -197,7 +210,7 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
         var actorItems = npcItemInstances["ActorItems"]!;
         var actorItemsForActor = actorItems
             .Children()
-            .FirstOrDefault(token => token["UniqueId"]?.Value<int>() == uniqueId);
+            .FirstOrDefault(token => JsonModifier.UniqueIdOf(token) == uniqueId);
         if (actorItemsForActor is null)
         {
             actorItemsForActor = new JObject
@@ -218,30 +231,30 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
             return hasChanges;
         }
 
-        foreach (
-            var itemBlock in itemBlocks
-                .Where(token =>
-                    token["ItemId"]?.Value<int>() is { } itemId && !itemIds.Contains(itemId)
-                )
-                .ToList()
-        )
-        {
-            itemBlock.Remove();
-            hasChanges = true;
-        }
-
         var itemIdsExisting = new HashSet<int>();
-        foreach (var itemBlock in itemBlocks)
+        foreach (var itemBlock in itemBlocks.ToList())
         {
+            if (itemBlock["ItemId"]?.Value<int>() is not { } itemId)
+            {
+                continue;
+            }
+
+            if (!itemIds.Contains(itemId))
+            {
+                if (equippedBefore.Contains(itemId))
+                {
+                    itemBlock.Remove();
+                    hasChanges = true;
+                }
+
+                continue;
+            }
+
+            itemIdsExisting.Add(itemId);
             if (itemBlock["TotalCount"] is { } totalCountToken && totalCountToken.Value<int>() < 1)
             {
                 totalCountToken.Replace(1);
                 hasChanges = true;
-            }
-
-            if (itemBlock["ItemId"]?.Value<int>() is { } itemId)
-            {
-                itemIdsExisting.Add(itemId);
             }
         }
 
@@ -256,20 +269,24 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
 
     private static bool EquipOutfit(JToken actor, Outfit? outfit)
     {
-        var outfitIdToken = actor["OutfitId"];
-        var newOutfitId = outfit?.Id ?? 0;
-        if ((outfitIdToken?.Value<int>() ?? 0) == newOutfitId)
+        if (outfit is null)
         {
             return false;
         }
 
-        if (newOutfitId == 0)
+        var outfitIdToken = actor["OutfitId"];
+        if ((outfitIdToken?.Value<int>() ?? 0) == outfit.Id)
+        {
+            return false;
+        }
+
+        if (outfit.Id == 0)
         {
             outfitIdToken?.Parent?.Remove();
         }
         else
         {
-            actor["OutfitId"] = newOutfitId;
+            actor["OutfitId"] = outfit.Id;
         }
 
         return true;
@@ -295,11 +312,11 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
     private static bool ResetPlayerInfluence(JToken vailWorldSim, int uniqueId)
     {
         if (
-            (vailWorldSim["InfluenceMemory"] ?? Enumerable.Empty<JToken>())
-                .LastOrDefault(memory => memory["UniqueId"]?.Value<int>() == uniqueId)
-                ?["Influences"]?.FirstOrDefault(influence =>
-                    influence["TypeId"]?.ToString() == Influence.Type.Player
+            JsonModifier.PlayerInfluenceOf(
+                (vailWorldSim["InfluenceMemory"] ?? Enumerable.Empty<JToken>()).LastOrDefault(
+                    memory => JsonModifier.UniqueIdOf(memory) == uniqueId
                 )
+            )
             is not { } playerInfluence
         )
         {
@@ -327,14 +344,14 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
         return hasChanges;
     }
 
-    public bool Update(IEnumerable<FollowerState> followerStates)
+    public void Update(IEnumerable<FollowerState> followerStates)
     {
         if (
             saveDataWrapper.GetJsonBasedToken(Constants.JsonKeys.VailWorldSim)
             is not { } vailWorldSim
         )
         {
-            return false;
+            return;
         }
 
         var vailWorldSimChanged = false;
@@ -346,7 +363,7 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
         foreach (var actor in vailWorldSim["Actors"]?.ToList() ?? [])
         {
             if (
-                actor["UniqueId"]?.Value<int>() is not { } uniqueId
+                JsonModifier.UniqueIdOf(actor) is not { } uniqueId
                 || !statesByUniqueId.Remove(uniqueId, out var followerModel)
                 || actor["TypeId"]?.Value<int>() != followerModel.TypeId
             )
@@ -374,10 +391,15 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
             }
 
             var itemIds = followerModel.GetSelectedInventoryItemIds();
-            if (EquipItemsInActor(actor, itemIds))
+            var equippedBefore = EquippedItemsOf(actor);
+            if (EquipItemsInActor(actor, itemIds, equippedBefore))
             {
                 vailWorldSimChanged = true;
-                npcItemInstancesChanged |= EquipItemsInNpcItemInstances(uniqueId, itemIds);
+                npcItemInstancesChanged |= EquipItemsInNpcItemInstances(
+                    uniqueId,
+                    itemIds,
+                    equippedBefore
+                );
             }
 
             vailWorldSimChanged |= UpdateInfluenceMemory(
@@ -409,7 +431,7 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
             }
         }
 
-        return MarkModified(vailWorldSimChanged, npcItemInstancesChanged);
+        MarkModified(vailWorldSimChanged, npcItemInstancesChanged);
     }
 
     private static bool UpdateInfluenceMemory(
@@ -425,7 +447,7 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
 
         List<JToken> memories =
         [
-            .. influenceMemory.Where(memory => memory["UniqueId"]?.Value<int>() == uniqueId),
+            .. influenceMemory.Where(memory => JsonModifier.UniqueIdOf(memory) == uniqueId),
         ];
         if (memories.Count == 0)
         {
@@ -486,8 +508,8 @@ public sealed class FollowerModifier(SaveDataWrapper saveDataWrapper)
         }
 
         AddInfluencesForNewFollower(vailWorldSim, newId);
-        EquipItemsInActor(newActor, itemIds);
-        var npcItemInstancesChanged = EquipItemsInNpcItemInstances(newId, itemIds);
+        EquipItemsInActor(newActor, itemIds, []);
+        var npcItemInstancesChanged = EquipItemsInNpcItemInstances(newId, itemIds, []);
         EquipOutfit(newActor, outfit);
         return MarkModified(true, npcItemInstancesChanged);
     }

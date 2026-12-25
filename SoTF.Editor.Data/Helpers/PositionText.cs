@@ -6,9 +6,7 @@ namespace SoTF.Editor.Data.Helpers;
 
 public static class PositionText
 {
-    private const char NoBreakSpace = '\u00A0';
-
-    private static readonly char[] s_separators = [.. " \t\r\n;·|", NoBreakSpace];
+    private static readonly char[] s_separators = [.. " \t\r\n;·|", Formatter.NoBreakSpace];
 
     private static readonly char[] s_digits = [.. "0123456789"];
 

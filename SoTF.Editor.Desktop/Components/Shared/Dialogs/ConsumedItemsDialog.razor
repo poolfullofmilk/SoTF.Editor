@@ -1,8 +1,5 @@
 <MudDialog>
 
-    <TitleContent>
-        <MudText Typo="Typo.h6">@AppText.Get("ConsumedItems")</MudText>
-    </TitleContent>
     <DialogContent>
         @if (_viewModel.ConsumedItems.Count == 0)
         {
@@ -25,15 +22,18 @@
                 <ColGroup>
                     <col style="width:56px" />
                     <col />
+                    <col style="width:120px" />
                 </ColGroup>
                 <HeaderContent>
                     <MudTh>@AppText.Get("Name")</MudTh>
+                    <MudTh>@AppText.Get("Count")</MudTh>
                 </HeaderContent>
                 <RowTemplate>
                     <MudTd>
                         <ItemLabel Name="@context.Name"
                                    ImageUrl="@context.ImageUrl" />
                     </MudTd>
+                    <MudTd>@context.Count.ToString("N0")</MudTd>
                 </RowTemplate>
 
             </MudTable>
@@ -48,7 +48,7 @@
         </MudButton>
         <MudSpacer />
         <MudButton Variant="Variant.Filled"
-                   Color="Color.Info"
+                   Color="Color.Error"
                    Disabled="@(_selected.Count == 0)"
                    OnClick="Apply">
             @AppText.Get("RemoveSelected")

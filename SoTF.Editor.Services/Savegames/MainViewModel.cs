@@ -45,6 +45,8 @@ public sealed class MainViewModel(
 
     public Savegame? SelectedSavegame { get; private set; }
 
+    public bool IsClientSave => SelectedSavegame?.IsMultiPlayerClient() == true;
+
     public bool IsGameRunning { get; set; }
 
     public int Revision { get; private set; }
@@ -108,7 +110,7 @@ public sealed class MainViewModel(
 
     public event Action? Changed;
 
-    public event Action<Savegame>? OpenRequested;
+    public event Action<Savegame?>? OpenRequested;
 
     public event Action<Savegame>? RestoreRequested;
 
@@ -156,13 +158,13 @@ public sealed class MainViewModel(
         NotifyChanged();
     }
 
-    public void RequestOpen(Savegame savegame)
+    public void RequestOpen(Savegame? savegame)
     {
         if (OpenRequested is { } openRequested)
         {
             openRequested(savegame);
         }
-        else
+        else if (savegame != null)
         {
             SelectSavegame(savegame);
         }
@@ -175,7 +177,14 @@ public sealed class MainViewModel(
             return;
         }
 
-        SelectSavegame(SavegameManager.Load(selectedSavegame.FullPath));
+        var savegame = SavegameManager.Load(selectedSavegame.FullPath);
+        SelectSavegame(savegame);
+        if (savegame is null)
+        {
+            throw new DirectoryNotFoundException(
+                $"Found No Savegame Folder {selectedSavegame.FullPath}"
+            );
+        }
     }
 
     public void ModifyActors(Action<Savegame> modify)
@@ -265,17 +274,18 @@ public sealed class MainViewModel(
             return;
         }
 
-        var loadedIds = IdsOf(loaded["Actors"], _ => true);
-        var followerIds = IdsOf(loaded["Actors"], IsFollower)
-            .Concat(IdsOf(vailWorldSim["Actors"], IsFollower).Except(loadedIds))
-            .ToHashSet();
+        var loadedIds = JsonModifier.UniqueIdsOf(loaded["Actors"]);
+        var followerIds = JsonModifier.UniqueIdsOf(loaded["Actors"]?.Where(IsFollower));
+        followerIds.UnionWith(
+            JsonModifier.UniqueIdsOf(vailWorldSim["Actors"]?.Where(IsFollower)).Except(loadedIds)
+        );
         bool IsOwned(JToken entry)
         {
             return JsonModifier.UniqueIdOf(entry) is { } uniqueId
                 && followerIds.Contains(uniqueId) == followers;
         }
 
-        foreach (var key in new[] { "Actors", "InfluenceMemory" })
+        foreach (var key in new[] { "Actors", "InfluenceMemory", "EventMemory" })
         {
             JsonModifier.RestoreEntries(
                 vailWorldSim[key],
@@ -303,6 +313,7 @@ public sealed class MainViewModel(
             return;
         }
 
+        saveDataWrapper.Revert(Constants.JsonKeys.RobbyOrderManager);
         JsonModifier.RestoreEntries(
             vailWorldSim["KillStatsList"],
             loaded["KillStatsList"],
@@ -331,20 +342,7 @@ public sealed class MainViewModel(
 
     private static bool IsFollower(JToken entry)
     {
-        return entry["TypeId"]?.Value<int>()
-            is Constants.Actors.KelvinTypeId
-                or Constants.Actors.VirginiaTypeId;
-    }
-
-    private static HashSet<int> IdsOf(JToken? actors, Func<JToken, bool> include)
-    {
-        return
-        [
-            .. (actors ?? Enumerable.Empty<JToken>())
-                .Where(include)
-                .Select(JsonModifier.UniqueIdOf)
-                .OfType<int>(),
-        ];
+        return ActorType.IsFollower(entry["TypeId"]?.Value<int>());
     }
 
     private static void RevertZiplines(Savegame savegame)
@@ -430,7 +428,7 @@ public sealed class MainViewModel(
         };
     }
 
-    public IEnumerable<string> ChangedTools => _changedTools;
+    public IEnumerable<string> ChangedTools => _changedTools.Where(HasOutstanding);
 
     public bool HasUnsavedChanges()
     {
@@ -459,7 +457,6 @@ public sealed class MainViewModel(
 
         draft.SavegameStore.BackUpLoaded(changes);
         draft.SavegameStore.SaveAllModified(acceptedStamps);
-        ReloadSavegame();
         return true;
     }
 
@@ -474,20 +471,6 @@ public sealed class MainViewModel(
         playerPage.Update(selectedSavegame);
         storagePage.Update(selectedSavegame);
         structuresPage.Update(selectedSavegame);
-    }
-
-    public void SaveWrappers(
-        Dictionary<SavegameStore.FileType, SaveDataWrapper> wrappersToSave,
-        Dictionary<string, List<Change>>? changes = null
-    )
-    {
-        if (SelectedSavegame is not { } selectedSavegame || wrappersToSave.Count == 0)
-        {
-            return;
-        }
-
-        selectedSavegame.SavegameStore.SaveWrappers(wrappersToSave, changes);
-        ReloadSavegame();
     }
     #endregion
 
@@ -583,9 +566,11 @@ public sealed class MainViewModel(
             return null;
         }
 
-        var memories = MemoriesById(vailWorldSim);
+        var memories = JsonModifier.NewestById(vailWorldSim["InfluenceMemory"]);
         var playerInfluences = LivingCannibalIds(vailWorldSim)
-            .Select(uniqueId => PlayerInfluenceOf(memories.GetValueOrDefault(uniqueId)))
+            .Select(uniqueId =>
+                JsonModifier.PlayerInfluenceOf(memories.GetValueOrDefault(uniqueId))
+            )
             .ToList();
         return new CannibalMood(
             playerInfluences.All(influence => influence != null),
@@ -619,10 +604,10 @@ public sealed class MainViewModel(
             || vailWorldSim["InfluenceMemory"] is not JArray influenceMemories
         )
         {
-            return "";
+            return AppText.Get("NothingToChange");
         }
 
-        var memories = MemoriesById(vailWorldSim);
+        var memories = JsonModifier.NewestById(influenceMemories);
         var hasChanges = false;
         foreach (var uniqueId in LivingCannibalIds(vailWorldSim))
         {
@@ -639,7 +624,7 @@ public sealed class MainViewModel(
                 continue;
             }
 
-            if (PlayerInfluenceOf(memoryObject) is not JObject playerInfluence)
+            if (JsonModifier.PlayerInfluenceOf(memoryObject) is not JObject playerInfluence)
             {
                 if (memoryObject["Influences"] is not JArray influences)
                 {
@@ -700,39 +685,18 @@ public sealed class MainViewModel(
             ?.GetJsonBasedToken(Constants.JsonKeys.VailWorldSim);
     }
 
-    private IEnumerable<int> LivingCannibalIds(JToken vailWorldSim)
+    private HashSet<int> LivingCannibalIds(JToken vailWorldSim)
     {
         var cannibalTypeIds = gameData
             .ActorTypes.Where(actorType => actorType.IsCannibal)
             .Select(actorType => actorType.Id)
             .ToHashSet();
-        return (vailWorldSim["Actors"] ?? Enumerable.Empty<JToken>())
-            .Where(actor =>
-                cannibalTypeIds.Contains(actor["TypeId"]?.Value<int>() ?? -1)
-                && actor["State"]?.Value<int>() != Constants.Actors.StateDead
-            )
-            .Select(actor => actor["UniqueId"]?.Value<int>())
-            .OfType<int>();
-    }
-
-    private static Dictionary<int, JToken> MemoriesById(JToken vailWorldSim)
-    {
-        var memories = new Dictionary<int, JToken>();
-        foreach (var memory in vailWorldSim["InfluenceMemory"] ?? Enumerable.Empty<JToken>())
-        {
-            if (memory["UniqueId"]?.Value<int>() is { } uniqueId)
-            {
-                memories[uniqueId] = memory;
-            }
-        }
-
-        return memories;
-    }
-
-    private static JToken? PlayerInfluenceOf(JToken? memory)
-    {
-        return memory?["Influences"]?.FirstOrDefault(influence =>
-            influence["TypeId"]?.ToString() == Influence.Type.Player
+        return JsonModifier.UniqueIdsOf(
+            vailWorldSim["Actors"]
+                ?.Where(actor =>
+                    cannibalTypeIds.Contains(actor["TypeId"]?.Value<int>() ?? -1)
+                    && actor["State"]?.Value<int>() != Constants.Actors.StateDead
+                )
         );
     }
 
@@ -808,20 +772,15 @@ public sealed class MainViewModel(
             ?.Pos;
     }
 
-    public string SpawnFollower(int typeId)
+    public bool SpawnFollower(int typeId)
     {
         if (
             SelectedSavegame?.SavegameStore.LoadJsonRaw(SavegameStore.FileType.SaveData)
-            is not { } saveDataWrapper
+                is not { } saveDataWrapper
+            || ArrivalPosition() is not { } arrival
         )
         {
-            s_logger.Warn("Failed To Load Save Data");
-            return AppText.Get("UnableToSpawnFollowers");
-        }
-
-        if (ArrivalPosition() is not { } arrival)
-        {
-            return AppText.Get("UnableToSpawnFollowers");
+            return false;
         }
 
         var follower = followerPage.StateOf(typeId);
@@ -836,13 +795,12 @@ public sealed class MainViewModel(
             )
         );
 
-        if (!hasChanges)
+        if (hasChanges)
         {
-            return "";
+            followerPage.Select(followerPage.CopiesOf(typeId)[^1]);
         }
 
-        followerPage.Select(followerPage.CopiesOf(typeId)[^1]);
-        return AppText.Format("FollowerSpawned", GameNames.Get(TextKeys.ActorType(typeId)));
+        return hasChanges;
     }
     #endregion
 }

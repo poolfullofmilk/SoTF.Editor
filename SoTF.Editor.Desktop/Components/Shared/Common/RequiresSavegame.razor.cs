@@ -3,7 +3,7 @@ using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class RequiresSavegame
+public sealed partial class RequiresSavegame
 {
     [Parameter]
     public required RenderFragment ChildContent { get; set; }
@@ -14,6 +14,5 @@ public partial class RequiresSavegame
     [Parameter]
     public bool NeedsWorld { get; set; }
 
-    private bool MissesWorld =>
-        NeedsWorld && MainViewModel.SelectedSavegame?.IsMultiPlayerClient() == true;
+    private bool MissesWorld => NeedsWorld && MainViewModel.IsClientSave;
 }

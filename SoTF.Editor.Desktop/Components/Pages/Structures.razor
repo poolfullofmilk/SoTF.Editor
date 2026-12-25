@@ -12,65 +12,65 @@
                     Class="side-panel fill-column">
             <Header Title="@AppText.Get("Structures")"
                     Class="fill">
-                    <SearchField @bind-Value="_filter"
-                                 FullWidth />
-                    <MudPaper Elevation="4"
-                              Class="rounded-panel panel-flush overflow-y-auto fit">
-                        <MudElement HtmlTag="div"
-                                    Class="@AppTheme.ListRowClass(_showAll)"
-                                    role="button"
-                                    tabindex="0"
-                                    aria-pressed="@(_showAll ? "true" : "false")"
-                                    data-keyclick
-                                    @onclick="SelectAll">
-                            <MudStack Row
-                                      AlignItems="AlignItems.Center"
-                                      Spacing="2">
-                                <MudIcon Icon="@Icons.Material.Rounded.Cabin"
-                                         Class="thumb" />
-                                <MudStack Spacing="0"
-                                          Style="min-width:0">
-                                    <MudText Typo="Typo.body2"
-                                             Class="mud-typography-nowrap">
-                                        @AppText.Get("AllStructures")
-                                        <ChangedDot When="@StructuresPage.HasChanges" />
-                                    </MudText>
-                                    <MudText Typo="Typo.caption"
-                                             Class="mud-text-secondary">
-                                        @CountsOf(types.SelectMany(type => type.Structures))
-                                    </MudText>
-                                </MudStack>
+                <SearchField @bind-Value="_filter"
+                             FullWidth />
+                <MudPaper Elevation="4"
+                          Class="rounded-panel panel-flush overflow-y-auto fit">
+                    <MudElement HtmlTag="div"
+                                Class="@AppTheme.ListRowClass(_showAll)"
+                                role="button"
+                                tabindex="0"
+                                aria-pressed="@(_showAll ? "true" : "false")"
+                                data-keyclick
+                                @onclick="SelectAll">
+                        <MudStack Row
+                                  AlignItems="AlignItems.Center"
+                                  Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Rounded.Cabin"
+                                     Class="thumb" />
+                            <MudStack Spacing="0"
+                                      Style="min-width:0">
+                                <MudText Typo="Typo.body2"
+                                         Class="mud-typography-nowrap">
+                                    @AppText.Get("AllStructures")
+                                    <ChangedDot When="@StructuresPage.HasChanges" />
+                                </MudText>
+                                <MudText Typo="Typo.caption"
+                                         Class="mud-text-secondary">
+                                    @CountsOf(types.SelectMany(type => type.Structures))
+                                </MudText>
                             </MudStack>
-                        </MudElement>
-                        @if (types.Count == 0)
+                        </MudStack>
+                    </MudElement>
+                    @if (types.Count == 0)
+                    {
+                        <MudText Typo="Typo.body2"
+                                 Class="mud-text-secondary pa-4">
+                            @AppText.Get("NothingFound")
+                        </MudText>
+                    }
+                    @foreach (var category in types.GroupBy(type => type.Category))
+                    {
+                        <GroupTitle Title="@category.Key"
+                                    Highlight="@_filter" />
+                        @foreach (var type in category)
                         {
-                            <MudText Typo="Typo.body2"
-                                     Class="mud-text-secondary pa-4">
-                                @AppText.Get("NothingFound")
-                            </MudText>
+                            <MudElement HtmlTag="div"
+                                        Class="@AppTheme.ListRowClass(!_showAll && _selectedName == type.Name)"
+                                        role="button"
+                                        tabindex="0"
+                                        aria-pressed="@((!_showAll && _selectedName == type.Name) ? "true" : "false")"
+                                        data-keyclick
+                                        @onclick="() => Select(type)">
+                                <ItemLabel Name="@type.Name"
+                                           Detail="@CountsOf(type.Structures)"
+                                           ImageUrl="@type.Icon"
+                                           Changed="@type.Structures.Exists(structure => structure.IsChanged)"
+                                           Highlight="@_filter" />
+                            </MudElement>
                         }
-                        @foreach (var category in types.GroupBy(type => type.Category))
-                        {
-                            <GroupTitle Title="@category.Key"
-                                        Highlight="@_filter" />
-                            @foreach (var type in category)
-                            {
-                                <MudElement HtmlTag="div"
-                                            Class="@AppTheme.ListRowClass(!_showAll && _selectedName == type.Name)"
-                                            role="button"
-                                            tabindex="0"
-                                            aria-pressed="@((!_showAll && _selectedName == type.Name) ? "true" : "false")"
-                                            data-keyclick
-                                            @onclick="() => Select(type)">
-                                    <ItemLabel Name="@type.Name"
-                                               Detail="@CountsOf(type.Structures)"
-                                               ImageUrl="@type.Icon"
-                                               Changed="@type.Structures.Exists(structure => structure.IsChanged)"
-                                               Highlight="@_filter" />
-                                </MudElement>
-                            }
-                        }
-                    </MudPaper>
+                    }
+                </MudPaper>
             </Header>
         </MudElement>
         <MudElement HtmlTag="div"
@@ -108,7 +108,7 @@
                                         {
                                             <MudElement HtmlTag="span"
                                                         Class="mud-text-secondary">
-                                                @(count > 0 ? count : AppText.Format("LockedCount", locked))
+                                                @(count > 0 ? count.ToString("N0") : AppText.Format("LockedCount", locked.ToString("N0")))
                                             </MudElement>
                                         }
                                     </MudElement>
@@ -193,10 +193,7 @@
                                     </MudTd>
                                 </RowTemplate>
                                 <NoRecordsContent>
-                                    <MudText Typo="Typo.body2"
-                                             Class="mud-text-secondary">
-                                        @AppText.Get("NothingFound")
-                                    </MudText>
+                                    <NoRecords />
                                 </NoRecordsContent>
 
                             </MudTable>

@@ -1,3 +1,3 @@
-﻿namespace SoTF.Editor.Data.Models.SaveData;
+namespace SoTF.Editor.Data.Models.SaveData;
 
 public sealed record NamedIntData(string SaveObjectNameId, int SaveValue);

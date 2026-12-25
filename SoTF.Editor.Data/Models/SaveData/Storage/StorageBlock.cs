@@ -1,4 +1,4 @@
-﻿namespace SoTF.Editor.Data.Models.SaveData.Storage;
+namespace SoTF.Editor.Data.Models.SaveData.Storage;
 
 public sealed class StorageBlock
 {

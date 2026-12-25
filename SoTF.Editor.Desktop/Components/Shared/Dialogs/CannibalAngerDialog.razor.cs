@@ -5,7 +5,7 @@ using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class CannibalAngerDialog
+public sealed partial class CannibalAngerDialog
 {
     [CascadingParameter]
     public required IMudDialogInstance MudDialog { get; set; }
@@ -27,12 +27,7 @@ public partial class CannibalAngerDialog
 
     private void Apply()
     {
-        var message = MainViewModel.SetCannibalAnger(_level);
-        if (!string.IsNullOrEmpty(message))
-        {
-            Snackbar.Add(message, Severity.Info);
-        }
-
-        MudDialog.Close(DialogResult.Ok(true));
+        Snackbar.Add(MainViewModel.SetCannibalAnger(_level), Severity.Info);
+        MudDialog.Close();
     }
 }

@@ -6,10 +6,9 @@ public sealed class RoundedSelect<T> : MudSelect<T>
 {
     public RoundedSelect()
     {
+        Variant = Variant.Outlined;
+        Dense = true;
         OpenIcon = Icons.Material.Rounded.ArrowDropDown;
         CloseIcon = Icons.Material.Rounded.ArrowDropUp;
-        CheckedIcon = Icons.Material.Rounded.CheckBox;
-        UncheckedIcon = Icons.Material.Rounded.CheckBoxOutlineBlank;
-        IndeterminateIcon = Icons.Material.Rounded.IndeterminateCheckBox;
     }
 }

@@ -18,6 +18,20 @@ public sealed class Influence
     [JsonIgnore]
     public string PrintableTypeId => AppText.Get(TextKeys.Influence(TypeId));
 
+    public static string TextOf(IEnumerable<Influence>? influences)
+    {
+        return string.Join(
+            "|",
+            (influences ?? [])
+                .OrderBy(influence => influence.TypeId)
+                .Select(influence =>
+                    FormattableString.Invariant(
+                        $"{influence.TypeId} {influence.Anger} {influence.Fear} {influence.Sentiment}"
+                    )
+                )
+        );
+    }
+
     public static class Type
     {
         public const string Player = "Player";

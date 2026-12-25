@@ -1,4 +1,4 @@
-﻿namespace SoTF.Editor.Data.Enums;
+namespace SoTF.Editor.Data.Enums;
 
 public enum ActorModificationMode
 {

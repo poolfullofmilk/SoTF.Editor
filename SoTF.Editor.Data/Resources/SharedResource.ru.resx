@@ -73,9 +73,6 @@
   <data name="Yes" xml:space="preserve">
     <value>Да</value>
   </data>
-  <data name="Ok" xml:space="preserve">
-    <value>OK</value>
-  </data>
   <data name="Position" xml:space="preserve">
     <value>Позиция</value>
   </data>
@@ -231,9 +228,6 @@
   </data>
   <data name="RemoveSpawnerTooltip" xml:space="preserve">
     <value>NPC больше не появится</value>
-  </data>
-  <data name="ReplaceType" xml:space="preserve">
-    <value>Сменить Тип</value>
   </data>
   <data name="TeleportManyWarning" xml:space="preserve">
     <value>Телепорт множества персонажей в одно место может обрушить игру</value>
@@ -398,13 +392,13 @@
     <value>Выберите режим Свой, чтобы менять отдельные настройки, или загрузите пресет, чтобы начать с режима</value>
   </data>
   <data name="Default" xml:space="preserve">
-    <value>По Умолчанию</value>
+    <value>Стандарт</value>
   </data>
   <data name="Long" xml:space="preserve">
     <value>Длинный</value>
   </data>
   <data name="Realistic" xml:space="preserve">
-    <value>Реалистичный</value>
+    <value>Реальный</value>
   </data>
   <data name="Short" xml:space="preserve">
     <value>Короткий</value>
@@ -554,13 +548,10 @@
     <value>Симпатия</value>
   </data>
   <data name="Open" xml:space="preserve">
-    <value>Открыть</value>
+    <value>Открыто</value>
   </data>
   <data name="AddAll" xml:space="preserve">
     <value>Добавить Всё</value>
-  </data>
-  <data name="Max" xml:space="preserve">
-    <value>Макс</value>
   </data>
   <data name="RemoveAll" xml:space="preserve">
     <value>Убрать Всё</value>
@@ -588,6 +579,9 @@
   </data>
   <data name="SurfaceOnly" xml:space="preserve">
     <value>Только Поверхность</value>
+  </data>
+  <data name="Surface" xml:space="preserve">
+    <value>Поверхность</value>
   </data>
   <data name="UndergroundOnly" xml:space="preserve">
     <value>Только Пещеры и Бункеры</value>
@@ -637,9 +631,6 @@
   <data name="Owned" xml:space="preserve">
     <value>Есть</value>
   </data>
-  <data name="IsCopy" xml:space="preserve">
-    <value>Копия</value>
-  </data>
   <data name="Underground" xml:space="preserve">
     <value>Под Землёй</value>
   </data>
@@ -668,7 +659,7 @@
     <value>Промежуток</value>
   </data>
   <data name="SpaceBetweenTooltip" xml:space="preserve">
-    <value>Расстояние между персонажами, больше 0 ставит их сеткой</value>
+    <value>Расстояние между персонажами, больше 0 ставит их по выбранной схеме</value>
   </data>
   <data name="SpawnPattern" xml:space="preserve">
     <value>Схема Появления</value>
@@ -714,6 +705,9 @@
   </data>
   <data name="PickCaveText" xml:space="preserve">
     <value>Сохранение не различает эти пещеры для этого NPC. Выберите ту, где он стоит, иначе игрок упадёт под карту</value>
+  </data>
+  <data name="UnknownArea" xml:space="preserve">
+    <value>Редактор не знает эту область, поэтому туда никого нельзя переместить</value>
   </data>
   <data name="ToTeleport" xml:space="preserve">
     <value>Кого Телепортировать</value>
@@ -870,6 +864,12 @@
   </data>
   <data name="PercentDone" xml:space="preserve">
     <value>Готовность</value>
+  </data>
+  <data name="LabelValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Percent" xml:space="preserve">
+    <value>{0}%</value>
   </data>
   <data name="StructureModeNone" xml:space="preserve">
     <value>Оставить</value>
@@ -1043,7 +1043,7 @@
     <value>Нет профиля игрока в {0}</value>
   </data>
   <data name="CloneAtPlayer" xml:space="preserve">
-    <value>Клонировать у Игрока</value>
+    <value>Скопировать у Игрока</value>
   </data>
   <data name="CloneAtPlayerTooltip" xml:space="preserve">
     <value>Создаёт копию там, где стоит игрок</value>
@@ -1052,16 +1052,13 @@
     <value>Убрать Все Копии</value>
   </data>
   <data name="RemoveAllCopiesTooltip" xml:space="preserve">
-    <value>Убирает с карты каждую копию этого типа</value>
+    <value>Копий к удалению: {0}. Транспорт и рации, оставленные игроками, тоже считаются копиями</value>
   </data>
   <data name="ClonesRemoved" xml:space="preserve">
     <value>Убрано копий {1}: {0}</value>
   </data>
   <data name="NothingToRemove" xml:space="preserve">
     <value>Нечего убирать</value>
-  </data>
-  <data name="NothingToMove" xml:space="preserve">
-    <value>Нечего перемещать</value>
   </data>
   <data name="ObjectCloned" xml:space="preserve">
     <value>{0} скопирован к игроку, сохраните, чтобы оставить</value>
@@ -1073,13 +1070,18 @@
     <value>Предмет Мира</value>
   </data>
   <data name="UnableToSave" xml:space="preserve">
-    <value>Не удалось сохранить: {0}</value>
+    <value>Не удалось сохранить, см. журнал</value>
+  </data>
+  <data name="UnableToShowPage" xml:space="preserve">
+    <value>Не удалось показать эту страницу, см. журнал</value>
   </data>
   <data name="DiscardChangesTitle" xml:space="preserve">
     <value>Отменить Несохранённые Изменения</value>
   </data>
   <data name="DiscardChangesText" xml:space="preserve">
-    <value>Часть изменений ещё не сохранена.\nДа отменяет их.\nНет оставляет их, чтобы вы сначала сохранили</value>
+    <value>Часть изменений ещё не сохранена.
+Да отменяет их.
+Нет оставляет их, чтобы вы сначала сохранили</value>
   </data>
   <data name="OpenBackupFolder" xml:space="preserve">
     <value>Открыть Папку Бэкапов</value>
@@ -1475,7 +1477,7 @@
     <value>Каждый предмет, которого у вас нет, добавляется в инвентарь</value>
   </data>
   <data name="RemoveAllText" xml:space="preserve">
-    <value>Каждый предмет уходит из инвентаря</value>
+    <value>Каждый предмет уходит из инвентаря, остаётся только тот, что в руке</value>
   </data>
   <data name="FillAllStoragesText" xml:space="preserve">
     <value>Каждое хранилище заполняется до максимума</value>
@@ -1484,7 +1486,7 @@
     <value>Каждая постройка в списке помечается на снос, сохранение их убирает</value>
   </data>
   <data name="RemoveConsumedItemsText" xml:space="preserve">
-    <value>Каждая запись этого списка убирается, и эти предметы могут появиться снова</value>
+    <value>Каждая запись этого списка убирается, и все количества снова станут нулевыми</value>
   </data>
   <data name="SettingStartingDayOffset" xml:space="preserve">
     <value>Сдвиг Дней Сезона</value>
@@ -1508,7 +1510,7 @@
     <value>Игра задаёт макс. здоровье по уровню силы</value>
   </data>
   <data name="ClientSaveHasNoWorld" xml:space="preserve">
-    <value>Сохранение клиента хранит только вашего игрока, мир лежит в сохранении хоста</value>
+    <value>Сохранение чужой игры хранит только вашего игрока, мир лежит в сохранении хоста</value>
   </data>
   <data name="Season" xml:space="preserve">
     <value>Сезон</value>
@@ -1685,10 +1687,10 @@
     <value>Срубленные деревья вырастают снова, столько, сколько вы выберете</value>
   </data>
   <data name="WorldItemClonerText" xml:space="preserve">
-    <value>Копирует гольф-кар, дельтаплан, Knight V или рацию туда, где вы стоите</value>
+    <value>Копирует дельтаплан, Knight V или рацию туда, где вы стоите</value>
   </data>
   <data name="ConsumedItemsText" xml:space="preserve">
-    <value>Игра помнит использованные одноразовые предметы. Убрав их, можно использовать их снова</value>
+    <value>Игра считает, что вы съели и использовали. Если убрать запись, её количество снова станет нулевым</value>
   </data>
   <data name="UnlocksText" xml:space="preserve">
     <value>Разблокировки профиля, например концовка и Творческий Режим, для всех сохранений</value>
@@ -1751,7 +1753,7 @@
     <value>Загрузку не удалось проверить, поэтому открывается страница выпуска, чтобы скачать его самому</value>
   </data>
   <data name="SavedAfterBackup" xml:space="preserve">
-    <value>Сохранено После Этого Бэкапа</value>
+    <value>Сохранено Позже</value>
   </data>
   <data name="ChangesNotRecorded" xml:space="preserve">
     <value>Для этого бэкапа не записано</value>
@@ -1780,9 +1782,6 @@
   <data name="RevertPageText" xml:space="preserve">
     <value>Каждая несохранённая правка на странице {0} возвращается к загруженной</value>
   </data>
-  <data name="AngerLevel" xml:space="preserve">
-    <value>Гнев</value>
-  </data>
   <data name="CannibalAngerNow" xml:space="preserve">
     <value>Сейчас в среднем {0}%</value>
   </data>
@@ -1791,9 +1790,6 @@
   </data>
   <data name="ShowMenus" xml:space="preserve">
     <value>Показать Меню</value>
-  </data>
-  <data name="TeleportCopies" xml:space="preserve">
-    <value>{0}, Копий: {1}</value>
   </data>
   <data name="Filters" xml:space="preserve">
     <value>Фильтры</value>
@@ -1832,7 +1828,9 @@
     <value>Закрыть без Сохранения</value>
   </data>
   <data name="CloseUnsavedText" xml:space="preserve">
-    <value>Часть изменений ещё не сохранена.\nДа закрывает редактор и отменяет их.\nНет оставляет редактор открытым, чтобы вы сначала сохранили</value>
+    <value>Часть изменений ещё не сохранена.
+Да закрывает редактор и отменяет их.
+Нет оставляет редактор открытым, чтобы вы сначала сохранили</value>
   </data>
   <data name="AllStructures" xml:space="preserve">
     <value>Все Постройки</value>
@@ -1892,7 +1890,10 @@
     <value>Нажмите на день, чтобы он стал сегодняшним</value>
   </data>
   <data name="JoinedGameName" xml:space="preserve">
-    <value>{0} {1} Дней</value>
+    <value>{0} День {1}</value>
+  </data>
+  <data name="JoinedGameNameOneDay" xml:space="preserve">
+    <value>{0} День {1}</value>
   </data>
   <data name="Files" xml:space="preserve">
     <value>Другие Файлы</value>
@@ -1991,7 +1992,7 @@
     <value>Спутники не могут идти за вами в пещеры, сначала выйдите из пещеры</value>
   </data>
   <data name="NoArrival" xml:space="preserve">
-    <value>Негде создать: вы в пещере, и ни одного спутника снаружи</value>
+    <value>Негде создать: Вы в пещере, и ни одного спутника снаружи</value>
   </data>
   <data name="ResetFilters" xml:space="preserve">
     <value>Сбросить Фильтры</value>
@@ -2170,9 +2171,6 @@
   <data name="Statistics" xml:space="preserve">
     <value>Статистика</value>
   </data>
-  <data name="Bunkers" xml:space="preserve">
-    <value>Бункеры</value>
-  </data>
   <data name="ActionCameraVideos" xml:space="preserve">
     <value>Видео с Экшн-Камеры</value>
   </data>
@@ -2273,13 +2271,13 @@
     <value>Каждый 3D-принтер получает 1000 мл смолы, хватит на любую печать</value>
   </data>
   <data name="GardensRipened" xml:space="preserve">
-    <value>Готово к сбору растений: {0}</value>
+    <value>Готово к сбору растений: {0}, сохраните, чтобы их оставить</value>
   </data>
   <data name="NothingGrowing" xml:space="preserve">
     <value>Ничего не растёт</value>
   </data>
   <data name="PrintersFilled" xml:space="preserve">
-    <value>Заполнено принтеров: {0}</value>
+    <value>Заполнено принтеров: {0}, сохраните, чтобы их оставить</value>
   </data>
   <data name="PrintersFull" xml:space="preserve">
     <value>Во всех принтерах уже хватает смолы</value>
@@ -2301,6 +2299,9 @@
   </data>
   <data name="GameSavedOverEdits" xml:space="preserve">
     <value>Игра сохранила это сохранение. Перезагрузка покажет его и отменит ваши несохранённые изменения</value>
+  </data>
+  <data name="GameSavedMeanwhile" xml:space="preserve">
+    <value>Игра тем временем сохранила это сохранение, поэтому ваши изменения не записаны. Перезагрузите или сохраните ещё раз</value>
   </data>
   <data name="ReloadedAfterGameSave" xml:space="preserve">
     <value>Перезагружено, игра сохранила это сохранение</value>
@@ -2370,5 +2371,14 @@
   </data>
   <data name="ShowIn" xml:space="preserve">
     <value>Открыть Страницу: {0}</value>
+  </data>
+  <data name="SomethingWentWrong" xml:space="preserve">
+    <value>Произошла ошибка, см. журнал</value>
+  </data>
+  <data name="UnableToStart" xml:space="preserve">
+    <value>Не удалось запустить, см. журнал в {0}</value>
+  </data>
+  <data name="WebView2Missing" xml:space="preserve">
+    <value>Не найдена среда Microsoft Edge WebView2 Runtime, установите её и запустите редактор снова</value>
   </data>
 </root>

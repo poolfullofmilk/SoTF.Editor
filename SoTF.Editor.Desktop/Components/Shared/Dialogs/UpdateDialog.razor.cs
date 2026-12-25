@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.IO;
 using System.Net.Http;
 using System.Windows;
 using Microsoft.AspNetCore.Components;
@@ -13,7 +12,7 @@ using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class UpdateDialog
+public sealed partial class UpdateDialog
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
@@ -60,9 +59,9 @@ public partial class UpdateDialog
     public static Task ShowAsync(IDialogService dialogService, ReleaseInfo release)
     {
         return dialogService.ShowAsync<UpdateDialog>(
-            null,
+            AppText.Format("UpdateAvailable", release.Tag.TrimStart('v')),
             new DialogParameters<UpdateDialog> { { dialog => dialog.Release, release } },
-            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true }
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall }
         );
     }
 

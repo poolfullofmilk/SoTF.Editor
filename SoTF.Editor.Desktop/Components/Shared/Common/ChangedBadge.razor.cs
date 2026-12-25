@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class ChangedBadge
+public sealed partial class ChangedBadge
 {
     [Parameter]
     public bool When { get; set; }

@@ -17,14 +17,14 @@
                 <MudButton Variant="Variant.Text"
                            Size="Size.Small"
                            Disabled="@(!InventoryPage.CanSetAllToMin())"
-                           OnClick="InventoryPage.SetAllEquippedToMin"
+                           OnClick="InventoryPage.SetAllToMin"
                            StartIcon="@Icons.Material.Rounded.KeyboardDoubleArrowDown">
                     @AppText.Get("SetAllToMin")
                 </MudButton>
                 <MudButton Variant="Variant.Text"
                            Size="Size.Small"
                            Disabled="@(!InventoryPage.CanSetAllToMax())"
-                           OnClick="InventoryPage.SetAllEquippedToMax"
+                           OnClick="InventoryPage.SetAllToMax"
                            StartIcon="@Icons.Material.Rounded.KeyboardDoubleArrowUp">
                     @AppText.Get("SetAllToMax")
                 </MudButton>
@@ -74,12 +74,10 @@
                               Class="pa-4 pb-2">
                         <SearchField @bind-Value="_filter" />
                         <RoundedSelect T="Category"
-                                       Variant="Variant.Outlined"
                                        @bind-Value="_category"
                                        Placeholder="@AppText.Get("Type")"
                                        ToStringFunc="category => category?.TypeRendered ?? string.Empty"
                                        Clearable
-                                       Dense
                                        Margin="Margin.Dense"
                                        Style="max-width:200px">
                             @foreach (var category in InventoryPage.Categories.OrderBy(category => category.TypeRendered))
@@ -120,7 +118,7 @@
                             {
                                 <MudTd>
                                     <ItemLabel Name="@context.Name"
-                                               Detail="@($"{context.TypeRendered} · {context.Id}")"
+                                               Detail="@Formatter.JoinParts(context.TypeRendered, context.Id.ToString())"
                                                ImageUrl="@context.ImageUrl"
                                                Highlight="@_filter" />
                                 </MudTd>
@@ -152,7 +150,7 @@
                             {
                                 <MudTd Class="not-held">
                                     <ItemLabel Name="@context.Name"
-                                               Detail="@($"{context.TypeRendered} · {context.Id}")"
+                                               Detail="@Formatter.JoinParts(context.TypeRendered, context.Id.ToString())"
                                                ImageUrl="@context.ImageUrl"
                                                Highlight="@_filter" />
                                 </MudTd>
@@ -171,10 +169,7 @@
                             }
                         </RowTemplate>
                         <NoRecordsContent>
-                            <MudText Typo="Typo.body2"
-                                     Class="mud-text-secondary">
-                                @AppText.Get("NothingFound")
-                            </MudText>
+                            <NoRecords />
                         </NoRecordsContent>
 
                     </MudTable>

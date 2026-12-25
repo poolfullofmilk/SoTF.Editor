@@ -63,7 +63,7 @@
                                         </MudText>
                                         <MudText Typo="Typo.body2"
                                                  Class="mud-text-secondary">
-                                            @storage.TotalStored
+                                            @storage.TotalStored.ToString("N0")
                                         </MudText>
                                     </MudStack>
                                 </MudElement>
@@ -87,7 +87,7 @@
                     <TitleContent>
                         <MudText Typo="Typo.h5"
                                  Class="mud-text-secondary">
-                            @selected.TotalStored
+                            @selected.TotalStored.ToString("N0")
                         </MudText>
                         <MudSpacer />
                         <MudMenu @ref="_slotMenu"
@@ -114,8 +114,8 @@
                         </MudMenu>
                         <MudButton Variant="Variant.Text"
                                    Size="Size.Small"
-                                   Disabled="@(!StoragePageViewModel.CanSetAllToMax(selected))"
-                                   OnClick="() => StoragePageViewModel.SetAllToMax(selected)"
+                                   Disabled="@(!StoragePageViewModel.CanFillHeldItems(selected))"
+                                   OnClick="() => StoragePageViewModel.FillHeldItems(selected)"
                                    StartIcon="@Icons.Material.Rounded.KeyboardDoubleArrowUp">
                             @AppText.Get("SetAllToMax")
                         </MudButton>
@@ -150,12 +150,10 @@
                                                 Class="fixed-width"
                                                 Style="width:220px">
                                         <RoundedSelect T="ItemWrapper"
-                                                       Variant="Variant.Outlined"
                                                        Value="_fillItem"
                                                        ValueChanged="SelectFillItem"
                                                        Placeholder="@AppText.Get("FillAllWith")"
                                                        ToStringFunc="item => item?.Name ?? string.Empty"
-                                                       Dense
                                                        Margin="Margin.Dense">
                                             @foreach (var item in selected.SupportedItems.OrderBy(item => item.Name))
                                             {

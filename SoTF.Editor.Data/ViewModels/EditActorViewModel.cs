@@ -1,5 +1,4 @@
 using SoTF.Editor.Data.Enums;
-using SoTF.Editor.Data.Helpers;
 using SoTF.Editor.Data.Models;
 using SoTF.Editor.Data.Models.Actors;
 using SoTF.Editor.Data.Models.SaveData.Actor;
@@ -45,8 +44,7 @@ public sealed class EditActorViewModel
 
     public bool HasFamily => Actor.FamilyId is not (null or 0);
 
-    public bool IsFollower =>
-        Actor.TypeId is Constants.Actors.KelvinTypeId or Constants.Actors.VirginiaTypeId;
+    public bool IsFollower => ActorType.IsFollower(Actor.TypeId);
 
     public bool LimitsToSameArea(short selection)
     {
@@ -71,11 +69,7 @@ public sealed class EditActorViewModel
         if (
             !isSelf
             && (
-                (
-                    SkipFollowers
-                    && CanSkipFollowers(selected)
-                    && typeId is Constants.Actors.KelvinTypeId or Constants.Actors.VirginiaTypeId
-                )
+                (SkipFollowers && CanSkipFollowers(selected) && ActorType.IsFollower(typeId))
                 || (
                     OnlyInSameAreaAsActor
                     && LimitsToSameArea(selected)

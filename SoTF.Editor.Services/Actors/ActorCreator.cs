@@ -58,12 +58,11 @@ internal static class ActorCreator
 
     private static HashSet<int> UniqueIdsOf(JToken vailWorldSim)
     {
-        return
-        [
-            .. (vailWorldSim["Actors"] ?? Enumerable.Empty<JToken>())
-                .Concat(vailWorldSim["InfluenceMemory"] ?? Enumerable.Empty<JToken>())
-                .Select(entry => entry["UniqueId"]?.Value<int>() ?? 0),
-        ];
+        return JsonModifier.UniqueIdsOf([
+            .. vailWorldSim["Actors"] ?? Enumerable.Empty<JToken>(),
+            .. vailWorldSim["InfluenceMemory"] ?? Enumerable.Empty<JToken>(),
+            .. vailWorldSim["EventMemory"] ?? Enumerable.Empty<JToken>(),
+        ]);
     }
 
     public static HashSet<int> CreateActors(
@@ -87,11 +86,7 @@ internal static class ActorCreator
             actorTemplate["FamilyId"] = familyId;
         }
 
-        var coordinates =
-            spaceBetween > 0 && spawnCount > 0
-                ? position.DistributeCoordinates(spawnCount, spaceBetween, spawnPattern)
-                : [];
-
+        var coordinates = position.DistributeCoordinates(spawnCount, spaceBetween, spawnPattern);
         var allUniqueIds = UniqueIdsOf(vailWorldSim);
         var newUniqueIds = new HashSet<int>();
         var nextUniqueId = 1;

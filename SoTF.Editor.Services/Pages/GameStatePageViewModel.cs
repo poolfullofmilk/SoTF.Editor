@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 using NLog;
@@ -9,25 +10,10 @@ using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Services.Pages;
 
-public partial class GameStatePageViewModel
+public sealed partial class GameStatePageViewModel
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
     private readonly GameData _gameData;
-
-    private static readonly string[] s_settingNames =
-    [
-        "GameName",
-        Constants.GameStateKeys.GameType,
-        "SaveTime",
-        Constants.GameStateKeys.GameDays,
-        Constants.GameStateKeys.GameHours,
-        Constants.GameStateKeys.GameMinutes,
-        Constants.GameStateKeys.GameSeconds,
-        Constants.GameStateKeys.GameMilliseconds,
-        Constants.GameStateKeys.CrashSite,
-        Constants.GameStateKeys.IsRobbyDead,
-        Constants.GameStateKeys.IsVirginiaDead,
-    ];
 
     public GameStatePageViewModel(GameData gameData)
     {
@@ -56,7 +42,11 @@ public partial class GameStatePageViewModel
         Settings
             .Where(IsChanged)
             .Select(setting => AppText.Get(TextKeys.Setting(setting.Name)))
-            .Concat(NamedIntDatas.Where(IsChanged).Select(setting => setting.Name));
+            .Concat(
+                NamedIntDatas
+                    .Where(IsChanged)
+                    .Select(setting => Formatter.ReadableName(setting.Name))
+            );
 
     public string ValueState =>
         string.Join('\n', AllSettings.Select(setting => LoadedValues.Format(setting.GetValue())));
@@ -205,8 +195,8 @@ public partial class GameStatePageViewModel
         }
 
         Settings.AddRange(
-            s_settingNames
-                .Select(name => CreateSetting(name, gameState[name]))
+            TextKeys
+                .SettingNames.Select(name => CreateSetting(name, gameState[name]))
                 .OfType<GenericSetting>()
         );
         LoadNamedIntDatas(gameState);
@@ -218,22 +208,20 @@ public partial class GameStatePageViewModel
         {
             "GameName" when value != null => new GenericSetting(
                 name,
-                GenericSetting.DataType.String,
-                name
+                GenericSetting.DataType.String
             )
             {
                 StringValue = value.ToString(),
             },
             Constants.GameStateKeys.GameType or "SaveTime" when value != null => new GenericSetting(
                 name,
-                GenericSetting.DataType.ReadOnly,
-                name
+                GenericSetting.DataType.ReadOnly
             )
             {
                 StringValue = ReadOnlyText(value),
             },
             Constants.GameStateKeys.IsRobbyDead or Constants.GameStateKeys.IsVirginiaDead =>
-                new GenericSetting(name, GenericSetting.DataType.ReadOnly, name)
+                new GenericSetting(name, GenericSetting.DataType.ReadOnly)
                 {
                     StringValue = AppText.Get(value?.Value<bool>() == true ? "Yes" : "No"),
                 },
@@ -242,28 +230,28 @@ public partial class GameStatePageViewModel
             Constants.GameStateKeys.GameMinutes or Constants.GameStateKeys.GameSeconds =>
                 IntegerSetting(name, value, 59),
             Constants.GameStateKeys.GameMilliseconds => IntegerSetting(name, value, 999),
-            Constants.GameStateKeys.CrashSite when value != null => new GenericSetting(
-                name,
-                GenericSetting.DataType.Enum,
-                name
-            )
-            {
-                StringValue = value.ToString(),
-                SelectedItem = value.ToString(),
-                PossibleValues =
-                {
-                    { "tree", AppText.Get("CrashSiteTree") },
-                    { "ocean", AppText.Get("CrashSiteOcean") },
-                    { "snow", AppText.Get("CrashSiteSnow") },
-                },
-            },
+            Constants.GameStateKeys.CrashSite when value != null => CrashSiteSetting(name, value),
             _ => null,
         };
     }
 
+    private static GenericSetting CrashSiteSetting(string name, JToken value)
+    {
+        var setting = new GenericSetting(name, GenericSetting.DataType.Enum)
+        {
+            SelectedItem = value.ToString(),
+        };
+        foreach (var site in TextKeys.CrashSites)
+        {
+            setting.PossibleValues.Add(site, AppText.Get(TextKeys.CrashSite(site)));
+        }
+
+        return setting;
+    }
+
     private static GenericSetting IntegerSetting(string name, JToken? value, int max)
     {
-        return new GenericSetting(name, GenericSetting.DataType.Integer, name)
+        return new GenericSetting(name, GenericSetting.DataType.Integer)
         {
             IntValue = value?.Value<int>() ?? 0,
             MinInt = 0,
@@ -275,9 +263,10 @@ public partial class GameStatePageViewModel
     {
         return value.Type switch
         {
-            JTokenType.Date => Formatter.FormatDateTime(value.Value<DateTime>()),
             JTokenType.Boolean => AppText.Get(value.Value<bool>() ? "Yes" : "No"),
-            _ => value.ToString(),
+            _ => DateTime.TryParse(value.ToString(), CultureInfo.InvariantCulture, out var time)
+                ? Formatter.FormatDateTime(time)
+                : value.ToString(),
         };
     }
 
@@ -299,7 +288,7 @@ public partial class GameStatePageViewModel
             var saveValue = namedIntData["SaveValue"]?.Value<int>() ?? 0;
             if (saveValue > 3)
             {
-                s_logger.Warn($"Found Save Value {saveValue} Above 3 For {nameId}");
+                s_logger.Warn($"Found Save Value Above 3 Name={nameId}, Value={saveValue}");
             }
 
             if (namedIntDatasByName.TryGetValue(nameId, out var known))
@@ -309,7 +298,7 @@ public partial class GameStatePageViewModel
             }
 
             NamedIntDatas.Add(
-                new GenericSetting(nameId, GenericSetting.DataType.Integer, namedIntData.Path)
+                new GenericSetting(nameId, GenericSetting.DataType.Integer)
                 {
                     IntValue = saveValue,
                     MaxInt = Math.Max(saveValue, 3),
@@ -318,42 +307,37 @@ public partial class GameStatePageViewModel
         }
     }
 
-    public bool Update(Savegame savegame)
+    public void Update(Savegame savegame)
     {
+        if (!HasChanges)
+        {
+            return;
+        }
+
         var saveDataWrapper = savegame.SavegameStore.LoadJsonRaw(
             SavegameStore.FileType.GameStateSaveData
         );
         if (saveDataWrapper?.GetJsonBasedToken(Constants.JsonKeys.GameState) is not { } gameState)
         {
-            return false;
+            throw new InvalidDataException("Found No Game State To Write");
         }
 
-        var hasChanges = false;
+        var hasChanges = MergeNamedIntDatas(gameState);
         foreach (var setting in Settings)
         {
             hasChanges |= setting.MergeTo(gameState);
-        }
-
-        if (gameState["NamedIntDatas"] is { } namedIntDataToken)
-        {
-            hasChanges |= MergeNamedIntDatas(NamedIntDatas, namedIntDataToken);
         }
 
         if (hasChanges)
         {
             saveDataWrapper.MarkAsModified(Constants.JsonKeys.GameState);
         }
-
-        return hasChanges;
     }
 
-    private static bool MergeNamedIntDatas(
-        IEnumerable<GenericSetting> newNamedIntDatas,
-        JToken namedIntDataToken
-    )
+    private bool MergeNamedIntDatas(JToken gameState)
     {
-        var existingNamedIntData = namedIntDataToken.ToObject<List<NamedIntData>>() ?? [];
-        var newNamedIntData = newNamedIntDatas
+        var existingNamedIntData = gameState["NamedIntDatas"]?.ToObject<List<NamedIntData>>() ?? [];
+        var newNamedIntData = NamedIntDatas
             .Where(setting => setting.IntValue != null)
             .Select(setting => new NamedIntData(setting.Name, setting.IntValue!.Value))
             .ToList();
@@ -363,11 +347,10 @@ public partial class GameStatePageViewModel
             return false;
         }
 
-        namedIntDataToken.Replace(JToken.FromObject(newNamedIntData));
-
+        gameState["NamedIntDatas"] = JToken.FromObject(newNamedIntData);
         return true;
     }
 
-    [GeneratedRegex(@"(\..*Crate.*\.)|(\..*Storage.*\.)|(\..*Case.*\.)|(.*\.Meds\..*)")]
+    [GeneratedRegex(@"(\..*Crate.*\.)|(\..*Storage.*\.)|(\..*[Cc]ase.*\.)|(.*\.Meds\..*)")]
     private static partial Regex ResetCrateNameIdPattern();
 }

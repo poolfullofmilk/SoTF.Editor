@@ -15,8 +15,8 @@ public sealed class GameSetupPageViewModel
     public const string HardSurvivalGameMode = "HardSurvival";
     public const string SettingValueHigh = "High";
     public const string SettingValueDefault = "Default";
-    public const string SettingValueLOW = "LOW";
-    public const string SettingValueNORMAL = "NORMAL";
+    public const string SettingValueLowUpper = "LOW";
+    public const string SettingValueNormalUpper = "NORMAL";
     public const string SettingValueNormal = "Normal";
     public const string SettingValueReduced = "Reduced";
     public const string SettingValueOff = "Off";
@@ -135,8 +135,7 @@ public sealed class GameSetupPageViewModel
         SelectedMode = CustomGameMode;
     }
 
-    public bool HasChanges =>
-        !SameEntries(_stringSettings, _loadedStrings) || !SameEntries(_boolSettings, _loadedBools);
+    public bool HasChanges => ChangedKeys.Any();
 
     public IEnumerable<string> ChangedKeys =>
         _stringSettings
@@ -163,17 +162,6 @@ public sealed class GameSetupPageViewModel
     {
         return GetBool(key, fallback)
             != (_loadedBools.TryGetValue(key, out var loaded) ? loaded : fallback);
-    }
-
-    private static bool SameEntries<TValue>(
-        Dictionary<string, TValue> current,
-        Dictionary<string, TValue> loaded
-    )
-    {
-        return current.Count == loaded.Count
-            && current.All(pair =>
-                loaded.TryGetValue(pair.Key, out var value) && Equals(value, pair.Value)
-            );
     }
 
     public void Load(Savegame? savegame)
@@ -227,19 +215,19 @@ public sealed class GameSetupPageViewModel
             ?[SettingsKey];
     }
 
-    public bool Update(Savegame savegame)
+    public void Update(Savegame savegame)
     {
-        PrepareSettingsBeforeMerge();
-        var hasChanges = Merge(savegame);
-
-        if (!_stringSettings.TryGetValue(GameSetupKeys.Mode, out var mode))
+        if (!HasChanges)
         {
-            return hasChanges;
+            return;
         }
 
-        return savegame.ModifyGameState(
-                new Dictionary<string, object> { { GameStateKeys.GameType, mode } }
-            ) || hasChanges;
+        PrepareSettingsBeforeMerge();
+        Merge(savegame);
+        if (_stringSettings.TryGetValue(GameSetupKeys.Mode, out var mode))
+        {
+            savegame.ModifyGameState(GameStateKeys.GameType, mode);
+        }
     }
 
     private void PrepareSettingsBeforeMerge()
@@ -287,8 +275,8 @@ public sealed class GameSetupPageViewModel
                 _stringSettings[GameSetupKeys.EnemyAggression] = SettingValueHigh;
                 _stringSettings[GameSetupKeys.EnemyArmour] = SettingValueHigh;
                 _stringSettings[GameSetupKeys.EnemyDamage] = SettingValueHigh;
-                _stringSettings[GameSetupKeys.EnemyHealth] = SettingValueNORMAL;
-                _stringSettings[GameSetupKeys.AnimalSpawnRate] = SettingValueLOW;
+                _stringSettings[GameSetupKeys.EnemyHealth] = SettingValueNormalUpper;
+                _stringSettings[GameSetupKeys.AnimalSpawnRate] = SettingValueLowUpper;
                 _stringSettings[GameSetupKeys.ConsumableEffects] = SettingValueHard;
                 _stringSettings[GameSetupKeys.PlayerStatsDamage] = SettingValueHard;
                 _stringSettings[GameSetupKeys.ColdPenalties] = SettingValueHard;
@@ -299,19 +287,19 @@ public sealed class GameSetupPageViewModel
                 _stringSettings[GameSetupKeys.EnemyArmour] = SettingValueHigh;
                 _stringSettings[GameSetupKeys.EnemyDamage] = SettingValueHigh;
                 _stringSettings[GameSetupKeys.EnemyHealth] = SettingValueHigh;
-                _stringSettings[GameSetupKeys.AnimalSpawnRate] = SettingValueLOW;
+                _stringSettings[GameSetupKeys.AnimalSpawnRate] = SettingValueLowUpper;
                 break;
         }
     }
 
-    private bool Merge(Savegame savegame)
+    private void Merge(Savegame savegame)
     {
         var saveDataWrapper = savegame.SavegameStore.LoadJsonRaw(
             SavegameStore.FileType.GameSetupSaveData
         );
         if (GetSettings(savegame) is not JArray settings || saveDataWrapper == null)
         {
-            return false;
+            return;
         }
 
         List<JToken> finalSettings = [];
@@ -339,9 +327,13 @@ public sealed class GameSetupPageViewModel
             {
                 hasChanges |= (SettingEntry.ReadBool(setting) ?? false) != newBoolValue;
             }
-            else
+            else if (_loadedStrings.ContainsKey(name) || _loadedBools.ContainsKey(name))
             {
                 hasChanges = true;
+            }
+            else
+            {
+                finalSettings.Add(setting);
             }
         }
 
@@ -379,7 +371,5 @@ public sealed class GameSetupPageViewModel
             settings.ReplaceAll(finalSettings.ToArray());
             saveDataWrapper.MarkAsModified(JsonKeys.GameSetup);
         }
-
-        return hasChanges;
     }
 }

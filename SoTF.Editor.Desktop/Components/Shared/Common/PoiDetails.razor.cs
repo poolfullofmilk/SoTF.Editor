@@ -15,7 +15,7 @@ using Position = SoTF.Editor.Data.Models.Position;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class PoiDetails
+public sealed partial class PoiDetails
 {
     [Parameter]
     public required BasePoi Poi { get; set; }
@@ -60,8 +60,6 @@ public partial class PoiDetails
     public required NavigationManager NavigationManager { get; set; }
 
     private const float NearbyMetres = 10;
-
-    private bool IsClientSave => MainViewModel.SelectedSavegame?.IsMultiPlayerClient() == true;
 
     private bool PlayerIsThere =>
         Poi.Position is { } destination && IsNear(destination, PlayerPage.PlayerState.Pos);
@@ -161,16 +159,6 @@ public partial class PoiDetails
                         )
                     );
                     break;
-                case WorldItemPoi worldItemPoi:
-                    details.Add(
-                        new(
-                            AppText.Get("IsCopy"),
-                            worldItemPoi.State.IsRuntimeCreated
-                                ? AppText.Get("Yes")
-                                : AppText.Get("No")
-                        )
-                    );
-                    break;
                 case ItemPoi itemPoi:
                     details.Add(new(AppText.Get("ItemId"), itemPoi.Item.Item.Id.ToString()));
                     details.Add(
@@ -234,7 +222,11 @@ public partial class PoiDetails
 
     private async Task RemoveZiplineAsync(ZiplinePoi zipline)
     {
-        MapViewModel.RemoveZipline(zipline);
+        if (!MapViewModel.RemoveZipline(zipline))
+        {
+            Snackbar.Add(AppText.Get("NothingToChange"), Severity.Info);
+        }
+
         await OnMapChanged.InvokeAsync();
     }
 
@@ -249,6 +241,12 @@ public partial class PoiDetails
         if (actorPoi.IsFollower && PlayerPage.PlayerState.Pos.Area.IsUnderground())
         {
             Snackbar.Add(AppText.Get("FollowersStayOutside"), Severity.Warning);
+            return;
+        }
+
+        if (!PlayerPage.PlayerState.Pos.Area.TakesActors)
+        {
+            Snackbar.Add(AppText.Get("UnknownArea"), Severity.Warning);
             return;
         }
 
@@ -315,8 +313,7 @@ public partial class PoiDetails
         };
         var dialog = await DialogService.ShowAsync<TeleportDialog>(
             AppText.Get("Teleport"),
-            parameters,
-            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true }
+            parameters
         );
         await dialog.Result;
     }
@@ -334,8 +331,7 @@ public partial class PoiDetails
             new DialogParameters<SpawnActorsDialog>
             {
                 { spawnDialog => spawnDialog.Destination, Poi },
-            },
-            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true }
+            }
         );
         await dialog.Result;
     }

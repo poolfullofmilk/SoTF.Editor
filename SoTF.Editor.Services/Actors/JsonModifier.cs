@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Linq;
+using SoTF.Editor.Data.Models.SaveData.Actor;
 
 namespace SoTF.Editor.Services.Actors;
 
@@ -42,6 +43,32 @@ public static class JsonModifier
     public static int? UniqueIdOf(JToken entry)
     {
         return entry["UniqueId"]?.Value<int>();
+    }
+
+    public static HashSet<int> UniqueIdsOf(IEnumerable<JToken>? entries)
+    {
+        return [.. (entries ?? []).Select(UniqueIdOf).OfType<int>()];
+    }
+
+    public static Dictionary<int, JToken> NewestById(JToken? entries)
+    {
+        var newest = new Dictionary<int, JToken>();
+        foreach (var entry in entries as JArray ?? [])
+        {
+            if (UniqueIdOf(entry) is { } uniqueId)
+            {
+                newest[uniqueId] = entry;
+            }
+        }
+
+        return newest;
+    }
+
+    public static JToken? PlayerInfluenceOf(JToken? memory)
+    {
+        return memory?["Influences"]?.FirstOrDefault(influence =>
+            influence["TypeId"]?.ToString() == Influence.Type.Player
+        );
     }
 
     public static void RestoreEntries(

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class DetailsSection
+public sealed partial class DetailsSection
 {
     [Parameter]
     public required string Title { get; set; }

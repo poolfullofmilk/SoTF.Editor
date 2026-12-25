@@ -11,13 +11,6 @@ public sealed class RegrowTreesViewModel
     private const VegetationState AllStates =
         VegetationState.Gone | VegetationState.HalfChopped | VegetationState.Stumps;
 
-    private static readonly Dictionary<VegetationState, string> s_stateKeys = new()
-    {
-        [VegetationState.Gone] = "Gone",
-        [VegetationState.HalfChopped] = "HalfChopped",
-        [VegetationState.Stumps] = "Stumps",
-    };
-
     private readonly Dictionary<VegetationState, int> _counts;
     private readonly SaveDataWrapper? _wrapper;
 
@@ -31,7 +24,8 @@ public sealed class RegrowTreesViewModel
             .ToDictionary(group => group.Key, group => group.Count());
     }
 
-    public static IEnumerable<VegetationState> States => s_stateKeys.Keys;
+    public static IEnumerable<VegetationState> States =>
+        Enum.GetValues<VegetationState>().Where(state => state != VegetationState.None);
 
     public int PctRegrow { get; set; } = 100;
 
@@ -39,7 +33,7 @@ public sealed class RegrowTreesViewModel
 
     public static string Label(VegetationState state)
     {
-        return AppText.Get(s_stateKeys[state]);
+        return AppText.Get(TextKeys.Vegetation(state));
     }
 
     public int CountOf(VegetationState state)
@@ -52,13 +46,11 @@ public sealed class RegrowTreesViewModel
         var countRegrown = Regrow();
         var states = string.Join(
             ", ",
-            States
-                .Where(state => VegetationStateSelected.HasFlag(state))
-                .Select(state => AppText.Get(s_stateKeys[state]))
+            States.Where(state => VegetationStateSelected.HasFlag(state)).Select(Label)
         );
         return countRegrown == 0
             ? AppText.Format("NoTreesRegrown", states)
-            : AppText.Format("TreesRegrown", countRegrown, states);
+            : AppText.Format("TreesRegrown", countRegrown.ToString("N0"), states);
     }
 
     public bool CanRegrowTrees()

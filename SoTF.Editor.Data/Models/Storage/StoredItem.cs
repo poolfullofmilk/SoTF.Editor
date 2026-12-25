@@ -17,7 +17,8 @@ public sealed class StoredItem
         int count,
         List<ItemWrapper> supportedItems,
         int? maxPerSlot,
-        List<UniqueItem>? uniqueItems = null
+        List<UniqueItem>? uniqueItems = null,
+        int? blockIndex = null
     )
     {
         _maxPerSlot = maxPerSlot;
@@ -26,13 +27,14 @@ public sealed class StoredItem
         SupportedItems = supportedItems;
         _uniqueItems = uniqueItems ?? [];
         _loadedCount = count;
+        BlockIndex = blockIndex;
     }
 
     public List<ItemWrapper> SupportedItems { get; }
 
-    public List<BaseStorageModule>? Modules => _uniqueItems.FirstOrDefault()?.Modules;
+    public int? BlockIndex { get; private set; }
 
-    public int Max => _maxPerSlot ?? SelectedItem?.Max ?? 0;
+    public int Max => Math.Max(_maxPerSlot ?? SelectedItem?.Max ?? 0, _loadedCount);
 
     public ItemWrapper? SelectedItem
     {
@@ -47,11 +49,24 @@ public sealed class StoredItem
             field = value;
             _uniqueItems = [];
             _loadedCount = -1;
+            BlockIndex = null;
             Count = value == null ? 0 : Max;
         }
     }
 
-    public List<UniqueItem> UniqueItemsToSave()
+    public StorageItemBlock? ToItemBlock()
+    {
+        return Count == 0 || SelectedItem is not { } item
+            ? null
+            : new StorageItemBlock
+            {
+                TotalCount = Count,
+                ItemId = item.Item.Id,
+                UniqueItems = UniqueItemsToSave(),
+            };
+    }
+
+    private List<UniqueItem> UniqueItemsToSave()
     {
         if (Count == _loadedCount)
         {
@@ -71,7 +86,13 @@ public sealed class StoredItem
     {
         if (SelectedItem?.FoodSpoilStorageModuleWrapper is { } moduleWrapper)
         {
-            return new UniqueItem { Modules = [moduleWrapper.FoodSpoilStorageModule] };
+            List<BaseStorageModule> modules = [moduleWrapper.FoodSpoilStorageModule];
+            if (SelectedItem.SourceActorStorageModule is { } sourceActorModule)
+            {
+                modules.Add(sourceActorModule);
+            }
+
+            return new UniqueItem { Modules = modules };
         }
 
         return _uniqueItems.Count > 0 ? new UniqueItem { Modules = _uniqueItems[0].Modules } : null;
@@ -86,7 +107,7 @@ public sealed class StoredItem
     {
         if (HasItem())
         {
-            Count = Max;
+            Count = Math.Max(Count, Max);
         }
     }
 

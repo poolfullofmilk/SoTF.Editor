@@ -8,8 +8,7 @@
              TransformOrigin="Origin.TopLeft">
         @foreach (var (culture, name) in AppText.Languages)
         {
-            <MudMenuItem Icon="@(AppCulture.Current == culture ? Icons.Material.Rounded.Check : string.Empty)"
-                         IconColor="Color.Secondary"
+            <MudMenuItem Icon="@(AppCulture.Current == culture ? Icons.Material.Rounded.Check : null)"
                          OnClick="@(() => SetCultureAsync(culture))">
                 @name
             </MudMenuItem>

@@ -3639,7 +3639,7 @@
     {
       "id": 110,
       "slots": 1,
-      "maxPerSlot": 1,
+      "maxPerSlot": 5,
       "restrictedItemIds": [
         479
       ],
@@ -4770,32 +4770,32 @@
       "graphMask": 1
     },
     {
-      "name": "Bunker A (Maintenance)",
+      "name": "Maintenance A",
       "areaMask": 131072,
       "graphMask": 64
     },
     {
-      "name": "Bunker B (Maintenance)",
+      "name": "Maintenance B",
       "areaMask": 262144,
       "graphMask": 128
     },
     {
-      "name": "Bunker C (Maintenance)",
+      "name": "Maintenance C",
       "areaMask": 524288,
       "graphMask": 256
     },
     {
-      "name": "Bunker D (Entertainment)",
+      "name": "Entertainment Bunker",
       "areaMask": 1048576,
       "graphMask": 16
     },
     {
-      "name": "Bunker E (Food)",
+      "name": "Food and Dining Bunker",
       "areaMask": 2097152,
       "graphMask": 32
     },
     {
-      "name": "Bunker F (Residential)",
+      "name": "Residential Bunker",
       "areaMask": 4194304,
       "graphMask": 1024
     },
@@ -4820,7 +4820,7 @@
       "graphMask": 2048
     },
     {
-      "name": "Cave E / Bunker G (Luxury)",
+      "name": "Cave E / Luxury Bunker",
       "areaMask": 32,
       "graphMask": 512
     },

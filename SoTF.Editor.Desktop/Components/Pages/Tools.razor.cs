@@ -7,7 +7,7 @@ using SoTF.Editor.Services.Tools;
 
 namespace SoTF.Editor.Desktop.Components.Pages;
 
-public partial class Tools : EditorPageBase
+public sealed partial class Tools : EditorPageBase
 {
     private static readonly ToolSection[] s_sections =
     [
@@ -163,20 +163,17 @@ public partial class Tools : EditorPageBase
         return AppText.Get(GameStatePage.SetToEndgame() ? "ChangesAdded" : "NothingToChange");
     }
 
-    private async Task ShowDialogAsync<TDialog>()
+    private async Task ShowDialogAsync<TDialog>(string titleKey)
         where TDialog : IComponent
     {
-        var dialog = await DialogService.ShowAsync<TDialog>(
-            (string?)null,
-            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true }
-        );
+        var dialog = await DialogService.ShowAsync<TDialog>(AppText.Get(titleKey));
         await dialog.Result;
     }
 
     private static Tool DialogTool<TDialog>(string titleKey, string icon)
         where TDialog : IComponent
     {
-        return new Tool(titleKey, icon, page => page.ShowDialogAsync<TDialog>());
+        return new Tool(titleKey, icon, page => page.ShowDialogAsync<TDialog>(titleKey));
     }
 
     private static Tool ConfirmedTool(string titleKey, string icon, Func<Tools, string> action)

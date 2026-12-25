@@ -52,6 +52,8 @@ public static class TextKeys
 
     public static string Construction(ElementProfileCategory category) => $"Construction{category}";
 
+    public static string Vegetation(VegetationState state) => state.ToString();
+
     public static string Setting(string name) => "Setting" + Pascal(name.TrimStart('_'));
 
     public static string SettingInfo(string name) => Setting(name) + "Info";
@@ -80,16 +82,16 @@ public static class TextKeys
     public static IReadOnlyList<string> SettingNames { get; } =
     [
         "GameName",
-        "SaveTime",
         "GameType",
+        "SaveTime",
         "GameDays",
         "GameHours",
         "GameMinutes",
         "GameSeconds",
         "GameMilliseconds",
-        "IsVirginiaDead",
-        "IsRobbyDead",
         "CrashSite",
+        "IsRobbyDead",
+        "IsVirginiaDead",
         "_isRaining",
         "_rainBlocked",
         "_cloudState",
@@ -97,7 +99,8 @@ public static class TextKeys
         "_startingDayOffset",
     ];
 
-    private static readonly string[] s_crashSites = ["tree", "ocean", "snow"];
+    public static IReadOnlyList<string> CrashSites { get; } = ["tree", "ocean", "snow"];
+
     private static readonly string[] s_gameModes =
     [
         "Normal",
@@ -170,9 +173,14 @@ public static class TextKeys
             .Concat(Enum.GetValues<GuestRole>().Select(GuestRole))
             .Concat(Enum.GetValues<ScrewStructureModificationMode>().Select(StructureMode))
             .Concat(Enum.GetValues<ElementProfileCategory>().Select(Construction))
+            .Concat(
+                Enum.GetValues<VegetationState>()
+                    .Where(state => state != VegetationState.None)
+                    .Select(Vegetation)
+            )
             .Concat(SettingNames.Select(Setting))
             .Concat(SettingsWithInfo.Select(SettingInfo))
-            .Concat(s_crashSites.Select(CrashSite))
+            .Concat(CrashSites.Select(CrashSite))
             .Concat(s_gameModes.Select(GameMode))
             .Concat(
                 Enum.GetValues<PoiGroupType>()

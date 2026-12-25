@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Web.WebView2.Core;
 using MudBlazor;
 using MudBlazor.Services;
 using Newtonsoft.Json;
@@ -13,7 +15,7 @@ using SoTF.Editor.Services.Settings;
 
 namespace SoTF.Editor.Desktop;
 
-public partial class App : Application
+public sealed partial class App : Application
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
@@ -57,6 +59,7 @@ public partial class App : Application
         );
         if (!isFirstInstance)
         {
+            _ = AllowSetForegroundWindow(-1);
             _showSignal.Set();
             Shutdown();
             return;
@@ -70,7 +73,9 @@ public partial class App : Application
         {
             s_logger.Fatal(exception, "Failed To Start");
             MessageBox.Show(
-                $"{AppInfo.DisplayName} Could Not Start, See The Log In {logDirectory}",
+                exception is WebView2RuntimeNotFoundException
+                    ? AppText.Get("WebView2Missing")
+                    : AppText.Format("UnableToStart", logDirectory),
                 AppInfo.DisplayName,
                 MessageBoxButton.OK,
                 MessageBoxImage.Error
@@ -87,6 +92,7 @@ public partial class App : Application
             Path.Combine(AppInfo.DataDirectory, "WebView2")
         );
         AppCulture.Apply(UserSettings.Current.Language);
+        _ = CoreWebView2Environment.GetAvailableBrowserVersionString();
 
         DispatcherUnhandledException += (_, exceptionArgs) =>
         {
@@ -155,9 +161,13 @@ public partial class App : Application
         var missingKeys = TextKeys.MissingKeys(gameData);
         if (missingKeys.Count > 0)
         {
-            s_logger.Warn($"Found Missing Text Keys {string.Join(", ", missingKeys)}");
+            s_logger.Warn($"Found Missing Text Keys={string.Join(",", missingKeys)}");
         }
 
         Debug.Assert(missingKeys.Count == 0, string.Join(", ", missingKeys));
     }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool AllowSetForegroundWindow(int processId);
 }

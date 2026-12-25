@@ -34,7 +34,7 @@ public sealed class FollowerState
             Constants.Actors.StateAlive => AppText.Get("Alive"),
             Constants.Actors.StateDead => AppText.Get("Dead"),
             null => AppText.Get(IsMarkedDead ? "Dead" : "NotInSave"),
-            _ => AppText.Get("Unknown"),
+            { } state => Actor.StateText(state),
         };
 
     public int? UniqueId { get; set; }
@@ -54,6 +54,15 @@ public sealed class FollowerState
     public List<Outfit> Outfits { get; }
     public List<EquippableItem> Inventory { get; } = [];
     public List<Influence> Influences { get; } = [];
+
+    public static bool CanRevive(int? state)
+    {
+        return state
+            is Constants.Actors.StateDying
+                or Constants.Actors.StateInjured
+                or Constants.Actors.StateDead
+                or Constants.Actors.StateDespawned;
+    }
 
     public HashSet<int> GetSelectedInventoryItemIds()
     {

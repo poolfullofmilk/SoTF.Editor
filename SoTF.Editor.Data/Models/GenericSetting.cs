@@ -2,11 +2,7 @@ using Newtonsoft.Json.Linq;
 
 namespace SoTF.Editor.Data.Models;
 
-public sealed class GenericSetting(
-    string name,
-    GenericSetting.DataType type,
-    string? dataPath = null
-)
+public sealed class GenericSetting(string name, GenericSetting.DataType type)
 {
     public enum DataType
     {
@@ -29,7 +25,6 @@ public sealed class GenericSetting(
     public string? StringValue { get; set; }
 
     public string Name { get; } = name;
-    public string? DataPath { get; } = dataPath;
     public DataType Type { get; } = type;
 
     public Dictionary<object, string> PossibleValues { get; } = [];
@@ -51,21 +46,21 @@ public sealed class GenericSetting(
 
     public bool MergeTo(JToken target)
     {
-        if (Type == DataType.ReadOnly || DataPath == null || target is not JObject targetObject)
+        if (Type == DataType.ReadOnly || target is not JObject targetObject)
         {
             return false;
         }
 
         var newToken = GetValue() is { } value ? JToken.FromObject(value) : JValue.CreateNull();
 
-        if (targetObject[DataPath] is not { } token)
+        if (targetObject[Name] is not { } token)
         {
             if (IsDefault(newToken))
             {
                 return false;
             }
 
-            targetObject[DataPath] = newToken;
+            targetObject[Name] = newToken;
             return true;
         }
 

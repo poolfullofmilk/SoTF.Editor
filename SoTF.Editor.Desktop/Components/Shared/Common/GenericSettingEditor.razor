@@ -10,12 +10,6 @@
                           @bind-Value="Setting.StringValue"
                           Margin="Margin.Dense" />
             break;
-        case GenericSetting.DataType.Boolean:
-            <MudSwitch T="bool"
-                       Value="Setting.BoolValue ?? false"
-                       ValueChanged="value => Setting.BoolValue = value"
-                       Color="Color.Info" />
-            break;
         case GenericSetting.DataType.Integer:
             <NumberField T="int?"
                          @bind-Value="Setting.IntValue"

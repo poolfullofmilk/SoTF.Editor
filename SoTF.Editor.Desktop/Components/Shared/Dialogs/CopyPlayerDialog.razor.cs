@@ -4,13 +4,12 @@ using Newtonsoft.Json;
 using NLog;
 using SoTF.Editor.Data.Enums;
 using SoTF.Editor.Data.Helpers;
-using SoTF.Editor.Data.Resources;
 using SoTF.Editor.Services.Savegames;
 using SoTF.Editor.Services.Tools;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class CopyPlayerDialog
+public sealed partial class CopyPlayerDialog
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 

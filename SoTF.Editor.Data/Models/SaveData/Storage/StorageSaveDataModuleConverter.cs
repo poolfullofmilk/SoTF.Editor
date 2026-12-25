@@ -1,7 +1,6 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SoTF.Editor.Data.Models.SaveData.Storage.Module;
-using SoTF.Editor.Data.Models.Storage;
 
 namespace SoTF.Editor.Data.Models.SaveData.Storage;
 

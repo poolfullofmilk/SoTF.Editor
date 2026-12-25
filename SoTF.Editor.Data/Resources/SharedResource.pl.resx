@@ -73,9 +73,6 @@
   <data name="Yes" xml:space="preserve">
     <value>Tak</value>
   </data>
-  <data name="Ok" xml:space="preserve">
-    <value>OK</value>
-  </data>
   <data name="Position" xml:space="preserve">
     <value>Pozycja</value>
   </data>
@@ -231,9 +228,6 @@
   </data>
   <data name="RemoveSpawnerTooltip" xml:space="preserve">
     <value>NPC nie pojawi się ponownie</value>
-  </data>
-  <data name="ReplaceType" xml:space="preserve">
-    <value>Zmień Typ</value>
   </data>
   <data name="TeleportManyWarning" xml:space="preserve">
     <value>Teleportowanie wielu aktorów w jedno miejsce może zawiesić grę</value>
@@ -554,13 +548,10 @@
     <value>Nastawienie</value>
   </data>
   <data name="Open" xml:space="preserve">
-    <value>Otwórz</value>
+    <value>Otwarty</value>
   </data>
   <data name="AddAll" xml:space="preserve">
     <value>Dodaj Wszystko</value>
-  </data>
-  <data name="Max" xml:space="preserve">
-    <value>Maks</value>
   </data>
   <data name="RemoveAll" xml:space="preserve">
     <value>Usuń Wszystko</value>
@@ -588,6 +579,9 @@
   </data>
   <data name="SurfaceOnly" xml:space="preserve">
     <value>Tylko Powierzchnia</value>
+  </data>
+  <data name="Surface" xml:space="preserve">
+    <value>Powierzchnia</value>
   </data>
   <data name="UndergroundOnly" xml:space="preserve">
     <value>Tylko Jaskinie i Bunkry</value>
@@ -637,9 +631,6 @@
   <data name="Owned" xml:space="preserve">
     <value>Posiadane</value>
   </data>
-  <data name="IsCopy" xml:space="preserve">
-    <value>Sklonowany</value>
-  </data>
   <data name="Underground" xml:space="preserve">
     <value>Pod Ziemią</value>
   </data>
@@ -668,7 +659,7 @@
     <value>Odstęp</value>
   </data>
   <data name="SpaceBetweenTooltip" xml:space="preserve">
-    <value>Odstęp między aktorami, powyżej 0 ustawia ich w siatce</value>
+    <value>Odstęp między aktorami, powyżej 0 ustawia ich w wybranym układzie</value>
   </data>
   <data name="SpawnPattern" xml:space="preserve">
     <value>Układ Przywołania</value>
@@ -714,6 +705,9 @@
   </data>
   <data name="PickCaveText" xml:space="preserve">
     <value>Zapis nie rozróżnia tych jaskiń dla tego NPC. Wybierz tę, w której stoi, inaczej gracz spadnie pod mapę</value>
+  </data>
+  <data name="UnknownArea" xml:space="preserve">
+    <value>Edytor nie zna tego obszaru, więc nikogo nie można tam przenieść</value>
   </data>
   <data name="ToTeleport" xml:space="preserve">
     <value>Do Teleportu</value>
@@ -870,6 +864,12 @@
   </data>
   <data name="PercentDone" xml:space="preserve">
     <value>Procent Ukończenia</value>
+  </data>
+  <data name="LabelValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Percent" xml:space="preserve">
+    <value>{0}%</value>
   </data>
   <data name="StructureModeNone" xml:space="preserve">
     <value>Zostaw</value>
@@ -1043,7 +1043,7 @@
     <value>Brak profilu gracza w {0}</value>
   </data>
   <data name="CloneAtPlayer" xml:space="preserve">
-    <value>Klonuj przy Graczu</value>
+    <value>Skopiuj przy Graczu</value>
   </data>
   <data name="CloneAtPlayerTooltip" xml:space="preserve">
     <value>Tworzy kopię przy graczu</value>
@@ -1052,16 +1052,13 @@
     <value>Usuń Wszystkie Kopie</value>
   </data>
   <data name="RemoveAllCopiesTooltip" xml:space="preserve">
-    <value>Usuwa z mapy każdą kopię tego typu</value>
+    <value>Kopie do usunięcia: {0}. Pojazdy i radia zostawione przez graczy też liczą się jako kopie</value>
   </data>
   <data name="ClonesRemoved" xml:space="preserve">
     <value>Usunięto kopie {1}: {0}</value>
   </data>
   <data name="NothingToRemove" xml:space="preserve">
     <value>Nic do usunięcia</value>
-  </data>
-  <data name="NothingToMove" xml:space="preserve">
-    <value>Nic do przeniesienia</value>
   </data>
   <data name="ObjectCloned" xml:space="preserve">
     <value>Skopiowano {0} do gracza, zapisz, aby zachować</value>
@@ -1073,13 +1070,18 @@
     <value>Przedmiot Świata</value>
   </data>
   <data name="UnableToSave" xml:space="preserve">
-    <value>Nie udało się zapisać: {0}</value>
+    <value>Nie udało się zapisać, zajrzyj do logu</value>
+  </data>
+  <data name="UnableToShowPage" xml:space="preserve">
+    <value>Nie udało się wyświetlić tej strony, zajrzyj do logu</value>
   </data>
   <data name="DiscardChangesTitle" xml:space="preserve">
     <value>Odrzuć Niezapisane Zmiany</value>
   </data>
   <data name="DiscardChangesText" xml:space="preserve">
-    <value>Część zmian nie jest zapisana.\nTak je odrzuca.\nNie zostawia je, abyś mógł najpierw zapisać</value>
+    <value>Część zmian nie jest zapisana.
+Tak je odrzuca.
+Nie zostawia je, abyś mógł najpierw zapisać</value>
   </data>
   <data name="OpenBackupFolder" xml:space="preserve">
     <value>Otwórz Folder Kopii</value>
@@ -1475,7 +1477,7 @@
     <value>Każdy przedmiot, którego nie masz, trafia do ekwipunku</value>
   </data>
   <data name="RemoveAllText" xml:space="preserve">
-    <value>Każdy przedmiot opuszcza ekwipunek</value>
+    <value>Każdy przedmiot opuszcza ekwipunek, zostaje tylko ten w ręce</value>
   </data>
   <data name="FillAllStoragesText" xml:space="preserve">
     <value>Każdy magazyn napełnia się do maksimum</value>
@@ -1484,7 +1486,7 @@
     <value>Każda budowla z listy jest oznaczona do usunięcia, zapis je usuwa</value>
   </data>
   <data name="RemoveConsumedItemsText" xml:space="preserve">
-    <value>Każdy wpis z tej listy zostaje usunięty, więc te przedmioty mogą znów się pojawić</value>
+    <value>Każdy wpis z tej listy zostaje usunięty, więc wszystkie liczby wracają do zera</value>
   </data>
   <data name="SettingStartingDayOffset" xml:space="preserve">
     <value>Przesunięcie Dni Pory Roku</value>
@@ -1508,7 +1510,7 @@
     <value>Gra ustala maksymalne zdrowie z poziomu siły</value>
   </data>
   <data name="ClientSaveHasNoWorld" xml:space="preserve">
-    <value>Zapis klienta zawiera tylko twojego gracza, świat jest w zapisie hosta</value>
+    <value>Zapis gry, do której dołączyłeś, zawiera tylko twojego gracza, świat jest w zapisie hosta</value>
   </data>
   <data name="Season" xml:space="preserve">
     <value>Pora Roku</value>
@@ -1685,10 +1687,10 @@
     <value>Ścięte drzewa odrastają, tyle, ile wynosi wybrana część</value>
   </data>
   <data name="WorldItemClonerText" xml:space="preserve">
-    <value>Kopiuje wózek golfowy, lotnię, Knight V lub radio tam, gdzie stoisz</value>
+    <value>Kopiuje lotnię, Knight V lub radio tam, gdzie stoisz</value>
   </data>
   <data name="ConsumedItemsText" xml:space="preserve">
-    <value>Gra pamięta użyte przedmioty jednorazowe. Usunięcie ich pozwala użyć ich ponownie</value>
+    <value>Gra liczy, co zjadasz i zużywasz. Usunięcie wpisu zeruje jego liczbę</value>
   </data>
   <data name="UnlocksText" xml:space="preserve">
     <value>Odblokowania profilu, takie jak zakończenie i Tryb Kreatywny, dla każdego zapisu</value>
@@ -1780,9 +1782,6 @@
   <data name="RevertPageText" xml:space="preserve">
     <value>Każda niezapisana zmiana na stronie {0} wraca do stanu po wczytaniu</value>
   </data>
-  <data name="AngerLevel" xml:space="preserve">
-    <value>Gniew</value>
-  </data>
   <data name="CannibalAngerNow" xml:space="preserve">
     <value>Teraz średnio {0}%</value>
   </data>
@@ -1791,9 +1790,6 @@
   </data>
   <data name="ShowMenus" xml:space="preserve">
     <value>Pokaż Menu</value>
-  </data>
-  <data name="TeleportCopies" xml:space="preserve">
-    <value>{0}, Kopie: {1}</value>
   </data>
   <data name="Filters" xml:space="preserve">
     <value>Filtry</value>
@@ -1832,7 +1828,9 @@
     <value>Zamknij bez Zapisu</value>
   </data>
   <data name="CloseUnsavedText" xml:space="preserve">
-    <value>Część zmian nie jest zapisana.\nTak zamyka edytor i je odrzuca.\nNie zostawia edytor otwarty, abyś mógł najpierw zapisać</value>
+    <value>Część zmian nie jest zapisana.
+Tak zamyka edytor i je odrzuca.
+Nie zostawia edytor otwarty, abyś mógł najpierw zapisać</value>
   </data>
   <data name="AllStructures" xml:space="preserve">
     <value>Wszystkie Budowle</value>
@@ -1893,6 +1891,9 @@
   </data>
   <data name="JoinedGameName" xml:space="preserve">
     <value>{0} {1} Dni</value>
+  </data>
+  <data name="JoinedGameNameOneDay" xml:space="preserve">
+    <value>{0} {1} Dzień</value>
   </data>
   <data name="Files" xml:space="preserve">
     <value>Inne Pliki</value>
@@ -1991,7 +1992,7 @@
     <value>Towarzysze nie mogą wejść za tobą do jaskiń, najpierw wyjdź z jaskini</value>
   </data>
   <data name="NoArrival" xml:space="preserve">
-    <value>Nie ma gdzie przywołać: jesteś w jaskini i żaden towarzysz nie jest na zewnątrz</value>
+    <value>Nie ma gdzie przywołać: Jesteś w jaskini i żaden towarzysz nie jest na zewnątrz</value>
   </data>
   <data name="ResetFilters" xml:space="preserve">
     <value>Wyczyść Filtry</value>
@@ -2170,9 +2171,6 @@
   <data name="Statistics" xml:space="preserve">
     <value>Statystyki</value>
   </data>
-  <data name="Bunkers" xml:space="preserve">
-    <value>Bunkry</value>
-  </data>
   <data name="ActionCameraVideos" xml:space="preserve">
     <value>Nagrania z Kamery Sportowej</value>
   </data>
@@ -2273,13 +2271,13 @@
     <value>Każda drukarka 3D dostaje 1000 ml żywicy, dość na każdy wydruk</value>
   </data>
   <data name="GardensRipened" xml:space="preserve">
-    <value>Rośliny gotowe do zbioru: {0}</value>
+    <value>Rośliny gotowe do zbioru: {0}, zapisz, aby je zachować</value>
   </data>
   <data name="NothingGrowing" xml:space="preserve">
     <value>Nic nie rośnie</value>
   </data>
   <data name="PrintersFilled" xml:space="preserve">
-    <value>Napełniono drukarki: {0}</value>
+    <value>Napełniono drukarki: {0}, zapisz, aby je zachować</value>
   </data>
   <data name="PrintersFull" xml:space="preserve">
     <value>Każda drukarka ma już dość żywicy</value>
@@ -2301,6 +2299,9 @@
   </data>
   <data name="GameSavedOverEdits" xml:space="preserve">
     <value>Gra zapisała ten zapis. Wczytaj Ponownie pokaże jej zapis i odrzuci twoje niezapisane zmiany</value>
+  </data>
+  <data name="GameSavedMeanwhile" xml:space="preserve">
+    <value>Gra zapisała w międzyczasie ten zapis, więc twoje zmiany nie zostały zapisane. Wczytaj ponownie lub zapisz jeszcze raz</value>
   </data>
   <data name="ReloadedAfterGameSave" xml:space="preserve">
     <value>Wczytano ponownie, gra zapisała ten zapis</value>
@@ -2370,5 +2371,14 @@
   </data>
   <data name="ShowIn" xml:space="preserve">
     <value>Otwórz Stronę: {0}</value>
+  </data>
+  <data name="SomethingWentWrong" xml:space="preserve">
+    <value>Coś poszło nie tak, zajrzyj do logu</value>
+  </data>
+  <data name="UnableToStart" xml:space="preserve">
+    <value>Nie udało się uruchomić, zajrzyj do logu w {0}</value>
+  </data>
+  <data name="WebView2Missing" xml:space="preserve">
+    <value>Brakuje Microsoft Edge WebView2 Runtime, zainstaluj go i uruchom edytor ponownie</value>
   </data>
 </root>

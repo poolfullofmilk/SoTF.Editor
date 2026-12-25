@@ -1,8 +1,8 @@
-﻿using System.Collections;
+using System.Collections;
 
 namespace SoTF.Editor.Data.Models;
 
-public class ItemList(IEnumerable<Item> items) : IEnumerable<Item>
+public sealed class ItemList(IEnumerable<Item> items) : IEnumerable<Item>
 {
     private readonly Dictionary<int, Item> _items = items.ToDictionary(item => item.Id);
 
@@ -19,6 +19,11 @@ public class ItemList(IEnumerable<Item> items) : IEnumerable<Item>
     public Item? GetItem(int id)
     {
         return _items.GetValueOrDefault(id);
+    }
+
+    public Item GetItemOrUnknown(int id)
+    {
+        return GetItem(id) ?? new Item { Id = id };
     }
 
     public IEnumerable<Item>? GetItems(IEnumerable<int>? itemIds)

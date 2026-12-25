@@ -1,4 +1,4 @@
-﻿namespace SoTF.Editor.Data.Helpers;
+namespace SoTF.Editor.Data.Helpers;
 
 public static class Constants
 {
@@ -7,7 +7,10 @@ public static class Constants
         public const int KelvinTypeId = 9;
         public const int VirginiaTypeId = 10;
         public const int StateAlive = 2;
+        public const int StateDying = 4;
+        public const int StateInjured = 5;
         public const int StateDead = 6;
+        public const int StateDespawned = 51;
         public const float FullHealth = 100.0f;
         public const float NoAnger = 0.0f;
         public const float NoFear = 0.0f;
@@ -96,6 +99,7 @@ public static class Constants
         public const string GameState = "Data.GameState";
         public const string VailWorldSim = "Data.VailWorldSim";
         public const string NpcItemInstances = "Data.NpcItemInstances";
+        public const string RobbyOrderManager = "Data.RobbyOrderManager";
         public const string PlayerClothingSystem = "Data.PlayerClothingSystem";
         public const string PlayerState = "Data.PlayerState";
         public const string WeatherSystem = "Data.WeatherSystem";
@@ -110,6 +114,9 @@ public static class Constants
         public const string ScrewTraps = "Data.ScrewTraps";
         public const string Constructions = "Data.Constructions";
         public const string GardenPlotManager = "Data.GardenPlotManager";
+        public const string RainCatcherManager = "Data.RainCatcherManager";
+        public const string RaftManager = "Data.RaftManager";
+        public const string ScrewStructureLinkerManager = "Data.ScrewStructureLinkerManager";
         public const string MultiplayerPlayerRoles = "Data.MultiplayerPlayerRoles";
     }
 

@@ -1,32 +1,17 @@
-﻿using System.Collections.Concurrent;
-
 namespace SoTF.Editor.Data.Models;
 
-public class AreaMaskManager
+public sealed class AreaMaskManager(List<Area> areas)
 {
     public static readonly Area Surface = new("Surface", 0, 1);
-    private readonly ConcurrentDictionary<int, Area> _areaMasks = new();
-    private readonly ConcurrentDictionary<int, Area> _graphMasks = new();
-    private readonly List<Area> _areas;
-
-    public AreaMaskManager(List<Area> areas)
-    {
-        _areas = areas;
-        foreach (var area in areas)
-        {
-            _areaMasks.TryAdd(area.AreaMask, area);
-            _graphMasks.TryAdd(area.GraphMask, area);
-        }
-    }
 
     public Area GetAreaForAreaMask(int areaMask)
     {
-        return _areaMasks.GetOrAdd(areaMask, mask => new Area($"??? ({mask})", mask, mask));
+        return KnownArea(areaMask) ?? new Area($"??? ({areaMask})", areaMask, Area.UnknownMask);
     }
 
     public Area? KnownArea(int areaMask)
     {
-        return _areaMasks.GetValueOrDefault(areaMask);
+        return areas.Find(area => area.AreaMask == areaMask);
     }
 
     public List<Area> CavesSharingGraphMask(Area area)
@@ -36,23 +21,20 @@ public class AreaMaskManager
             return [];
         }
 
-        var caves = _areas
-            .Where(other => other.IsUnderground() && other.GraphMask == area.GraphMask)
-            .ToList();
+        var caves = areas.FindAll(other =>
+            other.IsUnderground() && other.GraphMask == area.GraphMask
+        );
         return caves.Count > 1 ? caves : [];
     }
 
     public Area GetAreaForGraphMask(int graphMask)
     {
-        return _graphMasks.GetOrAdd(graphMask, mask => new Area($"??? ({mask})", mask, mask));
+        return areas.Find(area => area.GraphMask == graphMask)
+            ?? new Area($"??? ({graphMask})", Area.UnknownMask, graphMask);
     }
 
     public IEnumerable<Area> GetAllAreas()
     {
-        return _areaMasks
-            .Values.Concat(_graphMasks.Values)
-            .Distinct()
-            .OrderBy(area => area.IsUnderground())
-            .ThenBy(area => area.Name);
+        return areas.OrderBy(area => area.IsUnderground()).ThenBy(area => area.Name);
     }
 }

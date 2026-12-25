@@ -1,15 +1,8 @@
 <MudDialog>
 
-    <TitleContent>
-        <MudText Typo="Typo.h6">@AppText.Get("RegrowTrees")</MudText>
-    </TitleContent>
     <DialogContent>
         <MudStack Spacing="2">
-            <RoundedChipSet T="string"
-                            SelectionMode="SelectionMode.MultiSelection"
-                            CheckMark
-                            Variant="Variant.Text"
-                            SelectedColor="Color.Info">
+            <RoundedChipSet T="string">
                 @foreach (var state in RegrowTreesViewModel.States)
                 {
                     <MudChip T="string"
@@ -19,7 +12,7 @@
                         @RegrowTreesViewModel.Label(state)
                         <MudElement HtmlTag="span"
                                     Class="mud-text-secondary ml-2">
-                            @_viewModel.CountOf(state)
+                            @_viewModel.CountOf(state).ToString("N0")
                         </MudElement>
                     </MudChip>
                 }
@@ -32,7 +25,7 @@
                        Size="Size.Medium"
                        Variant="Variant.Filled"
                        Class="mt-4">
-                @($"{AppText.Get("RegrowPercent")}: {_viewModel.PctRegrow}%")
+                @AppText.Format("LabelValue", AppText.Get("RegrowPercent"), AppText.Format("Percent", _viewModel.PctRegrow))
             </MudSlider>
         </MudStack>
     </DialogContent>

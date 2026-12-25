@@ -4,7 +4,7 @@ using SoTF.Editor.Data.Models.SaveData.Actor;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class InfluencesEditor
+public sealed partial class InfluencesEditor
 {
     private static readonly Mood[] s_moods =
     [
@@ -59,19 +59,19 @@ public partial class InfluencesEditor
         return AppText.Get(TextKeys.Influence(type));
     }
 
-    private async Task Change(Action change)
+    private async Task ChangeAsync(Action change)
     {
         change();
         await OnChanged.InvokeAsync();
     }
 
-    private async Task Add(string type)
+    private async Task AddAsync(string type)
     {
         Influences.Add(new Influence { TypeId = type });
         await OnChanged.InvokeAsync();
     }
 
-    private async Task Remove(Influence influence)
+    private async Task RemoveAsync(Influence influence)
     {
         Influences.Remove(influence);
         await OnChanged.InvokeAsync();

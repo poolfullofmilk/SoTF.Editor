@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Linq;
 using SoTF.Editor.Data.Enums;
 using SoTF.Editor.Data.Helpers;
 using SoTF.Editor.Data.Models;
@@ -143,17 +143,12 @@ public sealed class ArmorPageViewModel
 
     private void Add(Item type)
     {
-        _armour.Add(
-            new ArmourData(
-                new ArmourPieceModel
-                {
-                    ItemId = type.Id,
-                    RemainingArmourpoints = type.Durability?.Default ?? 1,
-                    Slot = FreeSlots.First(),
-                },
-                type
-            )
+        var armourData = new ArmourData(
+            new ArmourPieceModel { ItemId = type.Id, Slot = FreeSlots.First() },
+            type
         );
+        armourData.ArmourPiece.RemainingArmourpoints = armourData.DefaultDurability;
+        _armour.Add(armourData);
     }
 
     public void DeleteFromInventory(InventoryItem item)
@@ -237,52 +232,57 @@ public sealed class ArmorPageViewModel
         }
     }
 
-    public bool Update(Savegame savegame)
+    public void Update(Savegame savegame)
     {
+        if (!HasChanges)
+        {
+            return;
+        }
+
         if (
             savegame.SavegameStore.LoadJsonRaw(SavegameStore.FileType.PlayerArmourSystemSaveData)
                 is not { } saveDataWrapper
             || saveDataWrapper.Parent.ToObject<PlayerArmourDataModel>() is not { } playerArmourData
+            || saveDataWrapper.GetJsonBasedToken(Constants.JsonKeys.PlayerArmourSystem)
+                is not { } armourSystemToken
         )
         {
-            return false;
+            throw new InvalidDataException("Found No Player Armour To Write");
         }
 
         var armourSystem = playerArmourData.Data.PlayerArmourSystem;
         if (
-            !PlayerArmourSystemModel.Merge(
+            PlayerArmourSystemModel.Merge(
                 armourSystem,
                 [.. _armour.Select(armourData => armourData.ArmourPiece)]
             )
         )
         {
-            return false;
+            armourSystemToken["ArmourPieces"] = JToken.FromObject(armourSystem.ArmourPieces);
+            saveDataWrapper.MarkAsModified(Constants.JsonKeys.PlayerArmourSystem);
         }
-
-        saveDataWrapper
-            .GetJsonBasedToken(Constants.JsonKeys.PlayerArmourSystem)
-            ?["ArmourPieces"]?.Replace(JToken.FromObject(armourSystem.ArmourPieces));
-        saveDataWrapper.MarkAsModified(Constants.JsonKeys.PlayerArmourSystem);
-        return true;
     }
+
+    private IEnumerable<ArmourData> ArmourWithKnownDurability =>
+        _armour.Where(armourData => armourData.HasKnownDurability);
 
     public bool CanSetAllToDefault()
     {
-        return _armour.Any(armourData =>
+        return ArmourWithKnownDurability.Any(armourData =>
             armourData.ArmourPiece.RemainingArmourpoints != armourData.DefaultDurability
         );
     }
 
     public bool CanSetAllToMax()
     {
-        return _armour.Any(armourData =>
+        return ArmourWithKnownDurability.Any(armourData =>
             armourData.ArmourPiece.RemainingArmourpoints < armourData.MaxDurability
         );
     }
 
     public void SetAllToDefault()
     {
-        foreach (var armourData in _armour)
+        foreach (var armourData in ArmourWithKnownDurability)
         {
             armourData.ArmourPiece.RemainingArmourpoints = armourData.DefaultDurability;
         }
@@ -290,7 +290,7 @@ public sealed class ArmorPageViewModel
 
     public void SetAllToMax()
     {
-        foreach (var armourData in _armour)
+        foreach (var armourData in ArmourWithKnownDurability)
         {
             armourData.ArmourPiece.RemainingArmourpoints = armourData.MaxDurability;
         }

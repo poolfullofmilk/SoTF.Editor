@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class SearchField
+public sealed partial class SearchField
 {
     [Parameter]
     public string? Value { get; set; }

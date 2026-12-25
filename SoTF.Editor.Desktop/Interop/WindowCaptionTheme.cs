@@ -15,7 +15,9 @@ public static partial class WindowCaptionTheme
     {
         var handle = new WindowInteropHelper(window).Handle;
         if (handle == 0)
+        {
             return;
+        }
 
         var enabled = 1;
         _ = DwmSetWindowAttribute(handle, UseImmersiveDarkMode, ref enabled, sizeof(int));

@@ -1,4 +1,4 @@
-﻿namespace SoTF.Editor.Data.Models.Map.Static;
+namespace SoTF.Editor.Data.Models.Map.Static;
 
 public sealed class Teleport(float x, float y, float z, int areaMask)
 {

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class StatSlider
+public sealed partial class StatSlider
 {
     [Parameter]
     public required string Label { get; set; }
@@ -24,6 +24,9 @@ public partial class StatSlider
 
     [Parameter]
     public bool ReadOnly { get; set; }
+
+    [Parameter]
+    public bool NumberOnly { get; set; }
 
     [Parameter]
     public string? Info { get; set; }

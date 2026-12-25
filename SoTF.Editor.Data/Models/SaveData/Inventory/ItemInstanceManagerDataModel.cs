@@ -1,4 +1,4 @@
-﻿namespace SoTF.Editor.Data.Models.SaveData.Inventory;
+namespace SoTF.Editor.Data.Models.SaveData.Inventory;
 
 public sealed record ItemInstanceManagerDataModel : SotfBaseModel
 {

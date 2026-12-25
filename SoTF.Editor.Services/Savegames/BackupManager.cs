@@ -18,6 +18,7 @@ public static class BackupManager
     public const string ChangesFileName = "SoTF.Editor.Changes.json";
 
     private const string LabelFileName = "SoTF.Editor.Label.txt";
+    private const string UnfinishedFileName = "SoTF.Editor.Unfinished";
     private const string EditorFilePrefix = "SoTF.Editor.";
 
     public const string RestoreKey = "Backups";
@@ -73,7 +74,7 @@ public static class BackupManager
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            s_logger.Warn(exception, $"Failed To Write Changes Of {backup}");
+            s_logger.Warn(exception, $"Failed To Write Changes Backup={backup}");
         }
     }
 
@@ -95,7 +96,7 @@ public static class BackupManager
         catch (Exception exception)
             when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
-            s_logger.Warn(exception, $"Failed To Read Changes Of {backup}");
+            s_logger.Warn(exception, $"Failed To Read Changes Backup={backup}");
             return [];
         }
     }
@@ -231,18 +232,50 @@ public static class BackupManager
     private static string NewBackup(string parent, Action<string> copy)
     {
         var target = NewFolder(parent);
+        var marker = Path.Combine(target, UnfinishedFileName);
         try
         {
+            File.WriteAllText(marker, "");
             copy(target);
+            File.Delete(marker);
         }
         catch
         {
-            Directory.Delete(target, true);
+            DeleteUnfinished(target);
+            if (Directory.Exists(target))
+            {
+                File.WriteAllText(marker, "");
+            }
+
             throw;
         }
 
-        s_logger.Info($"Created Backup {target}");
+        s_logger.Info($"Created Backup Path={target}");
         return target;
+    }
+
+    internal static void DeleteUnfinished(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, true);
+            }
+            else
+            {
+                File.Delete(path);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            s_logger.Warn(exception, $"Failed To Delete Unfinished Copy Path={path}");
+        }
+    }
+
+    private static bool IsFinished(string backup)
+    {
+        return !File.Exists(Path.Combine(backup, UnfinishedFileName));
     }
 
     private static string NewFolder(string parent)
@@ -317,7 +350,7 @@ public static class BackupManager
             ],
             removals
         );
-        s_logger.Info($"Restored Backup {backup}");
+        s_logger.Info($"Restored Backup Path={backup}");
 
         TryPrune(safetyCopy, backup);
     }
@@ -330,6 +363,7 @@ public static class BackupManager
             [
                 .. Directory
                     .GetDirectories(folder)
+                    .Where(IsFinished)
                     .OrderByDescending(TakenAt)
                     .ThenByDescending(CopyNumberOf)
                     .Select(path => new SavegameBackup(
@@ -350,7 +384,7 @@ public static class BackupManager
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            s_logger.Warn(exception, $"Failed To Measure {backup}");
+            s_logger.Warn(exception, $"Failed To Measure Backup Path={backup}");
             return 0;
         }
     }
@@ -401,7 +435,7 @@ public static class BackupManager
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            s_logger.Warn(exception, $"Failed To Read Label Of {backup}");
+            s_logger.Warn(exception, $"Failed To Read Label Backup={backup}");
             return "";
         }
     }
@@ -427,7 +461,9 @@ public static class BackupManager
     public static int Count(string savegamePath)
     {
         var folder = FolderOf(savegamePath);
-        return Directory.Exists(folder) ? Directory.EnumerateDirectories(folder).Count() : 0;
+        return Directory.Exists(folder)
+            ? Directory.EnumerateDirectories(folder).Count(IsFinished)
+            : 0;
     }
 
     private static long TotalSize()
@@ -449,7 +485,7 @@ public static class BackupManager
         }
 
         Directory.Delete(fullPath, true);
-        s_logger.Info($"Deleted Backup {fullPath}");
+        s_logger.Info($"Deleted Backup Path={fullPath}");
     }
 
     private static void TryPrune(params string[] kept)
@@ -491,7 +527,9 @@ public static class BackupManager
             .EnumerateDirectories(BackupDirectory, "*", SearchOption.AllDirectories)
             .Where(IsBackupFolder)
             .GroupBy(Path.GetDirectoryName)
-            .SelectMany(group => group.OrderBy(TakenAt).ThenBy(CopyNumberOf).Skip(1))
+            .SelectMany(group =>
+                group.Except(group.Where(IsFinished).OrderBy(TakenAt).ThenBy(CopyNumberOf).Take(1))
+            )
             .Where(folder =>
                 !kept.Contains(folder, StringComparer.OrdinalIgnoreCase) && LabelOf(folder) is null
             )
@@ -511,14 +549,14 @@ public static class BackupManager
             catch (Exception exception)
                 when (exception is IOException or UnauthorizedAccessException)
             {
-                s_logger.Warn(exception, $"Failed To Remove Old Backup {folder}");
+                s_logger.Warn(exception, $"Failed To Remove Old Backup Path={folder}");
             }
         }
 
         if (removed > 0)
         {
             s_logger.Warn(
-                $"Removed {removed} Old Backups, Backups Passed {SizeLimit / 1048576} MB"
+                $"Removed Old Backups Count={removed}, LimitMegabytes={SizeLimit / 1048576}"
             );
         }
 

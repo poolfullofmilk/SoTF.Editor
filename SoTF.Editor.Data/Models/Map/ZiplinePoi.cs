@@ -2,7 +2,7 @@ using Newtonsoft.Json.Linq;
 
 namespace SoTF.Editor.Data.Models.Map;
 
-public class ZiplinePoi : IPoi
+public sealed class ZiplinePoi : IPoi
 {
     public ZiplinePoi(JToken token, Position posA, Position posB)
     {

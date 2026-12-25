@@ -1,4 +1,4 @@
-﻿using SoTF.Editor.Data.Enums;
+using SoTF.Editor.Data.Enums;
 
 namespace SoTF.Editor.Data.Models.Map;
 

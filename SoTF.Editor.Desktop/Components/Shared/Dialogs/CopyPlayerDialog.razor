@@ -1,21 +1,14 @@
 <MudDialog>
 
-    <TitleContent>
-        <MudText Typo="Typo.h6">@AppText.Get("CopyPlayer")</MudText>
-    </TitleContent>
     <DialogContent>
         <MudStack Spacing="4">
             <MudText Typo="Typo.body2"
-                     Class="text-relaxed">
+                     Class="mud-text-secondary text-relaxed">
                 @AppText.Get("CopyPlayerHint")
             </MudText>
             <MudStack Spacing="2">
                 <MudText Typo="Typo.subtitle2">@AppText.Get("WhatToCopy")</MudText>
                 <RoundedChipSet T="PlayerPart"
-                                SelectionMode="SelectionMode.MultiSelection"
-                                CheckMark
-                                Variant="Variant.Text"
-                                SelectedColor="Color.Info"
                                 @bind-SelectedValues="_parts">
                     @foreach (var part in s_parts)
                     {
@@ -33,7 +26,7 @@
                     @if (_savegames is null || _savegames.Count == 0)
                     {
                         <MudText Typo="Typo.body2"
-                                 Class="mud-text-secondary px-4 py-3">
+                                 Class="mud-text-secondary pa-4">
                             @AppText.Get(_savegames is null ? "ReadingSavegames" : "NoOtherSavegames")
                         </MudText>
                     }

@@ -3,8 +3,10 @@ using Newtonsoft.Json.Linq;
 using SoTF.Editor.Data.Enums;
 using SoTF.Editor.Data.Helpers;
 using SoTF.Editor.Data.Models;
+using SoTF.Editor.Data.Models.Actors;
 using SoTF.Editor.Data.Resources;
 using SoTF.Editor.Data.ViewModels;
+using SoTF.Editor.Services.Actors;
 using SoTF.Editor.Services.Tools;
 
 namespace SoTF.Editor.Services.Savegames;
@@ -136,7 +138,10 @@ public static partial class BackupDiff
                                     nowDocument?["NamedIntDatas"],
                                     thenDocument?["NamedIntDatas"],
                                     entry => entry["SaveObjectNameId"]?.ToString(),
-                                    entry => entry["SaveObjectNameId"]?.ToString() ?? "?"
+                                    entry =>
+                                        Formatter.ReadableName(
+                                            entry["SaveObjectNameId"]?.ToString() ?? "?"
+                                        )
                                 )
                             )
                 ),
@@ -240,7 +245,7 @@ public static partial class BackupDiff
 
         private string ItemName(int? itemId)
         {
-            return itemId is { } id ? gameData.Items.GetItem(id)?.Name ?? $"#{id}" : "?";
+            return itemId is { } id ? gameData.Items.GetItemOrUnknown(id).Name : "?";
         }
 
         private static IEnumerable<(string, string, ChangeKind)> Properties(
@@ -326,10 +331,10 @@ public static partial class BackupDiff
 
         private IEnumerable<(string, string, ChangeKind)> Actors(JToken? now, JToken? then)
         {
-            var nowActors = ById(now?["Actors"]);
-            var thenActors = ById(then?["Actors"]);
-            var nowMemories = ById(now?["InfluenceMemory"]);
-            var thenMemories = ById(then?["InfluenceMemory"]);
+            var nowActors = JsonModifier.NewestById(now?["Actors"]);
+            var thenActors = JsonModifier.NewestById(then?["Actors"]);
+            var nowMemories = JsonModifier.NewestById(now?["InfluenceMemory"]);
+            var thenMemories = JsonModifier.NewestById(then?["InfluenceMemory"]);
             foreach (var uniqueId in thenActors.Keys.Union(nowActors.Keys))
             {
                 var nowActor = nowActors.GetValueOrDefault(uniqueId);
@@ -345,28 +350,13 @@ public static partial class BackupDiff
                     continue;
                 }
 
-                var typeId = (thenActor ?? nowActor)?["TypeId"]?.Value<int>();
-                var actorType = gameData.ActorTypes.FirstOrDefault(type => type.Id == typeId);
+                var typeId = (thenActor ?? nowActor)?["TypeId"]?.Value<int>() ?? 0;
                 yield return (
-                    actorType?.IsFollower() == true ? "Followers" : "Npcs",
-                    actorType?.Name ?? "???",
+                    ActorType.IsFollower(typeId) ? "Followers" : "Npcs",
+                    GameNames.Get(TextKeys.ActorType(typeId), "Unknown", typeId),
                     KindOf(nowActor, thenActor)
                 );
             }
-        }
-
-        private static Dictionary<int, JToken> ById(JToken? entries)
-        {
-            var byId = new Dictionary<int, JToken>();
-            foreach (var entry in entries as JArray ?? [])
-            {
-                if (entry["UniqueId"]?.Value<int>() is { } uniqueId)
-                {
-                    byId[uniqueId] = entry;
-                }
-            }
-
-            return byId;
         }
 
         private static IEnumerable<(string, string, ChangeKind)> Structures(
@@ -392,7 +382,8 @@ public static partial class BackupDiff
                 }
 
                 var entry = thenEntry ?? nowEntry!;
-                var name = GameNames.Get(TextKeys.Structure(entry["Id"]?.Value<int>() ?? -1));
+                var typeId = entry["Id"]?.Value<int>() ?? -1;
+                var name = GameNames.Get(TextKeys.Structure(typeId), "Unknown", typeId);
                 var isStorage =
                     nowEntry?["Storages"] is JArray { Count: > 0 }
                     || thenEntry?["Storages"] is JArray { Count: > 0 };

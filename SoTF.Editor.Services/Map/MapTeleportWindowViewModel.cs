@@ -45,14 +45,22 @@ public sealed class MapTeleportWindowViewModel
 
     public bool IsAreaPicked { get; private set; }
 
+    public bool IsAreaUnknown =>
+        _teleportTarget == TeleportTarget.Player
+            ? !Landing.Area.TakesPlayer
+            : !Landing.Area.TakesActors;
+
+    public bool CanTeleport => IsAreaPicked && !IsAreaUnknown;
+
     public string Target =>
         _copies.Count > 1
             ? AppText.Format(
-                "TeleportCopies",
+                "ChangeCopies",
                 AppText.Get(TextKeys.TeleportTarget(_teleportTarget)),
                 _copies.Count
             )
             : AppText.Get(TextKeys.TeleportTarget(_teleportTarget));
+
     public string Destination => _destination.Title;
 
     public void PickArea(Area area)
@@ -66,7 +74,7 @@ public sealed class MapTeleportWindowViewModel
 
     public void DoTeleport(PlayerState playerState)
     {
-        if (!IsAreaPicked)
+        if (!CanTeleport)
         {
             return;
         }

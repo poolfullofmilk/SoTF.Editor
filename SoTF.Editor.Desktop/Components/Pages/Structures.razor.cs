@@ -11,7 +11,7 @@ using SoTF.Editor.Services.Pages;
 
 namespace SoTF.Editor.Desktop.Components.Pages;
 
-public partial class Structures : EditorPageBase
+public sealed partial class Structures : EditorPageBase
 {
     private static readonly ScrewStructureModificationMode[] s_modes =
     [
@@ -97,8 +97,10 @@ public partial class Structures : EditorPageBase
         }
 
         return Formatter.JoinParts(
-            built > 0 ? AppText.Format("StructureCountBuilt", built) : null,
-            unfinished > 0 ? AppText.Format("StructureCountUnfinished", unfinished) : null
+            built > 0 ? AppText.Format("StructureCountBuilt", built.ToString("N0")) : null,
+            unfinished > 0
+                ? AppText.Format("StructureCountUnfinished", unfinished.ToString("N0"))
+                : null
         );
     }
 
@@ -156,7 +158,7 @@ public partial class Structures : EditorPageBase
     {
         if (
             mode == ScrewStructureModificationMode.Remove
-            && !await ConfirmAsync("SetAllToRemove", "SetAllToRemoveText")
+            && !await ConfirmAsync("SetAllToRemove", "SetAllToRemoveText", true)
         )
         {
             return;
@@ -187,8 +189,7 @@ public partial class Structures : EditorPageBase
         };
         var dialog = await DialogService.ShowAsync<ChangeStructureTypeDialog>(
             AppText.Get("ChangeType"),
-            parameters,
-            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true }
+            parameters
         );
 
         if (await dialog.Result is { Canceled: false, Data: ScrewStructure selected })

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 
 namespace SoTF.Editor.Data.Models.SaveData.Armour;
 
@@ -6,7 +6,7 @@ public sealed record PlayerArmourDataModel : SotfBaseModel
 {
     public required DataModel Data { get; init; }
 
-    public record DataModel
+    public sealed record DataModel
     {
         [JsonConverter(typeof(StringTypeConverter))]
         public required PlayerArmourSystemModel PlayerArmourSystem { get; init; }

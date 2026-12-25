@@ -9,7 +9,7 @@ using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class SaveChangesDialog
+public sealed partial class SaveChangesDialog
 {
     [CascadingParameter]
     public required IMudDialogInstance MudDialog { get; set; }
@@ -65,7 +65,12 @@ public partial class SaveChangesDialog
     protected override void OnInitialized()
     {
         _pages = [.. Pages];
-        _changes = Pages.ToDictionary(link => link.Href, link => ChangesOf(link.Href));
+        ReadChanges();
+    }
+
+    private void ReadChanges()
+    {
+        _changes = _pages.ToDictionary(link => link.Href, link => ChangesOf(link.Href));
     }
 
     private void Open(MainLayout.PageLink link)
@@ -77,9 +82,8 @@ public partial class SaveChangesDialog
     private void RevertPage(MainLayout.PageLink link)
     {
         MainViewModel.RevertPage(link.Href);
-        _pages.Remove(link);
-        _changes.Remove(link.Href);
-        MainViewModel.NotifyChanged();
+        _pages.RemoveAll(page => !MainViewModel.HasChanges(page.Href));
+        ReadChanges();
         if (_pages.Count == 0)
         {
             MudDialog.Cancel();

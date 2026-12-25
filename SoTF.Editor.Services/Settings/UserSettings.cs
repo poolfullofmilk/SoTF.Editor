@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using NLog;
 using SoTF.Editor.Data.Helpers;
 using SoTF.Editor.Data.Resources;
@@ -6,7 +6,7 @@ using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Services.Settings;
 
-public sealed class UserSettings
+public sealed record UserSettings
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
@@ -14,6 +14,8 @@ public sealed class UserSettings
         AppInfo.DataDirectory,
         "settings.json"
     );
+
+    private static bool s_isUnreadable;
 
     public static UserSettings Current { get; } = Load();
 
@@ -36,8 +38,15 @@ public sealed class UserSettings
             return settings;
         }
         catch (Exception exception)
+            when (exception is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return new UserSettings();
+        }
+        catch (Exception exception)
             when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
+            s_logger.Warn(exception, $"Failed To Read Settings Path={s_filePath}");
+            s_isUnreadable = true;
             return new UserSettings();
         }
     }
@@ -47,6 +56,12 @@ public sealed class UserSettings
         try
         {
             Directory.CreateDirectory(AppInfo.DataDirectory);
+            if (s_isUnreadable && File.Exists(s_filePath))
+            {
+                File.Copy(s_filePath, s_filePath + ".unreadable", true);
+            }
+
+            s_isUnreadable = false;
             FileTransaction.ReplaceSingle(s_filePath, false, temporary =>
                 File.WriteAllText(temporary, JsonConvert.SerializeObject(this, Formatting.Indented))
             );

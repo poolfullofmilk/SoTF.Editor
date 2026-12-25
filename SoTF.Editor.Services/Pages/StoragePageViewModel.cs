@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Linq;
 using NLog;
 using SoTF.Editor.Data.Helpers;
 using SoTF.Editor.Data.Models;
@@ -40,7 +40,7 @@ public sealed class StoragePageViewModel
     public bool IsChanged(IStorage storage)
     {
         return !_loaded.TryGetValue(storage, out var loaded)
-            || !loaded.SequenceEqual(StoredItemsOf(storage).Select(ValueOf));
+            || !loaded.SequenceEqual(ValuesOf(storage));
     }
 
     public bool IsChanged(IStorage storage, StoredItem storedItem)
@@ -89,7 +89,7 @@ public sealed class StoragePageViewModel
         );
     }
 
-    public static bool CanSetAllToMax(IStorage storage)
+    public static bool CanFillHeldItems(IStorage storage)
     {
         return StoredItemsOf(storage)
             .Any(storedItem => storedItem.HasItem() && storedItem.Count < storedItem.Max);
@@ -102,16 +102,12 @@ public sealed class StoragePageViewModel
 
     public bool CanFillAllStorages()
     {
-        return StorageCollections
-            .SelectMany(collection => collection.Storages)
-            .SelectMany(StoredItemsOf)
-            .Any(storedItem => storedItem.CanFill());
+        return AllStorages().SelectMany(StoredItemsOf).Any(storedItem => storedItem.CanFill());
     }
 
     public void FillAllStorages()
     {
-        foreach (var storageCollection in StorageCollections)
-        foreach (var storage in storageCollection.Storages)
+        foreach (var storage in AllStorages())
         {
             storage.SetAllToMax();
         }
@@ -150,7 +146,7 @@ public sealed class StoragePageViewModel
         }
     }
 
-    public static void SetAllToMax(IStorage storage)
+    public static void FillHeldItems(IStorage storage)
     {
         foreach (var storedItem in StoredItemsOf(storage))
         {
@@ -163,16 +159,20 @@ public sealed class StoragePageViewModel
         return _storageDefinitions.ContainsKey(id) || _advancedStorageDefinitions.ContainsKey(id);
     }
 
-    private IStorage NewStorage(int id, int index)
+    private IStorage NewStorage(StorageSaveData saveData, int index)
     {
-        if (!_storageDefinitions.TryGetValue(id, out var definition))
+        var pos = saveData.Pos;
+        if (!_storageDefinitions.TryGetValue(saveData.Id, out var definition))
         {
-            return new AdvancedItemsStorage(_advancedStorageDefinitions[id], _items, index);
+            return new AdvancedItemsStorage(_advancedStorageDefinitions[saveData.Id], _items, index)
+            {
+                Pos = pos,
+            };
         }
 
         return definition.Type == StorageType.Food
-            ? new FoodStorage(definition, _items, index)
-            : new BaseStorage(definition, _items, index);
+            ? new FoodStorage(definition, _items, index) { Pos = pos }
+            : new BaseStorage(definition, _items, index) { Pos = pos };
     }
 
     private static JArray? StructuresOf(Savegame savegame)
@@ -187,9 +187,24 @@ public sealed class StoragePageViewModel
     {
         LoadStorages(savegame);
         _loaded.Clear();
-        foreach (var storage in StorageCollections.SelectMany(collection => collection.Storages))
+        foreach (var storage in AllStorages())
         {
             _loaded[storage] = ValuesOf(storage);
+        }
+
+        var unsupportedIds = string.Join(
+            ", ",
+            AllStorages()
+                .SelectMany(StoredItemsOf)
+                .Where(storedItem =>
+                    storedItem.SelectedItem is { } item && !storedItem.SupportedItems.Contains(item)
+                )
+                .Select(storedItem => storedItem.SelectedItem!.Item.Id)
+                .Distinct()
+        );
+        if (unsupportedIds.Length > 0)
+        {
+            s_logger.Warn($"Kept Unsupported Stored Items Ids={unsupportedIds}");
         }
     }
 
@@ -233,7 +248,7 @@ public sealed class StoragePageViewModel
                 storageCollectionsById.Add(saveData.Id, storageCollection);
             }
 
-            var storage = NewStorage(saveData.Id, storageCollection.Storages.Count + 1);
+            var storage = NewStorage(saveData, storageCollection.Storages.Count + 1);
             storage.SetSaveData(saveData);
             storageCollection.Storages.Add(storage);
         }
@@ -243,63 +258,50 @@ public sealed class StoragePageViewModel
         );
     }
 
-    public bool Update(Savegame savegame)
+    public void Update(Savegame savegame)
     {
-        if (StructuresOf(savegame) is not { } structures)
+        if (!HasChanges || StructuresOf(savegame) is not { } structures)
         {
-            return false;
+            return;
         }
 
-        var newStorageSaveDataById = StorageCollections
-            .SelectMany(collection => collection.Storages)
-            .Select(storage => storage.ToStorageSaveData())
-            .GroupBy(saveData => saveData.Id)
-            .ToDictionary(group => group.Key, group => group.ToList());
-
-        var processedCountById = new Dictionary<int, int>();
+        var storagesByType = StorageCollections.ToDictionary(
+            collection => collection.StorageTypeId,
+            collection => collection.Storages
+        );
+        var countByType = new Dictionary<int, int>();
         var hasChanges = false;
-        foreach (var structureToken in structures)
+        foreach (var structure in structures)
         {
-            if (
-                structureToken["Id"]?.Value<int>() is not { } structureId
-                || !IsStorage(structureId)
-            )
+            if (structure["Id"]?.Value<int>() is not { } typeId || !IsStorage(typeId))
             {
                 continue;
             }
 
-            var processedCount = processedCountById.GetValueOrDefault(structureId, 0);
+            var position = countByType.GetValueOrDefault(typeId);
+            countByType[typeId] = position + 1;
             if (
-                newStorageSaveDataById.GetValueOrDefault(structureId) is not { } newStorageSaveData
-                || newStorageSaveData.Count <= processedCount
+                storagesByType.GetValueOrDefault(typeId)?.ElementAtOrDefault(position)
+                is not { } storage
             )
             {
-                s_logger.Warn(
-                    $"Skipped Saving Storages, Found No New Data For {structureId} At {processedCount}"
-                );
-                return false;
+                s_logger.Warn($"Skipped Saving Storages Type={typeId}, Position={position}");
+                return;
             }
 
-            if (structureToken.ToObject<StorageSaveData>() is not { } oldStorageSaveData)
-            {
-                s_logger.Warn(
-                    $"Skipped Saving Storages, Failed To Read {structureId} At {processedCount}"
-                );
-                return false;
-            }
-
-            processedCountById[structureId] = processedCount + 1;
-            var newSaveData = newStorageSaveData[processedCount];
-            if (oldStorageSaveData.Equals(newSaveData))
+            if (!IsChanged(storage))
             {
                 continue;
             }
 
-            if (structureToken["Storages"] is { } storagesToken)
+            var saveData = storage.ToStorageSaveData();
+            if (saveData.Equals(structure.ToObject<StorageSaveData>()))
             {
-                storagesToken.Replace(JToken.FromObject(newSaveData.Storages));
-                hasChanges = true;
+                continue;
             }
+
+            structure["Storages"] = JToken.FromObject(saveData.Storages);
+            hasChanges = true;
         }
 
         if (hasChanges)
@@ -308,11 +310,9 @@ public sealed class StoragePageViewModel
                 .SavegameStore.LoadJsonRaw(SavegameStore.FileType.ScrewStructureInstancesSaveData)!
                 .MarkAsModified(Constants.JsonKeys.ScrewStructureInstances);
         }
-
-        return hasChanges;
     }
 
-    public class StorageCollection(int storageTypeId, string name)
+    public sealed class StorageCollection(int storageTypeId, string name)
     {
         public int StorageTypeId { get; } = storageTypeId;
         public string Name { get; } = name;

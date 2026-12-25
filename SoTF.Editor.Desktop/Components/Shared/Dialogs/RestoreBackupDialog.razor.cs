@@ -11,7 +11,7 @@ using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class RestoreBackupDialog
+public sealed partial class RestoreBackupDialog
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
@@ -51,6 +51,11 @@ public partial class RestoreBackupDialog
         _showDifferences ? DifferencesText
         : _savedChanges.Count == 0 ? AppText.Get("ChangesNotRecorded")
         : null;
+
+    private string ViewClass =>
+        ViewText is null
+            ? "inset rounded-panel pa-4 fit overflow-y-auto"
+            : "inset rounded-panel pa-4 flex-shrink-0";
 
     private static int CountOf(Dictionary<string, List<Change>> changes)
     {
@@ -126,7 +131,7 @@ public partial class RestoreBackupDialog
         return _deleting ? _marked.Contains(backup) : backup == _selected;
     }
 
-    private string ListStyle => Backups.Count > 1 ? "min-height:132px" : "flex-shrink:0";
+    private string ListStyle => Backups.Count > 2 ? "min-height:132px" : "flex-shrink:0";
 
     private string RowClass(SavegameBackup backup)
     {
@@ -208,7 +213,8 @@ public partial class RestoreBackupDialog
         if (
             !await DialogService.ConfirmAsync(
                 AppText.Format("DeleteCount", _marked.Count),
-                AppText.Format("DeleteBackupsConfirm", _marked.Count)
+                AppText.Format("DeleteBackupsConfirm", _marked.Count),
+                true
             )
         )
         {

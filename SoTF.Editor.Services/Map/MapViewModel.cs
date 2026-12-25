@@ -1,4 +1,4 @@
-﻿using SoTF.Editor.Data.Enums;
+using SoTF.Editor.Data.Enums;
 using SoTF.Editor.Data.Helpers;
 using SoTF.Editor.Data.Models;
 using SoTF.Editor.Data.Models.Actors;
@@ -25,7 +25,7 @@ public sealed class MapViewModel
         nameof(PoiGroupType.Printers),
         nameof(PoiGroupType.Villages),
         nameof(PoiGroupType.ZipLines),
-        PoiGroupKeys.Actors + "_followers",
+        PoiGroupKeys.Followers,
     ];
 
     private readonly MainViewModel _mainViewModel;
@@ -319,7 +319,7 @@ public sealed class MapViewModel
         poi?.IsSelected = true;
     }
 
-    public void Click(float left, float top, float zoom, bool spotOnly)
+    public bool Click(float left, float top, float zoom, bool spotOnly)
     {
         List<BasePoi> hits = spotOnly
             ? []
@@ -345,12 +345,11 @@ public sealed class MapViewModel
 
             if (PickLineStart?.Position?.GroundDistanceTo(spot) < MinimumZiplineMetres)
             {
-                return;
+                return true;
             }
 
             PickFrom = null;
-            Place(from, spot);
-            return;
+            return Place(from, spot);
         }
 
         SelectPoi(
@@ -362,6 +361,7 @@ public sealed class MapViewModel
             }
         );
         StackedPois = hits.Count > 1 ? hits : [];
+        return true;
     }
 
     public void ShowStack(IReadOnlyList<float> positions)
@@ -394,16 +394,20 @@ public sealed class MapViewModel
         return PickFrom == from && PicksNewZipline == newZipline;
     }
 
-    private void Place(BasePoi from, Position spot)
+    private bool Place(BasePoi from, Position spot)
     {
         if (_mainViewModel.SelectedSavegame is not { } savegame || from.Position is not { } start)
         {
-            return;
+            return false;
         }
 
         if (!PicksNewZipline && from is ZipPointPoi anchor)
         {
-            ZiplineManager.MoveAnchor(anchor, savegame, spot);
+            if (!ZiplineManager.MoveAnchor(anchor, savegame, spot))
+            {
+                return false;
+            }
+
             PointsVersion++;
         }
         else if (PicksNewZipline && ZiplineManager.CreateNew(savegame, start, spot) is { } token)
@@ -412,8 +416,13 @@ public sealed class MapViewModel
             AddZipline(zipline);
             SelectPoi(zipline.PointB);
         }
+        else
+        {
+            return false;
+        }
 
         _mainViewModel.NotifyChanged();
+        return true;
     }
 
     private LocationPoi ClickedSpot(float left, float top)
@@ -464,18 +473,19 @@ public sealed class MapViewModel
         PointsVersion++;
     }
 
-    public void RemoveZipline(ZiplinePoi zipline)
+    public bool RemoveZipline(ZiplinePoi zipline)
     {
         if (
             _mainViewModel.SelectedSavegame is not { } selectedSavegame
             || !ZiplineManager.Remove(zipline, selectedSavegame)
         )
         {
-            return;
+            return false;
         }
 
         RemovePois([zipline, zipline.PointA, zipline.PointB]);
         _mainViewModel.NotifyChanged();
+        return true;
     }
 
     private void RemovePois(IReadOnlyCollection<IPoi> pois)
@@ -511,6 +521,7 @@ public sealed class MapViewModel
             group.Enabled = IsDefault(group);
         }
 
+        UserSettings.Current.SelectedMapGroups = null;
         SaveSettings();
     }
 
@@ -536,7 +547,7 @@ public sealed class MapViewModel
 
     public void SaveSettings()
     {
-        var selected = UserSettings.Current.SelectedMapGroups ?? [];
+        var selected = UserSettings.Current.SelectedMapGroups ?? [.. s_defaultGroups];
 
         foreach (var poiGrouper in _poiGroups)
         {

@@ -12,6 +12,12 @@ public static class GameNames
         return s_resourceManager.GetString(key, CultureInfo.InvariantCulture) ?? key;
     }
 
+    public static string Get(string key, string unknownKey, int id)
+    {
+        return s_resourceManager.GetString(key, CultureInfo.InvariantCulture)
+            ?? $"{AppText.Get(unknownKey)} ({id})";
+    }
+
     public static bool Has(string key)
     {
         return s_resourceManager.GetString(key, CultureInfo.InvariantCulture) != null;

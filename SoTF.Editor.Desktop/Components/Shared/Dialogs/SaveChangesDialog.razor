@@ -1,12 +1,9 @@
 <MudDialog>
 
-    <TitleContent>
-        <MudText Typo="Typo.h6">@AppText.Get(Revert ? "RevertPage" : "SaveChangesTitle")</MudText>
-    </TitleContent>
     <DialogContent>
         <MudStack Spacing="2">
             <MudText Typo="Typo.body2"
-                     Class="mud-text-secondary">
+                     Class="mud-text-secondary text-relaxed">
                 @(Revert ? AppText.Format("RevertPageText", AppText.Get(Pages[0].LabelKey)) : AppText.Get("SaveChangesText"))
             </MudText>
             @foreach (var link in _pages)

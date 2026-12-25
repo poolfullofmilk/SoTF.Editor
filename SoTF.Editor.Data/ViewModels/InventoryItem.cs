@@ -1,4 +1,5 @@
-﻿using SoTF.Editor.Data.Models;
+using SoTF.Editor.Data.Helpers;
+using SoTF.Editor.Data.Models;
 using SoTF.Editor.Data.Models.SaveData.Inventory;
 using SoTF.Editor.Data.Resources;
 
@@ -6,6 +7,8 @@ namespace SoTF.Editor.Data.ViewModels;
 
 public sealed class InventoryItem(ItemBlockModel itemBlock, Item? item, bool isEquipped = false)
 {
+    private int LoadedCount { get; } = itemBlock.TotalCount;
+
     public Item? Item { get; } = item;
     public bool IsEquipped { get; } = isEquipped;
 
@@ -13,8 +16,7 @@ public sealed class InventoryItem(ItemBlockModel itemBlock, Item? item, bool isE
 
     public string Type => Item?.Type ?? "";
 
-    public string TypeRendered =>
-        string.IsNullOrEmpty(Item?.Type) ? "" : AppText.Get(TextKeys.ItemType(Type));
+    public string TypeRendered => Item?.TypeRendered ?? "";
 
     public int Id => Item?.Id ?? ItemBlock.ItemId;
 
@@ -27,9 +29,9 @@ public sealed class InventoryItem(ItemBlockModel itemBlock, Item? item, bool isE
     }
 
     public string Name => Item?.Name ?? AppText.Get("UnknownItem");
-    public string NormalizedName => Item?.NormalizedLowercaseName ?? AppText.Get("UnknownItem");
+    public string NormalizedName => Item?.NormalizedLowercaseName ?? Formatter.Normalize(Name);
 
-    public int Max => Item?.StorageMax?.Inventory ?? 1;
+    public int Max => Math.Max(Item?.StorageMax?.Inventory ?? 1, LoadedCount);
 
     public void SetToMax()
     {

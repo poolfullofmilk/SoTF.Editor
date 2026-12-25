@@ -1,3 +1,4 @@
+using System.Globalization;
 using Newtonsoft.Json.Linq;
 using SoTF.Editor.Data.Enums;
 using SoTF.Editor.Data.Helpers;
@@ -51,17 +52,7 @@ public sealed class ActorModifier(PlayerPageViewModel playerPageViewModel)
         if (data.ModificationMode == ActorModificationMode.Remove)
         {
             matchedActors.ForEach(actor => actor.Remove());
-
-            var uniqueIds = UniqueIdsOf(matchedActors);
-            JsonModifier.RemoveByUniqueId(vailWorldSim["InfluenceMemory"], uniqueIds);
-            if (
-                saveDataWrapper.GetJsonBasedToken(Constants.JsonKeys.NpcItemInstances) is
-                { } npcItemInstances
-            )
-            {
-                JsonModifier.RemoveByUniqueId(npcItemInstances["ActorItems"], uniqueIds);
-                saveDataWrapper.MarkAsModified(Constants.JsonKeys.NpcItemInstances);
-            }
+            Forget(saveDataWrapper, vailWorldSim, JsonModifier.UniqueIdsOf(matchedActors));
         }
         else
         {
@@ -71,9 +62,39 @@ public sealed class ActorModifier(PlayerPageViewModel playerPageViewModel)
         saveDataWrapper.MarkAsModified(Constants.JsonKeys.VailWorldSim);
     }
 
-    private static HashSet<int> UniqueIdsOf(IEnumerable<JToken> actors)
+    internal static void Forget(
+        SaveDataWrapper saveDataWrapper,
+        JToken vailWorldSim,
+        HashSet<int> uniqueIds
+    )
     {
-        return [.. actors.Select(actor => actor["UniqueId"]?.Value<int>()).OfType<int>()];
+        JsonModifier.RemoveByUniqueId(vailWorldSim["InfluenceMemory"], uniqueIds);
+        JsonModifier.RemoveByUniqueId(vailWorldSim["EventMemory"], uniqueIds);
+        if (
+            JsonModifier.RemoveByUniqueId(
+                saveDataWrapper
+                    .GetJsonBasedToken(Constants.JsonKeys.NpcItemInstances)
+                    ?["ActorItems"],
+                uniqueIds
+            )
+        )
+        {
+            saveDataWrapper.MarkAsModified(Constants.JsonKeys.NpcItemInstances);
+        }
+
+        if (
+            saveDataWrapper.GetJsonBasedToken(Constants.JsonKeys.RobbyOrderManager)?["OrdersDict"]
+            is JObject orders
+        )
+        {
+            foreach (var uniqueId in uniqueIds)
+            {
+                if (orders.Remove(uniqueId.ToString(CultureInfo.InvariantCulture)))
+                {
+                    saveDataWrapper.MarkAsModified(Constants.JsonKeys.RobbyOrderManager);
+                }
+            }
+        }
     }
 
     private void Modify(JToken vailWorldSim, List<JToken> matchedActors, EditActorViewModel data)
@@ -99,7 +120,10 @@ public sealed class ActorModifier(PlayerPageViewModel playerPageViewModel)
                 actor["TypeId"] = replaceType.Id;
             }
 
-            if (options.TeleportMode == ActorTeleport.NpcToPlayer)
+            if (
+                options.TeleportMode == ActorTeleport.NpcToPlayer
+                && playerPageViewModel.PlayerState.Pos.Area.TakesActors
+            )
             {
                 var newPos = playerPageViewModel.PlayerState.Pos.ForTeleport();
                 actor["Position"] = JToken.FromObject(newPos);
@@ -109,18 +133,23 @@ public sealed class ActorModifier(PlayerPageViewModel playerPageViewModel)
 
         if (options.UpdateInfluences)
         {
-            UpdateInfluences(vailWorldSim, data.Influences, UniqueIdsOf(matchedActors));
+            UpdateInfluences(
+                vailWorldSim,
+                data.Influences,
+                JsonModifier.UniqueIdsOf(matchedActors)
+            );
         }
 
-        if (options.TeleportMode == ActorTeleport.PlayerToNpc)
+        if (
+            options.TeleportMode == ActorTeleport.PlayerToNpc
+            && data.Actor.Position is { } actorPos
+            && (options.PlayerArea ?? actorPos.Area) is { TakesPlayer: true } playerArea
+        )
         {
-            var actorPos = data.Actor.Position!;
             matchedActors
-                .LastOrDefault(actor => actor["UniqueId"]?.Value<int>() == data.Actor.UniqueId)
+                .LastOrDefault(actor => JsonModifier.UniqueIdOf(actor) == data.Actor.UniqueId)
                 ?["Position"] = JToken.FromObject(actorPos.ForTeleport());
-            playerPageViewModel.PlayerState.Pos = actorPos.WithoutOffset(
-                options.PlayerArea ?? actorPos.Area
-            );
+            playerPageViewModel.PlayerState.Pos = actorPos.WithoutOffset(playerArea);
         }
     }
 
@@ -139,7 +168,7 @@ public sealed class ActorModifier(PlayerPageViewModel playerPageViewModel)
         foreach (var influenceMemory in influenceMemories.ToList())
         {
             if (
-                influenceMemory["UniqueId"]?.Value<int>() is not { } uniqueId
+                JsonModifier.UniqueIdOf(influenceMemory) is not { } uniqueId
                 || !uniqueIds.Contains(uniqueId)
             )
             {
@@ -162,7 +191,7 @@ public sealed class ActorModifier(PlayerPageViewModel playerPageViewModel)
         }
     }
 
-    public static void Spawn(
+    public static bool Spawn(
         Savegame selectedSavegame,
         Position position,
         ActorType actorType,
@@ -180,7 +209,7 @@ public sealed class ActorModifier(PlayerPageViewModel playerPageViewModel)
                 is not { } vailWorldSim
         )
         {
-            return;
+            return false;
         }
 
         var newUniqueIds = ActorCreator.CreateActors(
@@ -194,5 +223,6 @@ public sealed class ActorModifier(PlayerPageViewModel playerPageViewModel)
         );
         UpdateInfluences(vailWorldSim, influences, newUniqueIds);
         saveDataWrapper.MarkAsModified(Constants.JsonKeys.VailWorldSim);
+        return newUniqueIds.Count > 0;
     }
 }

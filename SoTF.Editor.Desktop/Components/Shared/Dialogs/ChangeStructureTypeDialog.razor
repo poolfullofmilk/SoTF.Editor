@@ -2,19 +2,11 @@
 
     <DialogContent>
         <MudStack Spacing="4">
-            <MudAlert Severity="Severity.Warning"
-                      Icon="@Icons.Material.Rounded.Warning"
-                      Dense
-                      Elevation="4"
-                      Class="rounded-panel mud-warning-text">
-                @AppText.Get("ChangeTypeWarning")
-            </MudAlert>
+            <WarningAlert Text="@AppText.Get("ChangeTypeWarning")" />
             <RoundedSelect T="ScrewStructure"
-                           Variant="Variant.Outlined"
                            @bind-Value="_selected"
                            Label="@AppText.Get("StructureType")"
-                           ToStringFunc="StructureName"
-                           Dense>
+                           ToStringFunc="StructureName">
                 @foreach (var structure in EditableTypes)
                 {
                     <MudSelectItem Value="structure">@StructureName(structure)</MudSelectItem>
@@ -25,7 +17,7 @@
     <DialogActions>
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
-                   Disabled="@(_selected is null)"
+                   Disabled="@(_selected is null || _selected.Id == Structure.ScrewStructure?.Id)"
                    OnClick="Ok">
             @AppText.Get("Apply")
         </MudButton>

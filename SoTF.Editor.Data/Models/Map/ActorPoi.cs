@@ -1,4 +1,3 @@
-using SoTF.Editor.Data.Helpers;
 using SoTF.Editor.Data.Models.Actors;
 
 namespace SoTF.Editor.Data.Models.Map;
@@ -9,13 +8,8 @@ public sealed class ActorPoi : BasePoi
         : base(actor.Position!)
     {
         Actor = actor;
-        if (actor.TypeId is not (Constants.Actors.KelvinTypeId or Constants.Actors.VirginiaTypeId))
-        {
-            return;
-        }
-
-        IsFollower = true;
-        Enabled = true;
+        IsFollower = ActorType.IsFollower(actor.TypeId);
+        Enabled = IsFollower;
     }
 
     public Actor Actor { get; }

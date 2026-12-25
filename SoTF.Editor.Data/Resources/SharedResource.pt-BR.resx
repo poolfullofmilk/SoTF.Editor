@@ -73,9 +73,6 @@
   <data name="Yes" xml:space="preserve">
     <value>Sim</value>
   </data>
-  <data name="Ok" xml:space="preserve">
-    <value>OK</value>
-  </data>
   <data name="Position" xml:space="preserve">
     <value>Posição</value>
   </data>
@@ -232,9 +229,6 @@
   <data name="RemoveSpawnerTooltip" xml:space="preserve">
     <value>Impede que o NPC surja de novo</value>
   </data>
-  <data name="ReplaceType" xml:space="preserve">
-    <value>Trocar Tipo</value>
-  </data>
   <data name="TeleportManyWarning" xml:space="preserve">
     <value>Teleportar muitos atores para um só lugar pode travar o jogo</value>
   </data>
@@ -326,13 +320,13 @@
     <value>Nenhuma fogueira encontrada</value>
   </data>
   <data name="FiresChanged" xml:space="preserve">
-    <value>{0} fogueiras alteradas, salve para mantê-las</value>
+    <value>Fogueiras alteradas: {0}, salve para mantê-las</value>
   </data>
   <data name="NoStructureDamage" xml:space="preserve">
     <value>Nenhum dano nas estruturas</value>
   </data>
   <data name="StructureDamageRepaired" xml:space="preserve">
-    <value>{0} estruturas danificadas reparadas, salve para mantê-las</value>
+    <value>Estruturas danificadas reparadas: {0}, salve para mantê-las</value>
   </data>
   <data name="FillAllBars" xml:space="preserve">
     <value>Encher Todas as Barras</value>
@@ -554,13 +548,10 @@
     <value>Simpatia</value>
   </data>
   <data name="Open" xml:space="preserve">
-    <value>Abrir</value>
+    <value>Aberto</value>
   </data>
   <data name="AddAll" xml:space="preserve">
     <value>Adicionar Tudo</value>
-  </data>
-  <data name="Max" xml:space="preserve">
-    <value>Máx</value>
   </data>
   <data name="RemoveAll" xml:space="preserve">
     <value>Remover Tudo</value>
@@ -588,6 +579,9 @@
   </data>
   <data name="SurfaceOnly" xml:space="preserve">
     <value>Só Superfície</value>
+  </data>
+  <data name="Surface" xml:space="preserve">
+    <value>Superfície</value>
   </data>
   <data name="UndergroundOnly" xml:space="preserve">
     <value>Só Cavernas e Bunkers</value>
@@ -637,9 +631,6 @@
   <data name="Owned" xml:space="preserve">
     <value>Em Posse</value>
   </data>
-  <data name="IsCopy" xml:space="preserve">
-    <value>Clonado</value>
-  </data>
   <data name="Underground" xml:space="preserve">
     <value>Subsolo</value>
   </data>
@@ -668,7 +659,7 @@
     <value>Espaçamento</value>
   </data>
   <data name="SpaceBetweenTooltip" xml:space="preserve">
-    <value>Espaço entre cada ator, acima de 0 os põe numa grade</value>
+    <value>Espaço entre cada ator, acima de 0 os põe no padrão escolhido</value>
   </data>
   <data name="SpawnPattern" xml:space="preserve">
     <value>Padrão de Surgimento</value>
@@ -714,6 +705,9 @@
   </data>
   <data name="PickCaveText" xml:space="preserve">
     <value>O save não diferencia estas cavernas para este NPC. Escolha a em que ele está, ou o jogador cai embaixo do mapa</value>
+  </data>
+  <data name="UnknownArea" xml:space="preserve">
+    <value>O editor não conhece esta área, então ninguém pode ser movido para lá</value>
   </data>
   <data name="ToTeleport" xml:space="preserve">
     <value>A Teleportar</value>
@@ -871,6 +865,12 @@
   <data name="PercentDone" xml:space="preserve">
     <value>Porcentagem Feita</value>
   </data>
+  <data name="LabelValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
   <data name="StructureModeNone" xml:space="preserve">
     <value>Manter</value>
   </data>
@@ -932,10 +932,10 @@
     <value>Itens nos Suportes de Armas</value>
   </data>
   <data name="PlatingAdded" xml:space="preserve">
-    <value>Revestimento adicionado a {0} itens</value>
+    <value>Revestimento adicionado a itens: {0}</value>
   </data>
   <data name="PlatingRemoved" xml:space="preserve">
-    <value>Revestimento removido de {0} itens</value>
+    <value>Revestimento removido de itens: {0}</value>
   </data>
   <data name="UnableToCheckForUpdates" xml:space="preserve">
     <value>Não foi possível procurar atualizações</value>
@@ -995,7 +995,7 @@
     <value>Nenhuma árvore no estado {0} para regenerar</value>
   </data>
   <data name="TreesRegrown" xml:space="preserve">
-    <value>{0} árvores no estado {1} regeneradas, salve para mantê-las</value>
+    <value>Árvores no estado {1} regeneradas: {0}, salve para mantê-las</value>
   </data>
   <data name="RegrowPercent" xml:space="preserve">
     <value>Porcentagem a Regenerar</value>
@@ -1004,13 +1004,13 @@
     <value>Tocos</value>
   </data>
   <data name="ContainersReset" xml:space="preserve">
-    <value>{0} caixas reiniciadas, salve para mantê-las</value>
+    <value>Caixas reiniciadas: {0}, salve para mantê-las</value>
   </data>
   <data name="NothingToReset" xml:space="preserve">
     <value>Nada para reiniciar</value>
   </data>
   <data name="TrapsReset" xml:space="preserve">
-    <value>{0} armadilhas reiniciadas, salve para mantê-las</value>
+    <value>Armadilhas reiniciadas: {0}, salve para mantê-las</value>
   </data>
   <data name="ChangeFolder" xml:space="preserve">
     <value>Trocar Pasta</value>
@@ -1043,7 +1043,7 @@
     <value>Nenhum perfil de jogador em {0}</value>
   </data>
   <data name="CloneAtPlayer" xml:space="preserve">
-    <value>Clonar no Jogador</value>
+    <value>Copiar Junto ao Jogador</value>
   </data>
   <data name="CloneAtPlayerTooltip" xml:space="preserve">
     <value>Cria uma cópia onde o jogador está</value>
@@ -1052,16 +1052,13 @@
     <value>Remover Todas as Cópias</value>
   </data>
   <data name="RemoveAllCopiesTooltip" xml:space="preserve">
-    <value>Remove do mapa cada cópia deste tipo</value>
+    <value>Cópias a remover: {0}. Veículos e rádios que os jogadores deixaram também contam como cópias</value>
   </data>
   <data name="ClonesRemoved" xml:space="preserve">
-    <value>{0} cópias de {1} removidas</value>
+    <value>Cópias de {1} removidas: {0}</value>
   </data>
   <data name="NothingToRemove" xml:space="preserve">
     <value>Nada para remover</value>
-  </data>
-  <data name="NothingToMove" xml:space="preserve">
-    <value>Nada para mover</value>
   </data>
   <data name="ObjectCloned" xml:space="preserve">
     <value>{0} copiado para o jogador, salve para mantê-lo</value>
@@ -1073,13 +1070,18 @@
     <value>Item do Mundo</value>
   </data>
   <data name="UnableToSave" xml:space="preserve">
-    <value>Não foi possível salvar: {0}</value>
+    <value>Não foi possível salvar, veja o log</value>
+  </data>
+  <data name="UnableToShowPage" xml:space="preserve">
+    <value>Não foi possível mostrar esta página, veja o log</value>
   </data>
   <data name="DiscardChangesTitle" xml:space="preserve">
     <value>Descartar Alterações Não Salvas</value>
   </data>
   <data name="DiscardChangesText" xml:space="preserve">
-    <value>Há alterações não salvas.\nSim as descarta.\nNão as mantém para você salvar antes</value>
+    <value>Há alterações não salvas.
+Sim as descarta.
+Não as mantém para você salvar antes</value>
   </data>
   <data name="OpenBackupFolder" xml:space="preserve">
     <value>Abrir Pasta de Backups</value>
@@ -1220,7 +1222,7 @@
     <value>Acessório</value>
   </data>
   <data name="ItemTypeBlueprint" xml:space="preserve">
-    <value>Planta</value>
+    <value>Projeto</value>
   </data>
   <data name="ItemTypeBodyPart" xml:space="preserve">
     <value>Parte do Corpo</value>
@@ -1475,7 +1477,7 @@
     <value>Cada item que você não tem é adicionado ao inventário</value>
   </data>
   <data name="RemoveAllText" xml:space="preserve">
-    <value>Cada item sai do inventário</value>
+    <value>Cada item sai do inventário, só o que está na mão fica</value>
   </data>
   <data name="FillAllStoragesText" xml:space="preserve">
     <value>Cada armazenamento enche até o máximo</value>
@@ -1484,7 +1486,7 @@
     <value>Cada estrutura da lista é marcada para remoção, salvar as remove</value>
   </data>
   <data name="RemoveConsumedItemsText" xml:space="preserve">
-    <value>Cada entrada desta lista é removida, então esses itens podem aparecer de novo</value>
+    <value>Cada entrada desta lista é removida, então todas as quantidades voltam a zero</value>
   </data>
   <data name="SettingStartingDayOffset" xml:space="preserve">
     <value>Deslocamento de Dias da Estação</value>
@@ -1508,7 +1510,7 @@
     <value>O jogo define a vida máxima pelo nível de força</value>
   </data>
   <data name="ClientSaveHasNoWorld" xml:space="preserve">
-    <value>Um save de cliente só guarda seu jogador, o mundo fica no save do anfitrião</value>
+    <value>O save de um jogo em que você entrou só guarda seu jogador, o mundo fica no save do anfitrião</value>
   </data>
   <data name="Season" xml:space="preserve">
     <value>Estação</value>
@@ -1664,7 +1666,7 @@
     <value>Os backups usam {0} de {1}. Passando disso, os mais antigos são apagados, menos o primeiro e os fixados</value>
   </data>
   <data name="BackupsPruned" xml:space="preserve">
-    <value>Os backups passaram de {1}, então os {0} mais antigos foram apagados. O primeiro fica</value>
+    <value>Os backups passaram de {1}, então os mais antigos foram apagados: {0}. O primeiro fica</value>
   </data>
   <data name="ToolsHint" xml:space="preserve">
     <value>As ferramentas mudam o save aberto e precisam de Salvar, como qualquer edição. O Revestimento, os Desbloqueios e Copiar Jogador salvam na hora</value>
@@ -1685,10 +1687,10 @@
     <value>Árvores cortadas crescem de novo, tantas quanto a parte que você escolher</value>
   </data>
   <data name="WorldItemClonerText" xml:space="preserve">
-    <value>Copia um carrinho de golfe, planador, Knight V ou rádio para onde você está</value>
+    <value>Copia um planador, Knight V ou rádio para onde você está</value>
   </data>
   <data name="ConsumedItemsText" xml:space="preserve">
-    <value>O jogo lembra os itens de uso único que você usou. Removê-los deixa usar de novo</value>
+    <value>O jogo conta o que você comeu e usou. Remover uma entrada zera a quantidade dela</value>
   </data>
   <data name="UnlocksText" xml:space="preserve">
     <value>Desbloqueios do perfil como o final e o Modo Criativo, para todos os saves</value>
@@ -1715,7 +1717,7 @@
     <value>Força {0}</value>
   </data>
   <data name="SavegameItems" xml:space="preserve">
-    <value>{0} Itens</value>
+    <value>Itens: {0}</value>
   </data>
   <data name="MapKeyboardHint" xml:space="preserve">
     <value>Mapa, as setas passam pelos pontos</value>
@@ -1730,7 +1732,7 @@
     <value>E Mais {0}</value>
   </data>
   <data name="ChangeCopies" xml:space="preserve">
-    <value>{0}, {1} Cópias</value>
+    <value>{0}, Cópias: {1}</value>
   </data>
   <data name="ChangeRemoved" xml:space="preserve">
     <value>{0} Removido</value>
@@ -1780,9 +1782,6 @@
   <data name="RevertPageText" xml:space="preserve">
     <value>Cada edição não salva em {0} volta a como foi carregada</value>
   </data>
-  <data name="AngerLevel" xml:space="preserve">
-    <value>Raiva</value>
-  </data>
   <data name="CannibalAngerNow" xml:space="preserve">
     <value>Agora {0}% em média</value>
   </data>
@@ -1791,9 +1790,6 @@
   </data>
   <data name="ShowMenus" xml:space="preserve">
     <value>Mostrar Menus</value>
-  </data>
-  <data name="TeleportCopies" xml:space="preserve">
-    <value>{0}, {1} Cópias</value>
   </data>
   <data name="Filters" xml:space="preserve">
     <value>Filtros</value>
@@ -1832,7 +1828,9 @@
     <value>Fechar sem Salvar</value>
   </data>
   <data name="CloseUnsavedText" xml:space="preserve">
-    <value>Há alterações não salvas.\nSim fecha o editor e as descarta.\nNão mantém o editor aberto para você salvar antes</value>
+    <value>Há alterações não salvas.
+Sim fecha o editor e as descarta.
+Não mantém o editor aberto para você salvar antes</value>
   </data>
   <data name="AllStructures" xml:space="preserve">
     <value>Todas as Estruturas</value>
@@ -1893,6 +1891,9 @@
   </data>
   <data name="JoinedGameName" xml:space="preserve">
     <value>{0} {1} Dias</value>
+  </data>
+  <data name="JoinedGameNameOneDay" xml:space="preserve">
+    <value>{0} {1} Dia</value>
   </data>
   <data name="Files" xml:space="preserve">
     <value>Outros Arquivos</value>
@@ -1979,7 +1980,7 @@
     <value>Apagar {0}</value>
   </data>
   <data name="DeleteBackupsConfirm" xml:space="preserve">
-    <value>{0} backups são apagados de vez</value>
+    <value>Backups a apagar de vez: {0}</value>
   </data>
   <data name="Back" xml:space="preserve">
     <value>Voltar</value>
@@ -1991,7 +1992,7 @@
     <value>Companheiros não podem seguir você em cavernas, saia da caverna antes</value>
   </data>
   <data name="NoArrival" xml:space="preserve">
-    <value>Nenhum lugar para surgir: você está numa caverna e nenhum companheiro está lá fora</value>
+    <value>Nenhum lugar para surgir: Você está numa caverna e nenhum companheiro está lá fora</value>
   </data>
   <data name="ResetFilters" xml:space="preserve">
     <value>Limpar Filtros</value>
@@ -2144,7 +2145,7 @@
     <value>O inventário vira a lista do arquivo, itens que faltam são removidos. Nada é gravado até Salvar</value>
   </data>
   <data name="ImportedItems" xml:space="preserve">
-    <value>{0} itens importados</value>
+    <value>Itens importados: {0}</value>
   </data>
   <data name="NothingToImport" xml:space="preserve">
     <value>O arquivo não lista itens conhecidos</value>
@@ -2170,9 +2171,6 @@
   <data name="Statistics" xml:space="preserve">
     <value>Estatísticas</value>
   </data>
-  <data name="Bunkers" xml:space="preserve">
-    <value>Bunkers</value>
-  </data>
   <data name="ActionCameraVideos" xml:space="preserve">
     <value>Vídeos da Câmera de Ação</value>
   </data>
@@ -2189,7 +2187,7 @@
     <value>Na Jangada</value>
   </data>
   <data name="BlueprintPages" xml:space="preserve">
-    <value>Páginas de Plantas</value>
+    <value>Páginas de Projetos</value>
   </data>
   <data name="FoundOf" xml:space="preserve">
     <value>{0} de {1} Encontrados</value>
@@ -2273,13 +2271,13 @@
     <value>Cada impressora 3D recebe 1.000 ml de resina, o bastante para qualquer impressão</value>
   </data>
   <data name="GardensRipened" xml:space="preserve">
-    <value>{0} plantas prontas para colher</value>
+    <value>Plantas prontas para colher: {0}, salve para mantê-las</value>
   </data>
   <data name="NothingGrowing" xml:space="preserve">
     <value>Nada está crescendo</value>
   </data>
   <data name="PrintersFilled" xml:space="preserve">
-    <value>{0} impressoras enchidas</value>
+    <value>Impressoras enchidas: {0}, salve para mantê-las</value>
   </data>
   <data name="PrintersFull" xml:space="preserve">
     <value>Todas as impressoras já têm resina suficiente</value>
@@ -2301,6 +2299,9 @@
   </data>
   <data name="GameSavedOverEdits" xml:space="preserve">
     <value>O jogo salvou este save. Recarregar mostra o save dele e descarta suas alterações não salvas</value>
+  </data>
+  <data name="GameSavedMeanwhile" xml:space="preserve">
+    <value>O jogo salvou este save nesse meio-tempo, então suas alterações não foram gravadas. Recarregue ou salve de novo</value>
   </data>
   <data name="ReloadedAfterGameSave" xml:space="preserve">
     <value>Recarregado, o jogo salvou este save</value>
@@ -2351,7 +2352,7 @@
     <value>Ninguém entrou neste jogo ainda</value>
   </data>
   <data name="GuestRolesChanged" xml:space="preserve">
-    <value>Papel de {0} jogadores alterado, salve para mantê-lo</value>
+    <value>Jogadores com papel alterado: {0}, salve para mantê-lo</value>
   </data>
   <data name="GuestRoleGuest" xml:space="preserve">
     <value>Convidado</value>
@@ -2370,5 +2371,14 @@
   </data>
   <data name="ShowIn" xml:space="preserve">
     <value>Abrir Página: {0}</value>
+  </data>
+  <data name="SomethingWentWrong" xml:space="preserve">
+    <value>Algo deu errado, veja o log</value>
+  </data>
+  <data name="UnableToStart" xml:space="preserve">
+    <value>Não foi possível iniciar, veja o log em {0}</value>
+  </data>
+  <data name="WebView2Missing" xml:space="preserve">
+    <value>Falta o Microsoft Edge WebView2 Runtime, instale-o e abra o editor de novo</value>
   </data>
 </root>

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using Microsoft.AspNetCore.Components.WebView;
 using Microsoft.Web.WebView2.Core;
 using NLog;
 using SoTF.Editor.Desktop.Interop;
@@ -7,7 +8,7 @@ using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Desktop;
 
-public partial class MainWindow : Window
+public sealed partial class MainWindow : Window
 {
     private const string DropMessage = "SavegameDropped";
 
@@ -22,10 +23,22 @@ public partial class MainWindow : Window
     public MainWindow(IServiceProvider services, MainViewModel mainViewModel)
     {
         InitializeComponent();
+        MinWidth = Math.Min(MinWidth, SystemParameters.WorkArea.Width);
+        MinHeight = Math.Min(MinHeight, SystemParameters.WorkArea.Height);
+        Width = Math.Min(Width, SystemParameters.WorkArea.Width);
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         _mainViewModel = mainViewModel;
         WebView.Services = services;
         WebView.BlazorWebViewInitialized += (_, eventArgs) =>
             SetUpBrowser(eventArgs.WebView.CoreWebView2);
+        WebView.UrlLoading += (_, eventArgs) =>
+        {
+            if (eventArgs.UrlLoadingStrategy == UrlLoadingStrategy.OpenExternally)
+            {
+                eventArgs.UrlLoadingStrategy = UrlLoadingStrategy.CancelLoad;
+                Explorer.OpenLink(eventArgs.Url.AbsoluteUri);
+            }
+        };
         SourceInitialized += (_, _) => WindowCaptionTheme.Apply(this);
         Closing += ConfirmClose;
     }
@@ -76,7 +89,7 @@ public partial class MainWindow : Window
     {
         if (WindowState == WindowState.Minimized)
         {
-            WindowState = WindowState.Normal;
+            SystemCommands.RestoreWindow(this);
         }
 
         Activate();
@@ -97,6 +110,18 @@ public partial class MainWindow : Window
         );
         browser.WebResourceRequested += (_, eventArgs) => ServeLocalFile(browser, eventArgs);
         browser.WebMessageReceived += (_, eventArgs) => OpenDroppedSavegame(eventArgs);
+        browser.ProcessFailed += (_, eventArgs) =>
+        {
+            s_logger.Error($"Failed In The Browser Kind={eventArgs.ProcessFailedKind}");
+            if (
+                eventArgs.ProcessFailedKind
+                is CoreWebView2ProcessFailedKind.RenderProcessExited
+                    or CoreWebView2ProcessFailedKind.RenderProcessUnresponsive
+            )
+            {
+                browser.Reload();
+            }
+        };
     }
 
     private static void ServeLocalFile(
@@ -148,29 +173,33 @@ public partial class MainWindow : Window
 
     private void OpenDroppedSavegame(CoreWebView2WebMessageReceivedEventArgs eventArgs)
     {
-        if (
-            eventArgs.TryGetWebMessageAsString() != DropMessage
-            || eventArgs.AdditionalObjects.OfType<CoreWebView2File>().FirstOrDefault()?.Path
-                is not { } path
-        )
+        if (eventArgs.TryGetWebMessageAsString() == DropMessage)
         {
-            return;
+            var dropped = eventArgs.AdditionalObjects.OfType<CoreWebView2File>().FirstOrDefault();
+            _mainViewModel.RequestOpen(SavegameIn(dropped?.Path));
         }
+    }
 
+    private static Savegame? SavegameIn(string? path)
+    {
         var directory = Directory.Exists(path) ? path : Path.GetDirectoryName(path);
-        if (
-            directory == null
-            || !Directory.Exists(directory)
-            || Directory.GetFiles(directory, "SaveData.*").Length == 0
-        )
+        try
         {
-            s_logger.Info($"Ignored Dropped Folder Without Save Data {directory}");
-            return;
+            if (
+                Directory.Exists(directory)
+                && Directory.GetFiles(directory, "SaveData.*").Length > 0
+            )
+            {
+                return SavegameManager.Load(directory);
+            }
+
+            s_logger.Info($"Ignored Dropped Folder Without Save Data Path={directory}");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            s_logger.Error(exception, $"Failed To Read Dropped Folder Path={directory}");
         }
 
-        if (SavegameManager.Load(directory) is { } savegame)
-        {
-            _mainViewModel.RequestOpen(savegame);
-        }
+        return null;
     }
 }

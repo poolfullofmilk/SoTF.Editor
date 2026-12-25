@@ -10,7 +10,7 @@ using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class SpawnActorsDialog
+public sealed partial class SpawnActorsDialog
 {
     [CascadingParameter]
     public required IMudDialogInstance MudDialog { get; set; }
@@ -68,8 +68,9 @@ public partial class SpawnActorsDialog
 
     private void Spawn()
     {
-        MainViewModel.ModifyActors(savegame => _viewModel.DoSpawn(savegame));
-        Snackbar.Add(AppText.Get("ChangesAdded"), Severity.Info);
-        MudDialog.Close(DialogResult.Ok(true));
+        var spawned = false;
+        MainViewModel.ModifyActors(savegame => spawned = _viewModel.DoSpawn(savegame));
+        Snackbar.Add(AppText.Get(spawned ? "ChangesAdded" : "NothingToChange"), Severity.Info);
+        MudDialog.Close();
     }
 }

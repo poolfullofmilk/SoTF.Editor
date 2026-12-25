@@ -20,10 +20,7 @@ public sealed record PlayerArmourSystemModel : SotfBaseModel
         UpdateSlots(selectedArmorPieces);
         var hasChanges = !armourSystemModel
             .ArmourPieces.OrderBy(piece => piece.Slot)
-            .SequenceEqual(
-                selectedArmorPieces.OrderBy(piece => piece.Slot),
-                ArmourPieceModel.ArmourPieceModelComparer
-            );
+            .SequenceEqual(selectedArmorPieces.OrderBy(piece => piece.Slot));
         if (hasChanges)
         {
             armourSystemModel.ArmourPieces = [.. selectedArmorPieces];

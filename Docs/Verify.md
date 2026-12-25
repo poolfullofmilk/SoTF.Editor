@@ -5,7 +5,7 @@
 - `dotnet run Tests/SaveRoundTrip.cs` edits a temporary copy of `Tests\Sample` through every page and tool, then checks saves, reverts, backups, restores, the map and every language.
 - It runs in its own sandbox, refuses when any folder it would write lies outside, and checks that the owner's folders and the game's saves stayed untouched.
 - Its failure checks accept only I/O, data and JSON errors, so a crash never passes as a refusal.
-- `Tests\Test` is a copy of the owner's real singleplayer save with a made up Steam id and no guest roles. Point the editor at a copy of it, never at the folder itself.
+- `Tests\Test` is a copy of the owner's real singleplayer save with a made up Steam id and no guest roles. Point the editor at a copy of it, never at the folder itself. The round trip only reads it, to prove on a second save that the rows without ids fit their structures.
 
 ## After A Change Near Saving
 

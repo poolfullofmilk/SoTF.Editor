@@ -55,6 +55,7 @@
     --scrollbar-thumb: color-mix(in srgb, var(--mud-palette-white) 18%, transparent);
     --scrollbar-thumb-hover: color-mix(in srgb, var(--mud-palette-white) 32%, transparent);
     --quick: 120ms ease-out;
+    interpolate-size: allow-keywords;
 }
 
 @media (max-width: 1440px) {
@@ -203,13 +204,11 @@
     min-height: 0;
 }
 
-.mud-table.fill,
 .mud-table.fit {
     display: flex;
     flex-direction: column;
 }
 
-    .mud-table.fill > .mud-table-container,
     .mud-table.fit > .mud-table-container {
         flex: 1 1 auto;
         min-height: 0;
@@ -304,12 +303,13 @@
 
 .side-panel,
 .nav-panel {
-    transition: width 0.25s ease, margin-right 0.25s ease, padding 0.25s ease, opacity 0.15s ease;
+    transition: width 0.25s ease, min-width 0.25s ease, margin-right 0.25s ease, padding 0.25s ease, opacity 0.15s ease;
 }
 
 .menus-hidden > .side-panel,
 body:has(.menus-hidden) .nav-panel {
     width: 0;
+    min-width: 0;
     margin-right: -24px;
     padding-left: 0 !important;
     padding-right: 0 !important;
@@ -386,6 +386,7 @@ mark {
     position: sticky;
     top: var(--page-top);
     width: var(--nav-width);
+    min-width: min-content;
     flex-shrink: 0;
 }
 
@@ -444,7 +445,7 @@ mark {
     }
 
     .season-day.today {
-        animation: slow-pulse 2.4s ease-in-out infinite;
+        animation: slow-pulse 2.4s ease-in-out 3;
     }
 
 @keyframes slow-pulse {
@@ -541,6 +542,26 @@ html, body {
 
     .mud-dialog .mud-dialog-actions {
         padding: 0 24px 20px;
+    }
+
+    .mud-dialog .mud-dialog-actions > .mud-button-root {
+        flex-shrink: 0;
+    }
+
+    .mud-dialog .empty-state {
+        min-height: 0;
+    }
+
+.mud-select input[readonly] {
+    caret-color: transparent;
+}
+
+.mud-snackbar {
+    max-width: 640px;
+}
+
+    .mud-snackbar .mud-snackbar-content-action {
+        flex-shrink: 0;
     }
 
 .pre-line {
@@ -641,15 +662,16 @@ html, body {
 }
 
 .mud-nav-link .mud-nav-link-text {
+    padding-right: 28px;
     font-weight: 500;
+}
+
+.mud-nav-link .changed-dot {
+    position: absolute;
 }
 
 .mud-button-text-size-small:has(.mud-button-icon-start) {
     padding-inline: 10px;
-}
-
-.mud-elevation-4.mud-table .mud-table-head .mud-table-cell {
-    border-radius: 0 !important;
 }
 
 .mud-table-body .mud-table-row:not(:has(~ .mud-table-row)) > .mud-table-cell,
@@ -726,6 +748,10 @@ html, body {
         text-overflow: ellipsis;
     }
 
+    .setting-choices:has(> :nth-child(4)) > .mud-button-root {
+        flex-basis: auto;
+    }
+
 .list-row {
     cursor: pointer;
 }
@@ -766,6 +792,13 @@ html, body {
         pointer-events: none;
     }
 
+@media (min-width: 1280px) {
+    .mode-item {
+        flex: 1 1 0;
+        max-width: none;
+    }
+}
+
 .savegame-thumb {
     width: 128px;
     aspect-ratio: 16 / 10;
@@ -799,6 +832,14 @@ html, body {
 
     .timeline-row:last-child::before {
         bottom: 50%;
+    }
+
+    .timeline-row.list-row-selected {
+        position: sticky;
+        top: 0;
+        bottom: 0;
+        z-index: 1;
+        background: color-mix(in srgb, var(--mud-palette-black) 18%, var(--mud-palette-surface)) !important;
     }
 
 .timeline-dot {
@@ -957,7 +998,7 @@ html, body {
         stroke-width: 2px;
         transform-box: fill-box;
         transform-origin: center;
-        animation: player-pulse 2.4s ease-out infinite;
+        animation: player-pulse 2.4s ease-out 3 forwards;
     }
 
 @keyframes player-pulse {
@@ -989,7 +1030,7 @@ html, body {
     border-radius: calc(29.7% + 0.8px);
     box-shadow: 0 0 18px 4px color-mix(in srgb, var(--mud-palette-info) 60%, transparent);
     pointer-events: none;
-    animation: pick-flash 2s ease-in-out infinite;
+    animation: pick-flash 2s ease-in-out 3;
 }
 
     .map-ring.round {
@@ -1057,7 +1098,7 @@ html, body {
     }
 
     .map-zipline-pick {
-        animation: pick-flash 2s ease-in-out infinite;
+        animation: pick-flash 2s ease-in-out 3;
     }
 
     .map-pick-line line {

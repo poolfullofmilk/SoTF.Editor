@@ -16,6 +16,7 @@ paths:
 - `AppText.Culture` is the one source of the language. Setting `CultureInfo` does nothing: the WPF dispatcher keeps the startup thread culture.
 - The picker compares full culture names, so `pt-BR` never reads as `pt`.
 - Item, creature and structure names stay English in every language (`GameNames.resx`), as the game shows them.
+- Caves and bunkers stay English too and carry the map's names in `GameData.json`. Surface and Raft are words, so they are translated.
 - Keys built at runtime (`ActorType9`, `SettingGameDaysInfo`) come only from `TextKeys`. A Debug start asserts on any missing one.
 - `AppText.Has` takes no parent culture fallback, so every missing key counts.
 
@@ -27,7 +28,9 @@ paths:
 - Polish (ty): zapis, kopia, magazyn, towarzysz, budowla, tyrolka, przedmiot, NPC, host.
 - Russian (вы): сохранение, бэкап, хранилище, спутник, постройка, зиплайн, предмет, NPC, хост.
 - German says du, French vous, Dutch je. Turkish sentences say siz, buttons use bare verbs.
-- Polish and Russian put a count after a colon, since plural endings follow the number. Turkish puts a name placeholder after a colon, for its case endings. French puts a no-break space before a colon or percent sign.
+- A message puts its count after a colon in every language but Turkish: at 1 a plural reads wrong, and Polish and Russian endings follow the number. The title of a joined save has a text for one day instead (`JoinedGameNameOneDay`).
+- Turkish puts a name placeholder after a colon, for its case endings.
+- French puts a no-break space before a colon, French and German one before a percent sign, so a label built in code goes through `LabelValue` or `Percent`.
 - Influence types read Player, Cannibal NPCs and Creepy NPCs, so feelings towards NPCs never read as a kind of follower.
 
 ## Casing
@@ -43,7 +46,7 @@ paths:
 - A short tooltip is Title Case and puts a value after a colon, an explaining one stays a sentence.
 - What needs explaining gets an `InfoIcon` tooltip, never a caption or button. Keys are the label key plus `Info`. Inside a switch label `AppShell.js` cancels its click.
 - Labels stay on one line at 1600 x 845 in every language: cut the text until it fits.
-- Numbers follow the Windows format. Shown dates are `dd-MM-yyyy HH:mm` through `Formatter` (the owner). File and folder names stay `yyyy-MM-dd HH-mm-ss`.
+- Numbers follow the Windows format, a count that can pass a thousand with `N0`. Shown dates are `dd-MM-yyyy HH:mm` through `Formatter` (the owner). File and folder names stay `yyyy-MM-dd HH-mm-ss`.
 - Positions read `X -65,91 · Y 153,35 · Z -376,21`: commas between axes blurred into the decimal comma.
 - Item and map searches drop accents (`Formatter.Normalize`). List searches use `Formatter.Matches`, ordinal, so a Turkish Windows still finds Item as item.
 - Nunito ships a Cyrillic subset for Russian (`Nunito-Cyrillic.woff2`).

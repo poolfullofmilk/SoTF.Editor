@@ -101,7 +101,7 @@
                                       tabindex="0"
                                       aria-label="@savegame.Name"
                                       data-keyclick
-                                      @onclick="() => OpenAsync(savegame)">
+                                      @onclick="() => RequestAsync(savegame, MainViewModel.RequestOpen)">
                                 <MudStack Row
                                           Spacing="3"
                                           Class="pa-3">
@@ -172,15 +172,15 @@
                                                                    aria-label="@BackupsTitle(backupCount)"
                                                                    title="@BackupsTitle(backupCount)"
                                                                    Size="Size.Small"
-                                                                   OnClick="() => RestoreFromCard(savegame)" />
+                                                                   OnClick="() => RequestAsync(savegame, MainViewModel.RequestRestore)" />
                                                 }
                                                 @if (SavegameManager.IsCopy(savegame))
                                                 {
                                                     <MudIconButton Icon="@Icons.Material.Rounded.Delete"
-                                                                   Color="Color.Error"
                                                                    aria-label="@AppText.Get("DeleteCopy")"
                                                                    title="@AppText.Get("DeleteCopy")"
                                                                    Size="Size.Small"
+                                                                   Class="danger-hover"
                                                                    OnClick="() => DeleteCopyAsync(savegame)" />
                                                 }
                                                 <MudIconButton Icon="@Icons.Material.Rounded.FolderZip"
@@ -219,7 +219,7 @@
                      OnClick="DuplicateToSingleplayerAsync">
             @AppText.Get("DuplicateToSingleplayer")
         </MudMenuItem>
-        <MudMenuItem Icon="@Icons.Material.Rounded.Group"
+        <MudMenuItem Icon="@Icons.Material.Rounded.Groups"
                      OnClick="DuplicateToMultiplayerAsync">
             @AppText.Get("DuplicateToMultiplayer")
         </MudMenuItem>

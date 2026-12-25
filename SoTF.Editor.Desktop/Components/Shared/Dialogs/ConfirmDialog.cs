@@ -8,13 +8,23 @@ public static class ConfirmDialog
     public static async Task<bool> ConfirmAsync(
         this IDialogService dialogService,
         string title,
-        string message
+        string message,
+        bool removes = false
     )
     {
         var dialog = await dialogService.ShowAsync<YesNoDialog>(
             title,
-            new DialogParameters<YesNoDialog> { { yesNoDialog => yesNoDialog.Message, message } },
-            new DialogOptions { CloseButton = false, MaxWidth = MaxWidth.ExtraSmall }
+            new DialogParameters<YesNoDialog>
+            {
+                { yesNoDialog => yesNoDialog.Message, message },
+                { yesNoDialog => yesNoDialog.Removes, removes },
+            },
+            new DialogOptions
+            {
+                CloseButton = false,
+                MaxWidth = MaxWidth.ExtraSmall,
+                FullWidth = false,
+            }
         );
 
         return await dialog.Result is { Canceled: false };

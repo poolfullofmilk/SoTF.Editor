@@ -14,7 +14,7 @@ using SoTF.Editor.Services.Settings;
 
 namespace SoTF.Editor.Desktop.Components.Layout;
 
-public partial class MainLayout : IDisposable
+public sealed partial class MainLayout : IDisposable
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
@@ -58,7 +58,7 @@ public partial class MainLayout : IDisposable
     [Inject]
     public required IJSRuntime JavaScript { get; set; }
 
-    private ErrorBoundary? _errorBoundary;
+    private PageErrorBoundary? _errorBoundary;
     private bool _isBusy;
     private ReleaseInfo? _availableUpdate;
     private readonly CancellationTokenSource _watching = new();
@@ -71,16 +71,10 @@ public partial class MainLayout : IDisposable
         MainViewModel.SelectedSavegame is { } savegame
         && BackupManager.Count(savegame.FullPath) > 0;
 
-    private bool IsClientSave => MainViewModel.SelectedSavegame?.IsMultiPlayerClient() == true;
-
-    private bool CanRevert(PageLink link)
-    {
-        return MainViewModel.HasChanges(link.Href);
-    }
-
     private bool IsDisabled(PageLink link)
     {
-        return (link.NeedsSavegame && !HasSavegame) || (link.NeedsWorld && IsClientSave);
+        return (link.NeedsSavegame && !HasSavegame)
+            || (link.NeedsWorld && MainViewModel.IsClientSave);
     }
 
     private string? UpdateDotClass => _availableUpdate is null ? null : "update-dot";
@@ -91,6 +85,11 @@ public partial class MainLayout : IDisposable
         MainViewModel.OpenRequested += OnOpenRequested;
         MainViewModel.RestoreRequested += OnRestoreRequested;
         BackupManager.Pruned += OnBackupsPruned;
+    }
+
+    protected override void OnParametersSet()
+    {
+        _errorBoundary?.Recover();
     }
 
     private void OnBackupsPruned(int count)
@@ -120,7 +119,12 @@ public partial class MainLayout : IDisposable
             var token = _watching.Token;
             _ = Task.Run(() => Polling.EveryTwoSecondsAsync(() => WatchAsync(token), token));
 
-            await JavaScript.InvokeVoidAsync("sotfShell.setLanguage", AppText.Culture.Name);
+            await JavaScript.InvokeVoidAsync(
+                "sotfShell.setLanguage",
+                AppText.Culture.Name,
+                AppText.Get("SomethingWentWrong"),
+                AppText.Get("Reload")
+            );
             await CheckForUpdatesAsync(false);
         }
     }
@@ -169,14 +173,15 @@ public partial class MainLayout : IDisposable
             {
                 options.RequireInteraction = true;
                 options.Action = AppText.Get("Reload");
-                options.OnClick = _ => ReloadAsync();
+                options.OnClick = _ =>
+                    MainViewModel.SelectedSavegame == savegame ? ReloadAsync() : Task.CompletedTask;
             });
             return;
         }
 
         if (await TryBusyAsync(savegame, MainViewModel.ReloadSavegame, "UnableToOpen"))
         {
-            s_logger.Info($"Reloaded {savegame.FullPath} After The Game Saved");
+            s_logger.Info($"Reloaded Savegame After The Game Saved Path={savegame.FullPath}");
             Snackbar.Add(AppText.Get("ReloadedAfterGameSave"), Severity.Info);
         }
     }
@@ -222,22 +227,30 @@ public partial class MainLayout : IDisposable
                 return;
             }
 
+            if (savegame.SavegameStore.Stamps() != stamps)
+            {
+                Snackbar.Add(AppText.Get("GameSavedMeanwhile"), Severity.Warning);
+                return;
+            }
+
             var saved = false;
             await RunBusyAsync(() => saved = MainViewModel.SaveChanges(changes, stamps));
-            if (saved)
-            {
-                Snackbar.Add(AppText.Get("ChangesSaved"), Severity.Success);
-            }
-            else
+            if (!saved)
             {
                 Snackbar.Add(AppText.Get("NoChanges"), Severity.Info);
+                return;
             }
+
+            Snackbar.Add(AppText.Get("ChangesSaved"), Severity.Success);
         }
         catch (Exception exception)
         {
             s_logger.Error(exception, "Failed To Save");
-            Snackbar.Add(AppText.Format("UnableToSave", exception.Message), Severity.Error);
+            Snackbar.Add(AppText.Get("UnableToSave"), Severity.Error);
+            return;
         }
+
+        await TryBusyAsync(savegame, MainViewModel.ReloadSavegame, "UnableToOpen");
     }
 
     private async Task<Dictionary<string, List<Change>>?> ConfirmSaveAsync()
@@ -249,12 +262,12 @@ public partial class MainLayout : IDisposable
         }
 
         var dialog = await DialogService.ShowAsync<SaveChangesDialog>(
-            (string?)null,
+            AppText.Get("SaveChangesTitle"),
             new DialogParameters<SaveChangesDialog>
             {
                 { saveDialog => saveDialog.Pages, changedPages },
             },
-            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true }
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall }
         );
         return
             await dialog.Result
@@ -263,13 +276,19 @@ public partial class MainLayout : IDisposable
             : null;
     }
 
-    private void OnOpenRequested(Savegame savegame)
+    private void OnOpenRequested(Savegame? savegame)
     {
         _ = InvokeAsync(() => OpenAsync(savegame));
     }
 
-    private async Task OpenAsync(Savegame savegame)
+    private async Task OpenAsync(Savegame? savegame)
     {
+        if (savegame is null)
+        {
+            Snackbar.Add(AppText.Get("NoSavegames"), Severity.Warning);
+            return;
+        }
+
         if (await TryOpenAsync(savegame) && IsActive(s_pages[0]))
         {
             NavigationManager.NavigateTo("Player");
@@ -313,13 +332,13 @@ public partial class MainLayout : IDisposable
     private async Task RevertPageAsync(PageLink page)
     {
         var dialog = await DialogService.ShowAsync<SaveChangesDialog>(
-            (string?)null,
+            AppText.Get("RevertPage"),
             new DialogParameters<SaveChangesDialog>
             {
                 { revertDialog => revertDialog.Pages, [page] },
                 { revertDialog => revertDialog.Revert, true },
             },
-            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true }
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall }
         );
         if (await dialog.Result is { Canceled: false })
         {
@@ -399,7 +418,16 @@ public partial class MainLayout : IDisposable
     private static void OpenBackupFolderOf(string savegamePath)
     {
         var folder = BackupManager.FolderOf(savegamePath);
-        Directory.CreateDirectory(folder);
+        try
+        {
+            Directory.CreateDirectory(folder);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            s_logger.Error(exception, $"Failed To Open Backup Folder Path={folder}");
+            return;
+        }
+
         Explorer.OpenFolder(folder);
     }
 
@@ -420,13 +448,13 @@ public partial class MainLayout : IDisposable
         }
 
         var dialog = await DialogService.ShowAsync<RestoreBackupDialog>(
-            (string?)null,
+            AppText.Get("RestoreBackupTitle"),
             new DialogParameters<RestoreBackupDialog>
             {
                 { restoreDialog => restoreDialog.Backups, backups },
                 { restoreDialog => restoreDialog.SavegamePath, savegame.FullPath },
             },
-            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true }
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall }
         );
         if (
             await dialog.Result is not { Canceled: false, Data: SavegameBackup backup }
@@ -460,15 +488,9 @@ public partial class MainLayout : IDisposable
     #endregion
 
     #region Help Methods
-    private async Task ShowDialogAsync<TDialog>()
-        where TDialog : IComponent
+    private async Task ShowAboutAsync()
     {
-        var dialog = await DialogService.ShowAsync<TDialog>(
-            (string?)null,
-            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true }
-        );
-        await dialog.Result;
-        MainViewModel.NotifyChanged();
+        await DialogService.ShowAsync<AboutDialog>(AppText.Get("About"));
     }
 
     private async Task CheckForUpdatesAsync(bool invokedManually)

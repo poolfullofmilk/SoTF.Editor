@@ -1,30 +1,24 @@
 <MudDialog>
 
-    <TitleContent>
-        <MudText Typo="Typo.h6">@AppText.Get("ItemPlater")</MudText>
-    </TitleContent>
     <DialogContent>
         <MudStack Spacing="4">
             <MudText Typo="Typo.body2"
-                     Class="text-relaxed">
+                     Class="mud-text-secondary text-relaxed">
                 @AppText.Get("ItemPlaterText")
             </MudText>
-            <MudAlert Severity="Severity.Warning"
-                      Icon="@Icons.Material.Rounded.Warning"
-                      Dense
-                      Elevation="4"
-                      Class="rounded-panel mud-warning-text pre-line">
-                @AppText.Get("ItemPlaterWarning")
-            </MudAlert>
+            <WarningAlert Text="@AppText.Get("ItemPlaterWarning")" />
+            @if (_gameRunning)
+            {
+                <MudText Typo="Typo.caption"
+                         Color="Color.Warning">
+                    @AppText.Get("GameRunningWarning")
+                </MudText>
+            }
             @foreach (var group in OptionGroups)
             {
                 <MudStack Spacing="1">
                     <MudText Typo="Typo.subtitle2">@group.Title</MudText>
-                    <RoundedChipSet T="string"
-                                    SelectionMode="SelectionMode.MultiSelection"
-                                    CheckMark
-                                    Variant="Variant.Text"
-                                    SelectedColor="Color.Info">
+                    <RoundedChipSet T="string">
                         @foreach (var option in group.Options)
                         {
                             <MudChip T="string"
@@ -41,7 +35,7 @@
     <DialogActions>
         <MudButton Color="Color.Error"
                    Disabled="@(!_viewModel.CanModifyPlating())"
-                   OnClick="() => ApplyAsync(_viewModel.RemovePlating)">
+                   OnClick="@(() => ApplyAsync(_viewModel.RemovePlating, "PlatingRemoved"))">
             @AppText.Get("RemovePlating")
         </MudButton>
         <MudSpacer />
@@ -49,7 +43,7 @@
                    Color="Color.Info"
                    StartIcon="@Icons.Material.Rounded.AutoAwesome"
                    Disabled="@(!_viewModel.CanModifyPlating())"
-                   OnClick="() => ApplyAsync(_viewModel.AddPlating)">
+                   OnClick="@(() => ApplyAsync(_viewModel.AddPlating, "PlatingAdded"))">
             @AppText.Get("AddPlating")
         </MudButton>
     </DialogActions>

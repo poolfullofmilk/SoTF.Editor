@@ -22,6 +22,7 @@ What a page writes: `saving.md`. The map: `map.md`.
 - An answer to a question counts only for the savegame it was asked about, since another can be open by then.
 - Every big action asks first with one sentence (`ConfirmAsync`). Closing with unsaved edits asks, Windows shutdown never waits.
 - Busy work runs through `RunBusyAsync`, which yields once so the overlay paints first. A failed open, reload or restore offers Open Backup Folder, since the closed save disables Backups.
+- No failure text shows its exception, an English log sentence: it points to the log.
 
 ## Change Dots
 
@@ -39,12 +40,14 @@ What a page writes: `saving.md`. The map: `map.md`.
 - Two columns (the owner): the folder panel and the groups. Card buttons always show, the Backups one without a count (the owner).
 - A card's Restore Backup opens a fresh copy first.
 - The list watches `SaveData.*` only while the game runs and three ticks after, and lists again once a change holds.
-- One unreadable folder never empties the list. A dropped folder opens only when it holds `SaveData.*`.
+- One unreadable folder never empties the list. A dropped folder opens only when it holds `SaveData.*`, anything else says so.
+- A drop does nothing while a dialog is open, since a tool's dialog holds the savegame it opened on.
 - Every folder, file and link the app opens goes through `Interop/Explorer`, which logs a failed launch.
 
 ## Player And Inventory
 
 - Max Health is derived, so it is read only. Fill All Bars fills strength first, then health.
+- Fullness Buff and Hydration Buff have no bar: they go up to 65535, the game's own range is unknown, and a pixel was 200 units.
 - Armour shows no slots, the game places pieces itself. The 10 are the segments beside the health bar.
 - Worn pieces keep their order, new ones join the bottom, so the list never jumps.
 - No New Piece row or header button: the owner disliked both. Add Piece sits in the worn list's title row.

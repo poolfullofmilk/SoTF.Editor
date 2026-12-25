@@ -7,6 +7,7 @@ using SoTF.Editor.Data.Models.Actors;
 using SoTF.Editor.Data.Models.SaveData.Actor;
 using SoTF.Editor.Data.Resources;
 using SoTF.Editor.Data.ViewModels;
+using SoTF.Editor.Services.Actors;
 using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Services.Pages;
@@ -60,7 +61,7 @@ public sealed class NpcsPageViewModel
                     ?
                     [
                         new Change(
-                            AppText.Format("ChangeRemoved", RemovedCount),
+                            AppText.Format("ChangeRemoved", RemovedCount.ToString("N0")),
                             ChangeKind.Removed
                         ),
                     ]
@@ -85,16 +86,6 @@ public sealed class NpcsPageViewModel
                 .OrderBy(stat => stat.Key)
                 .Select(stat => $"{stat.Key} {LoadedValues.Format(stat.Value)}")
         );
-        var influences = string.Join(
-            " ",
-            (actor.Influences ?? [])
-                .OrderBy(influence => influence.TypeId)
-                .Select(influence =>
-                    FormattableString.Invariant(
-                        $"{influence.TypeId} {influence.Anger} {influence.Fear} {influence.Sentiment}"
-                    )
-                )
-        );
         return string.Join(
             "|",
             actor.TypeId,
@@ -105,7 +96,7 @@ public sealed class NpcsPageViewModel
             actor.SpawnerId,
             LoadedValues.Format(actor.Position),
             stats,
-            influences
+            Influence.TextOf(actor.Influences)
         );
     }
 
@@ -156,12 +147,7 @@ public sealed class NpcsPageViewModel
             ?.GroupBy(spawner => spawner.UniqueId)
             .ToDictionary(group => group.Key, group => group.First())
             ?? [];
-        var memoryByUniqueId = new Dictionary<int, JToken>();
-        foreach (var memory in vailWorldSim["InfluenceMemory"] ?? Enumerable.Empty<JToken>())
-        {
-            memoryByUniqueId[memory.Value<int>("UniqueId")] = memory;
-        }
-
+        var memoryByUniqueId = JsonModifier.NewestById(vailWorldSim["InfluenceMemory"]);
         var killStatsByType = vailWorldSim["KillStatsList"]
             ?.ToObject<List<KillStat>>()
             ?.GroupBy(killStat => killStat.TypeId)
@@ -169,6 +155,7 @@ public sealed class NpcsPageViewModel
             ?? [];
 
         AllActors.AddRange(vailWorldSim["Actors"]?.Select(ActorOf) ?? []);
+        var unknownTypes = new HashSet<int>();
         foreach (var actor in AllActors)
         {
             if (actor is { GraphMask: { } graphMask, Position: { } position })
@@ -191,11 +178,16 @@ public sealed class NpcsPageViewModel
             actor.KillStats = killStatsByType.GetValueOrDefault(actor.TypeId);
             if (!_actorTypes.TryGetValue(actor.TypeId, out var actorType))
             {
-                actorType = new ActorType(-1, AppText.Get("Unknown"));
-                s_logger.Warn($"Found No Actor Type For {actor.TypeId}");
+                actorType = new ActorType(actor.TypeId, "unknown");
+                unknownTypes.Add(actor.TypeId);
             }
 
             actor.ActorType = actorType;
+        }
+
+        if (unknownTypes.Count > 0)
+        {
+            s_logger.Warn($"Found Unknown Actor Types TypeIds={string.Join(",", unknownTypes)}");
         }
 
         ActorsByType.AddRange(

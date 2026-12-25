@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using SoTF.Editor.Data.Models.Actors;
 using SoTF.Editor.Data.Models.Storage;
 using SoTF.Editor.Data.Resources;

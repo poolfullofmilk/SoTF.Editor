@@ -2,14 +2,13 @@ using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using NLog;
 using SoTF.Editor.Data.Models;
-using SoTF.Editor.Data.Resources;
 using SoTF.Editor.Data.ViewModels;
 using SoTF.Editor.Services.Savegames;
 using SoTF.Editor.Services.Tools;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class ItemPlaterDialog
+public sealed partial class ItemPlaterDialog
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
@@ -27,6 +26,8 @@ public partial class ItemPlaterDialog
 
     [Inject]
     public required IDialogService DialogService { get; set; }
+
+    private readonly bool _gameRunning = SavegameManager.IsGameRunning();
 
     private ItemPlaterViewModel _viewModel = null!;
 
@@ -83,13 +84,15 @@ public partial class ItemPlaterDialog
         _viewModel = new ItemPlaterViewModel(GameData);
     }
 
-    private async Task ApplyAsync(Func<Savegame, PlatingResult> plate)
+    private async Task ApplyAsync(Func<Savegame, int> plate, string messageKey)
     {
         if (!await DialogService.ConfirmDiscardAsync(MainViewModel))
         {
             return;
         }
 
+        Savegame draft;
+        int changedCount;
         try
         {
             MainViewModel.ReloadSavegame();
@@ -98,18 +101,34 @@ public partial class ItemPlaterDialog
                 return;
             }
 
-            var result = plate(savegame.WithStore(savegame.SavegameStore.Draft()));
-            MainViewModel.SaveWrappers(
-                result.WrappersToSave,
-                new() { ["Tools"] = [new Change(AppText.Get("ItemPlater"))] }
-            );
-            Snackbar.Add(result.Message, Severity.Success);
-            MudDialog.Close(DialogResult.Ok(true));
+            draft = savegame.WithStore(savegame.SavegameStore.Draft());
+            changedCount = plate(draft);
+            if (changedCount > 0)
+            {
+                draft.SavegameStore.BackUpLoaded(
+                    new() { ["Tools"] = [new Change(AppText.Get("ItemPlater"))] }
+                );
+                draft.SavegameStore.SaveAllModified();
+            }
         }
         catch (Exception exception)
         {
             s_logger.Error(exception, "Failed To Plate Items");
-            Snackbar.Add(AppText.Format("UnableToSave", exception.Message), Severity.Error);
+            Snackbar.Add(AppText.Get("UnableToSave"), Severity.Error);
+            return;
+        }
+
+        MudDialog.Close();
+        if (changedCount == 0)
+        {
+            Snackbar.Add(AppText.Get("NothingToChange"), Severity.Info);
+            return;
+        }
+
+        Snackbar.Add(AppText.Format(messageKey, changedCount), Severity.Success);
+        if (SavegameManager.Load(draft.FullPath) is { } saved)
+        {
+            MainViewModel.RequestOpen(saved);
         }
     }
 

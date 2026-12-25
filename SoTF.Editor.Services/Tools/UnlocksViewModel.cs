@@ -8,7 +8,6 @@ namespace SoTF.Editor.Services.Tools;
 public sealed class UnlocksViewModel
 {
     private const string SettingsKey = "_settings";
-    private const string BoolValueKey = "BoolValue";
     private const string NameKey = "Name";
     private readonly string _playerProfilePath;
 
@@ -66,7 +65,8 @@ public sealed class UnlocksViewModel
                 || entry[NameKey] is not { Type: JTokenType.String } name
                 || (
                     Settings.Any(known => known.Key == name.ToString())
-                    && entry[BoolValueKey] is not (null or { Type: JTokenType.Boolean })
+                    && entry[Constants.SettingValueKeys.BoolValue]
+                        is not (null or { Type: JTokenType.Boolean })
                 )
             )
             {
@@ -84,8 +84,8 @@ public sealed class UnlocksViewModel
         {
             if (Settings.Any(known => known.Key == setting[NameKey]!.ToString()))
             {
-                values[setting[NameKey]!.ToString()] = setting[BoolValueKey]?.Value<bool>()
-                    ?? false;
+                values[setting[NameKey]!.ToString()] = setting[Constants.SettingValueKeys.BoolValue]
+                    ?.Value<bool>() ?? false;
             }
         }
 
@@ -116,10 +116,12 @@ public sealed class UnlocksViewModel
         foreach (var (key, value) in changed)
         {
             var entries = settings.Where(setting => setting[NameKey]!.ToString() == key).ToList();
-            entries.ForEach(entry => entry[BoolValueKey] = value);
+            entries.ForEach(entry => entry[Constants.SettingValueKeys.BoolValue] = value);
             if (entries.Count == 0 && value)
             {
-                settings.Add(new JObject { [NameKey] = key, [BoolValueKey] = true });
+                settings.Add(
+                    new JObject { [NameKey] = key, [Constants.SettingValueKeys.BoolValue] = true }
+                );
             }
         }
 

@@ -1,4 +1,4 @@
-﻿using System.IO.Compression;
+using System.IO.Compression;
 using Newtonsoft.Json.Linq;
 using NLog;
 using SoTF.Editor.Data.Helpers;
@@ -30,6 +30,9 @@ public sealed class SavegameStore
         ScrewTrapsSaveData,
         ConstructionsSaveData,
         GardenPlotManagerSaveData,
+        RainCatcherManagerSaveData,
+        RaftManagerSaveData,
+        ScrewStructureLinkerManagerSaveData,
         Resin3dPrinterBunkerASaveData,
         Resin3dPrinterBunkerBSaveData,
         Resin3dPrinterEntertainmentSaveData,
@@ -186,21 +189,21 @@ public sealed class SavegameStore
         BackupManager.Create(_path, changes);
     }
 
-    public bool SaveAllModified(string? acceptedStamps = null)
+    public void SaveAllModified(string? acceptedStamps = null)
     {
         if (acceptedStamps != null && Stamps() != acceptedStamps)
         {
             throw new IOException("Found The Savegame Changed Since Saving Was Confirmed");
         }
 
-        return Write(
+        Write(
             _rawData
                 .Where(pair => pair.Value?.HasModified() == true)
                 .ToDictionary(pair => pair.Key, pair => pair.Value!)
         );
     }
 
-    public bool SaveWrappers(
+    public void SaveWrappers(
         Dictionary<FileType, SaveDataWrapper> wrappers,
         Dictionary<string, List<Change>>? changes = null
     )
@@ -215,7 +218,7 @@ public sealed class SavegameStore
             BackupManager.Create(_path, changes);
         }
 
-        return Write(changedWrappers);
+        Write(changedWrappers);
     }
 
     private void CheckFilesExist(IEnumerable<FileType> fileTypes)
@@ -226,12 +229,12 @@ public sealed class SavegameStore
         }
     }
 
-    private bool Write(Dictionary<FileType, SaveDataWrapper> changedWrappers)
+    private void Write(Dictionary<FileType, SaveDataWrapper> changedWrappers)
     {
         if (changedWrappers.Count == 0)
         {
             s_logger.Info("Found No Changes");
-            return false;
+            return;
         }
 
         var archivePath = ResolvePath(FileType.SaveDataArchive.GetFilename());
@@ -240,7 +243,7 @@ public sealed class SavegameStore
         foreach (var (fileType, saveDataWrapper) in changedWrappers)
         {
             CheckSource(fileType);
-            s_logger.Info($"Marked {fileType} As Modified");
+            s_logger.Info($"Changed File={fileType}");
             saveDataWrapper.SerializeAllModified();
             var fileName = fileType.GetFilename();
             var json = SaveJson.Serialize(saveDataWrapper.Parent);
@@ -272,8 +275,6 @@ public sealed class SavegameStore
         {
             saveDataWrapper.ClearModified();
         }
-
-        return true;
     }
 
     private static void WriteArchive(

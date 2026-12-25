@@ -73,9 +73,6 @@
   <data name="Yes" xml:space="preserve">
     <value>Yes</value>
   </data>
-  <data name="Ok" xml:space="preserve">
-    <value>OK</value>
-  </data>
   <data name="Position" xml:space="preserve">
     <value>Position</value>
   </data>
@@ -140,7 +137,7 @@
     <value>Show on Map</value>
   </data>
   <data name="UpdateAvailable" xml:space="preserve">
-    <value>Version {0} Is Available</value>
+    <value>Version {0} is Available</value>
   </data>
   <data name="Version" xml:space="preserve">
     <value>Version</value>
@@ -231,9 +228,6 @@
   </data>
   <data name="RemoveSpawnerTooltip" xml:space="preserve">
     <value>Stops the NPC from spawning again</value>
-  </data>
-  <data name="ReplaceType" xml:space="preserve">
-    <value>Replace Type</value>
   </data>
   <data name="TeleportManyWarning" xml:space="preserve">
     <value>Teleporting many actors to one spot can crash the game</value>
@@ -326,13 +320,13 @@
     <value>No fires found</value>
   </data>
   <data name="FiresChanged" xml:space="preserve">
-    <value>Changed {0} fires, save to keep them</value>
+    <value>Fires changed: {0}, save to keep them</value>
   </data>
   <data name="NoStructureDamage" xml:space="preserve">
     <value>No structure damage found</value>
   </data>
   <data name="StructureDamageRepaired" xml:space="preserve">
-    <value>Repaired {0} damaged structures, save to keep them</value>
+    <value>Damaged structures repaired: {0}, save to keep them</value>
   </data>
   <data name="FillAllBars" xml:space="preserve">
     <value>Fill All Bars</value>
@@ -559,9 +553,6 @@
   <data name="AddAll" xml:space="preserve">
     <value>Add All</value>
   </data>
-  <data name="Max" xml:space="preserve">
-    <value>Max</value>
-  </data>
   <data name="RemoveAll" xml:space="preserve">
     <value>Remove All</value>
   </data>
@@ -588,6 +579,9 @@
   </data>
   <data name="SurfaceOnly" xml:space="preserve">
     <value>Surface Only</value>
+  </data>
+  <data name="Surface" xml:space="preserve">
+    <value>Surface</value>
   </data>
   <data name="UndergroundOnly" xml:space="preserve">
     <value>Caves and Bunkers Only</value>
@@ -637,9 +631,6 @@
   <data name="Owned" xml:space="preserve">
     <value>Owned</value>
   </data>
-  <data name="IsCopy" xml:space="preserve">
-    <value>Cloned</value>
-  </data>
   <data name="Underground" xml:space="preserve">
     <value>Underground</value>
   </data>
@@ -668,7 +659,7 @@
     <value>Space Between</value>
   </data>
   <data name="SpaceBetweenTooltip" xml:space="preserve">
-    <value>Space between each actor, above 0 places them in a grid</value>
+    <value>Space between each actor, above 0 places them in the chosen pattern</value>
   </data>
   <data name="SpawnPattern" xml:space="preserve">
     <value>Spawn Pattern</value>
@@ -714,6 +705,9 @@
   </data>
   <data name="PickCaveText" xml:space="preserve">
     <value>The save does not tell these caves apart for this NPC. Pick the one it stands in, or the player falls under the map</value>
+  </data>
+  <data name="UnknownArea" xml:space="preserve">
+    <value>The editor does not know this area, so nobody can be moved there</value>
   </data>
   <data name="ToTeleport" xml:space="preserve">
     <value>To Teleport</value>
@@ -871,6 +865,12 @@
   <data name="PercentDone" xml:space="preserve">
     <value>Percent Done</value>
   </data>
+  <data name="LabelValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
   <data name="StructureModeNone" xml:space="preserve">
     <value>Keep</value>
   </data>
@@ -932,10 +932,10 @@
     <value>Items in Weapon Racks</value>
   </data>
   <data name="PlatingAdded" xml:space="preserve">
-    <value>Added plating to {0} items</value>
+    <value>Plating added to items: {0}</value>
   </data>
   <data name="PlatingRemoved" xml:space="preserve">
-    <value>Removed plating from {0} items</value>
+    <value>Plating removed from items: {0}</value>
   </data>
   <data name="UnableToCheckForUpdates" xml:space="preserve">
     <value>Unable to check for updates</value>
@@ -995,7 +995,7 @@
     <value>No trees in state {0} to regrow</value>
   </data>
   <data name="TreesRegrown" xml:space="preserve">
-    <value>Regrew {0} trees in state {1}, save to keep them</value>
+    <value>Trees in state {1} regrown: {0}, save to keep them</value>
   </data>
   <data name="RegrowPercent" xml:space="preserve">
     <value>Regrow Percent</value>
@@ -1004,13 +1004,13 @@
     <value>Stumps</value>
   </data>
   <data name="ContainersReset" xml:space="preserve">
-    <value>Reset {0} containers, save to keep them</value>
+    <value>Containers reset: {0}, save to keep them</value>
   </data>
   <data name="NothingToReset" xml:space="preserve">
     <value>Nothing to reset</value>
   </data>
   <data name="TrapsReset" xml:space="preserve">
-    <value>Reset {0} traps, save to keep them</value>
+    <value>Traps reset: {0}, save to keep them</value>
   </data>
   <data name="ChangeFolder" xml:space="preserve">
     <value>Change Folder</value>
@@ -1043,7 +1043,7 @@
     <value>No player profile found in {0}</value>
   </data>
   <data name="CloneAtPlayer" xml:space="preserve">
-    <value>Clone at Player Position</value>
+    <value>Copy to Player Position</value>
   </data>
   <data name="CloneAtPlayerTooltip" xml:space="preserve">
     <value>Creates a copy at the player</value>
@@ -1052,16 +1052,13 @@
     <value>Remove All Copies</value>
   </data>
   <data name="RemoveAllCopiesTooltip" xml:space="preserve">
-    <value>Removes every copy of this type from the map</value>
+    <value>Copies to remove: {0}. Vehicles and radios that players put down count as copies too</value>
   </data>
   <data name="ClonesRemoved" xml:space="preserve">
-    <value>Removed {0} copies of {1}</value>
+    <value>Copies of {1} removed: {0}</value>
   </data>
   <data name="NothingToRemove" xml:space="preserve">
     <value>Nothing to remove</value>
-  </data>
-  <data name="NothingToMove" xml:space="preserve">
-    <value>Nothing to move</value>
   </data>
   <data name="ObjectCloned" xml:space="preserve">
     <value>Copied {0} to the player, save to keep it</value>
@@ -1073,7 +1070,10 @@
     <value>World Item</value>
   </data>
   <data name="UnableToSave" xml:space="preserve">
-    <value>Unable to save: {0}</value>
+    <value>Unable to save, see the log</value>
+  </data>
+  <data name="UnableToShowPage" xml:space="preserve">
+    <value>Unable to show this page, see the log</value>
   </data>
   <data name="DiscardChangesTitle" xml:space="preserve">
     <value>Discard Unsaved Changes</value>
@@ -1477,7 +1477,7 @@ No keeps them so you can save first</value>
     <value>Every item that is not held is added to the inventory</value>
   </data>
   <data name="RemoveAllText" xml:space="preserve">
-    <value>Every item leaves the inventory</value>
+    <value>Every item leaves the inventory, only the one in hand stays</value>
   </data>
   <data name="FillAllStoragesText" xml:space="preserve">
     <value>Every storage fills up to the maximum</value>
@@ -1486,7 +1486,7 @@ No keeps them so you can save first</value>
     <value>Every structure in the list is marked for removal, saving removes them</value>
   </data>
   <data name="RemoveConsumedItemsText" xml:space="preserve">
-    <value>Every entry in this list is removed, so those items can appear again</value>
+    <value>Every entry in this list is removed, so every count goes back to zero</value>
   </data>
   <data name="SettingStartingDayOffset" xml:space="preserve">
     <value>Season Day Offset</value>
@@ -1510,7 +1510,7 @@ No keeps them so you can save first</value>
     <value>The game sets max health from the strength level</value>
   </data>
   <data name="ClientSaveHasNoWorld" xml:space="preserve">
-    <value>A client save only holds your player, the world lives in the host's save</value>
+    <value>A joined save only holds your player, the world lives in the host's save</value>
   </data>
   <data name="Season" xml:space="preserve">
     <value>Season</value>
@@ -1666,7 +1666,7 @@ No keeps them so you can save first</value>
     <value>Backups use {0} of {1}. Past that, the oldest are deleted, except the very first and pinned ones</value>
   </data>
   <data name="BackupsPruned" xml:space="preserve">
-    <value>Backups passed {1}, so the {0} oldest were deleted. The very first stays</value>
+    <value>Backups passed {1}, so the oldest were deleted: {0}. The very first stays</value>
   </data>
   <data name="ToolsHint" xml:space="preserve">
     <value>Tools change the open save and need Save, like any other edit. The Plater, Unlocks and Copy Player save at once</value>
@@ -1687,10 +1687,10 @@ No keeps them so you can save first</value>
     <value>Cut trees grow back, as many as the share you pick</value>
   </data>
   <data name="WorldItemClonerText" xml:space="preserve">
-    <value>Copies a golf cart, glider, Knight V or radio to where you stand</value>
+    <value>Copies a glider, Knight V or radio to where you stand</value>
   </data>
   <data name="ConsumedItemsText" xml:space="preserve">
-    <value>The game remembers one-time items you used. Removing them lets you use them again</value>
+    <value>The game counts what you ate and used. Removing an entry sets its count back to zero</value>
   </data>
   <data name="UnlocksText" xml:space="preserve">
     <value>Profile unlocks such as the ending and Creative Mode, for every save</value>
@@ -1717,7 +1717,7 @@ No keeps them so you can save first</value>
     <value>Strength {0}</value>
   </data>
   <data name="SavegameItems" xml:space="preserve">
-    <value>{0} Items</value>
+    <value>Items: {0}</value>
   </data>
   <data name="MapKeyboardHint" xml:space="preserve">
     <value>Map, the arrow keys step through the points</value>
@@ -1732,7 +1732,7 @@ No keeps them so you can save first</value>
     <value>And {0} More</value>
   </data>
   <data name="ChangeCopies" xml:space="preserve">
-    <value>{0}, {1} Copies</value>
+    <value>{0}, Copies: {1}</value>
   </data>
   <data name="ChangeRemoved" xml:space="preserve">
     <value>{0} Removed</value>
@@ -1782,9 +1782,6 @@ No keeps them so you can save first</value>
   <data name="RevertPageText" xml:space="preserve">
     <value>Every unsaved edit on {0} goes back to how it was loaded</value>
   </data>
-  <data name="AngerLevel" xml:space="preserve">
-    <value>Anger</value>
-  </data>
   <data name="CannibalAngerNow" xml:space="preserve">
     <value>Now {0}% on average</value>
   </data>
@@ -1793,9 +1790,6 @@ No keeps them so you can save first</value>
   </data>
   <data name="ShowMenus" xml:space="preserve">
     <value>Show Menus</value>
-  </data>
-  <data name="TeleportCopies" xml:space="preserve">
-    <value>{0}, {1} Copies</value>
   </data>
   <data name="Filters" xml:space="preserve">
     <value>Filters</value>
@@ -1898,6 +1892,9 @@ No keeps the editor open so you can save first</value>
   <data name="JoinedGameName" xml:space="preserve">
     <value>{0} {1} Days</value>
   </data>
+  <data name="JoinedGameNameOneDay" xml:space="preserve">
+    <value>{0} {1} Day</value>
+  </data>
   <data name="Files" xml:space="preserve">
     <value>Other Files</value>
   </data>
@@ -1935,7 +1932,7 @@ No keeps the editor open so you can save first</value>
     <value>The game places each worn piece on the body by itself, up to 10, so there is no body part to pick. Unequip puts a piece back in the inventory, Delete removes it for good</value>
   </data>
   <data name="SetToDefaultDurabilityOf" xml:space="preserve">
-    <value>Set Default Durability: {0}</value>
+    <value>Set to Default Durability: {0}</value>
   </data>
   <data name="SetToMaxOf" xml:space="preserve">
     <value>Set to Max: {0}</value>
@@ -1983,7 +1980,7 @@ No keeps the editor open so you can save first</value>
     <value>Delete {0}</value>
   </data>
   <data name="DeleteBackupsConfirm" xml:space="preserve">
-    <value>{0} backups are deleted for good</value>
+    <value>Backups to delete for good: {0}</value>
   </data>
   <data name="Back" xml:space="preserve">
     <value>Back</value>
@@ -1995,7 +1992,7 @@ No keeps the editor open so you can save first</value>
     <value>Followers can't follow you into caves, leave the cave first</value>
   </data>
   <data name="NoArrival" xml:space="preserve">
-    <value>Nowhere to spawn: you are in a cave and no follower is outside</value>
+    <value>Nowhere to spawn: You are in a cave and no follower is outside</value>
   </data>
   <data name="ResetFilters" xml:space="preserve">
     <value>Reset Filters</value>
@@ -2148,7 +2145,7 @@ No keeps the editor open so you can save first</value>
     <value>The inventory becomes the list in the file, items it lacks are removed. Nothing is written until Save</value>
   </data>
   <data name="ImportedItems" xml:space="preserve">
-    <value>Imported {0} items</value>
+    <value>Items imported: {0}</value>
   </data>
   <data name="NothingToImport" xml:space="preserve">
     <value>The file lists no known items</value>
@@ -2173,9 +2170,6 @@ No keeps the editor open so you can save first</value>
   </data>
   <data name="Statistics" xml:space="preserve">
     <value>Statistics</value>
-  </data>
-  <data name="Bunkers" xml:space="preserve">
-    <value>Bunkers</value>
   </data>
   <data name="ActionCameraVideos" xml:space="preserve">
     <value>Action Camera Videos</value>
@@ -2277,13 +2271,13 @@ No keeps the editor open so you can save first</value>
     <value>Every 3D printer gets 1,000 ml of resin, enough for any print</value>
   </data>
   <data name="GardensRipened" xml:space="preserve">
-    <value>{0} plants are ready to pick</value>
+    <value>Plants ready to pick: {0}, save to keep them</value>
   </data>
   <data name="NothingGrowing" xml:space="preserve">
     <value>Nothing is growing</value>
   </data>
   <data name="PrintersFilled" xml:space="preserve">
-    <value>{0} printers filled</value>
+    <value>Printers filled: {0}, save to keep them</value>
   </data>
   <data name="PrintersFull" xml:space="preserve">
     <value>Every printer already holds enough resin</value>
@@ -2305,6 +2299,9 @@ No keeps the editor open so you can save first</value>
   </data>
   <data name="GameSavedOverEdits" xml:space="preserve">
     <value>The game saved this savegame. Reload shows its save and drops your unsaved edits</value>
+  </data>
+  <data name="GameSavedMeanwhile" xml:space="preserve">
+    <value>The game saved this savegame in the meantime, so your edits were not written. Reload or save again</value>
   </data>
   <data name="ReloadedAfterGameSave" xml:space="preserve">
     <value>Reloaded, the game saved this savegame</value>
@@ -2355,7 +2352,7 @@ No keeps the editor open so you can save first</value>
     <value>Nobody has joined this game yet</value>
   </data>
   <data name="GuestRolesChanged" xml:space="preserve">
-    <value>Changed the role of {0} players, save to keep them</value>
+    <value>Players with a changed role: {0}, save to keep them</value>
   </data>
   <data name="GuestRoleGuest" xml:space="preserve">
     <value>Guest</value>
@@ -2374,5 +2371,14 @@ No keeps the editor open so you can save first</value>
   </data>
   <data name="ShowIn" xml:space="preserve">
     <value>Show in {0}</value>
+  </data>
+  <data name="SomethingWentWrong" xml:space="preserve">
+    <value>Something went wrong, see the log</value>
+  </data>
+  <data name="UnableToStart" xml:space="preserve">
+    <value>Unable to start, see the log in {0}</value>
+  </data>
+  <data name="WebView2Missing" xml:space="preserve">
+    <value>The Microsoft Edge WebView2 Runtime is missing, install it and start the editor again</value>
   </data>
 </root>

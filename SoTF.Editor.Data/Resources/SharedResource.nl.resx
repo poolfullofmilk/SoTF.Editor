@@ -73,9 +73,6 @@
   <data name="Yes" xml:space="preserve">
     <value>Ja</value>
   </data>
-  <data name="Ok" xml:space="preserve">
-    <value>OK</value>
-  </data>
   <data name="Position" xml:space="preserve">
     <value>Positie</value>
   </data>
@@ -232,9 +229,6 @@
   <data name="RemoveSpawnerTooltip" xml:space="preserve">
     <value>De NPC spawnt niet meer opnieuw</value>
   </data>
-  <data name="ReplaceType" xml:space="preserve">
-    <value>Type Vervangen</value>
-  </data>
   <data name="TeleportManyWarning" xml:space="preserve">
     <value>Veel actoren naar één plek teleporteren kan de game laten crashen</value>
   </data>
@@ -326,13 +320,13 @@
     <value>Geen vuren gevonden</value>
   </data>
   <data name="FiresChanged" xml:space="preserve">
-    <value>{0} vuren aangepast, sla op om ze te bewaren</value>
+    <value>Vuren aangepast: {0}, sla op om ze te bewaren</value>
   </data>
   <data name="NoStructureDamage" xml:space="preserve">
     <value>Geen schade aan constructies gevonden</value>
   </data>
   <data name="StructureDamageRepaired" xml:space="preserve">
-    <value>{0} beschadigde constructies hersteld, sla op om ze te bewaren</value>
+    <value>Beschadigde constructies hersteld: {0}, sla op om ze te bewaren</value>
   </data>
   <data name="FillAllBars" xml:space="preserve">
     <value>Alle Balken Vullen</value>
@@ -559,9 +553,6 @@
   <data name="AddAll" xml:space="preserve">
     <value>Alles Toevoegen</value>
   </data>
-  <data name="Max" xml:space="preserve">
-    <value>Max</value>
-  </data>
   <data name="RemoveAll" xml:space="preserve">
     <value>Alles Verwijderen</value>
   </data>
@@ -588,6 +579,9 @@
   </data>
   <data name="SurfaceOnly" xml:space="preserve">
     <value>Alleen Bovengronds</value>
+  </data>
+  <data name="Surface" xml:space="preserve">
+    <value>Bovengronds</value>
   </data>
   <data name="UndergroundOnly" xml:space="preserve">
     <value>Alleen Grotten en Bunkers</value>
@@ -637,9 +631,6 @@
   <data name="Owned" xml:space="preserve">
     <value>In Bezit</value>
   </data>
-  <data name="IsCopy" xml:space="preserve">
-    <value>Gekloond</value>
-  </data>
   <data name="Underground" xml:space="preserve">
     <value>Ondergronds</value>
   </data>
@@ -668,7 +659,7 @@
     <value>Tussenruimte</value>
   </data>
   <data name="SpaceBetweenTooltip" xml:space="preserve">
-    <value>Ruimte tussen elke actor, boven 0 staan ze in een raster</value>
+    <value>Ruimte tussen elke actor, boven 0 staan ze in het gekozen patroon</value>
   </data>
   <data name="SpawnPattern" xml:space="preserve">
     <value>Spawnpatroon</value>
@@ -714,6 +705,9 @@
   </data>
   <data name="PickCaveText" xml:space="preserve">
     <value>De savegame houdt deze grotten niet uit elkaar voor deze NPC. Kies de grot waarin die staat, anders valt de speler onder de kaart</value>
+  </data>
+  <data name="UnknownArea" xml:space="preserve">
+    <value>De editor kent dit gebied niet, dus niemand kan erheen worden verplaatst</value>
   </data>
   <data name="ToTeleport" xml:space="preserve">
     <value>Te Teleporteren</value>
@@ -871,6 +865,12 @@
   <data name="PercentDone" xml:space="preserve">
     <value>Percentage Klaar</value>
   </data>
+  <data name="LabelValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
   <data name="StructureModeNone" xml:space="preserve">
     <value>Behouden</value>
   </data>
@@ -932,10 +932,10 @@
     <value>Items in Wapenrekken</value>
   </data>
   <data name="PlatingAdded" xml:space="preserve">
-    <value>Verguldsel toegevoegd aan {0} items</value>
+    <value>Verguldsel toegevoegd aan items: {0}</value>
   </data>
   <data name="PlatingRemoved" xml:space="preserve">
-    <value>Verguldsel verwijderd van {0} items</value>
+    <value>Verguldsel verwijderd van items: {0}</value>
   </data>
   <data name="UnableToCheckForUpdates" xml:space="preserve">
     <value>Kan niet controleren op updates</value>
@@ -995,7 +995,7 @@
     <value>Geen bomen met status {0} om te laten teruggroeien</value>
   </data>
   <data name="TreesRegrown" xml:space="preserve">
-    <value>{0} bomen met status {1} teruggegroeid, sla op om ze te bewaren</value>
+    <value>Bomen met status {1} teruggegroeid: {0}, sla op om ze te bewaren</value>
   </data>
   <data name="RegrowPercent" xml:space="preserve">
     <value>Percentage Teruggroeien</value>
@@ -1004,13 +1004,13 @@
     <value>Stronken</value>
   </data>
   <data name="ContainersReset" xml:space="preserve">
-    <value>{0} containers gereset, sla op om ze te bewaren</value>
+    <value>Containers gereset: {0}, sla op om ze te bewaren</value>
   </data>
   <data name="NothingToReset" xml:space="preserve">
     <value>Niets om te resetten</value>
   </data>
   <data name="TrapsReset" xml:space="preserve">
-    <value>{0} vallen gereset, sla op om ze te bewaren</value>
+    <value>Vallen gereset: {0}, sla op om ze te bewaren</value>
   </data>
   <data name="ChangeFolder" xml:space="preserve">
     <value>Map Wijzigen</value>
@@ -1043,7 +1043,7 @@
     <value>Geen spelersprofiel gevonden in {0}</value>
   </data>
   <data name="CloneAtPlayer" xml:space="preserve">
-    <value>Klonen op Spelerspositie</value>
+    <value>Kopiëren naar Spelerspositie</value>
   </data>
   <data name="CloneAtPlayerTooltip" xml:space="preserve">
     <value>Maakt een kopie bij de speler</value>
@@ -1052,16 +1052,13 @@
     <value>Alle Kopieën Verwijderen</value>
   </data>
   <data name="RemoveAllCopiesTooltip" xml:space="preserve">
-    <value>Verwijdert elke kopie van dit type van de kaart</value>
+    <value>Te verwijderen kopieën: {0}. Voertuigen en radio's die spelers hebben neergezet, tellen ook als kopie</value>
   </data>
   <data name="ClonesRemoved" xml:space="preserve">
-    <value>{0} kopieën van {1} verwijderd</value>
+    <value>Kopieën van {1} verwijderd: {0}</value>
   </data>
   <data name="NothingToRemove" xml:space="preserve">
     <value>Niets om te verwijderen</value>
-  </data>
-  <data name="NothingToMove" xml:space="preserve">
-    <value>Niets om te verplaatsen</value>
   </data>
   <data name="ObjectCloned" xml:space="preserve">
     <value>{0} gekopieerd naar de speler, sla op om het te bewaren</value>
@@ -1073,7 +1070,10 @@
     <value>Wereldobject</value>
   </data>
   <data name="UnableToSave" xml:space="preserve">
-    <value>Kan niet opslaan: {0}</value>
+    <value>Kan niet opslaan, zie het logbestand</value>
+  </data>
+  <data name="UnableToShowPage" xml:space="preserve">
+    <value>Kan deze pagina niet tonen, zie het logbestand</value>
   </data>
   <data name="DiscardChangesTitle" xml:space="preserve">
     <value>Niet Opgeslagen Wijzigingen Verwerpen</value>
@@ -1477,7 +1477,7 @@ Nee houdt ze zodat je eerst kunt opslaan</value>
     <value>Elk item dat je niet hebt wordt aan de inventaris toegevoegd</value>
   </data>
   <data name="RemoveAllText" xml:space="preserve">
-    <value>Elk item verdwijnt uit de inventaris</value>
+    <value>Elk item verdwijnt uit de inventaris, alleen het item in de hand blijft</value>
   </data>
   <data name="FillAllStoragesText" xml:space="preserve">
     <value>Elke opslag wordt tot het maximum gevuld</value>
@@ -1486,7 +1486,7 @@ Nee houdt ze zodat je eerst kunt opslaan</value>
     <value>Elke constructie in de lijst wordt gemarkeerd om te verwijderen, opslaan verwijdert ze</value>
   </data>
   <data name="RemoveConsumedItemsText" xml:space="preserve">
-    <value>Elke regel in deze lijst wordt verwijderd, zodat die items weer kunnen verschijnen</value>
+    <value>Elke regel in deze lijst wordt verwijderd, zodat elk aantal weer op nul staat</value>
   </data>
   <data name="SettingStartingDayOffset" xml:space="preserve">
     <value>Seizoensverschuiving</value>
@@ -1510,7 +1510,7 @@ Nee houdt ze zodat je eerst kunt opslaan</value>
     <value>Het spel bepaalt de maximale gezondheid uit het krachtniveau</value>
   </data>
   <data name="ClientSaveHasNoWorld" xml:space="preserve">
-    <value>Een clientsave bevat alleen je speler, de wereld zit in de save van de host</value>
+    <value>Een save als gast bevat alleen je speler, de wereld zit in de save van de host</value>
   </data>
   <data name="Season" xml:space="preserve">
     <value>Seizoen</value>
@@ -1666,7 +1666,7 @@ Nee houdt ze zodat je eerst kunt opslaan</value>
     <value>Back-ups gebruiken {0} van {1}. Daarboven worden de oudste verwijderd, behalve de allereerste en vastgezette</value>
   </data>
   <data name="BackupsPruned" xml:space="preserve">
-    <value>Back-ups gingen over {1}, dus de {0} oudste zijn verwijderd. De allereerste blijft</value>
+    <value>Back-ups gingen over {1}, dus de oudste zijn verwijderd: {0}. De allereerste blijft</value>
   </data>
   <data name="ToolsHint" xml:space="preserve">
     <value>Hulpmiddelen wijzigen de open save en hebben Opslaan nodig, zoals elke andere wijziging. Vergulden, Ontgrendelingen en Speler Kopiëren slaan meteen op</value>
@@ -1687,10 +1687,10 @@ Nee houdt ze zodat je eerst kunt opslaan</value>
     <value>Gekapte bomen groeien terug, zoveel als het deel dat je kiest</value>
   </data>
   <data name="WorldItemClonerText" xml:space="preserve">
-    <value>Kopieert een golfkar, deltavlieger, Knight V of radio naar waar je staat</value>
+    <value>Kopieert een deltavlieger, Knight V of radio naar waar je staat</value>
   </data>
   <data name="ConsumedItemsText" xml:space="preserve">
-    <value>Het spel onthoudt eenmalige items die je gebruikte. Verwijderen laat je ze opnieuw gebruiken</value>
+    <value>Het spel telt wat je at en gebruikte. Een regel verwijderen zet het aantal terug op nul</value>
   </data>
   <data name="UnlocksText" xml:space="preserve">
     <value>Profielontgrendelingen zoals het einde en Creatieve Modus, voor elke save</value>
@@ -1717,7 +1717,7 @@ Nee houdt ze zodat je eerst kunt opslaan</value>
     <value>Kracht {0}</value>
   </data>
   <data name="SavegameItems" xml:space="preserve">
-    <value>{0} Items</value>
+    <value>Items: {0}</value>
   </data>
   <data name="MapKeyboardHint" xml:space="preserve">
     <value>Kaart, de pijltjestoetsen gaan langs de punten</value>
@@ -1732,7 +1732,7 @@ Nee houdt ze zodat je eerst kunt opslaan</value>
     <value>En Nog {0}</value>
   </data>
   <data name="ChangeCopies" xml:space="preserve">
-    <value>{0}, {1} Kopieën</value>
+    <value>{0}, Kopieën: {1}</value>
   </data>
   <data name="ChangeRemoved" xml:space="preserve">
     <value>{0} Verwijderd</value>
@@ -1753,7 +1753,7 @@ Nee houdt ze zodat je eerst kunt opslaan</value>
     <value>De download kon niet gecontroleerd worden, dus de releasepagina opent om hem zelf te downloaden</value>
   </data>
   <data name="SavedAfterBackup" xml:space="preserve">
-    <value>Opgeslagen Na Deze Back-up</value>
+    <value>Daarna Opgeslagen</value>
   </data>
   <data name="ChangesNotRecorded" xml:space="preserve">
     <value>Niet bewaard voor deze back-up</value>
@@ -1782,9 +1782,6 @@ Nee houdt ze zodat je eerst kunt opslaan</value>
   <data name="RevertPageText" xml:space="preserve">
     <value>Elke niet opgeslagen wijziging op {0} wordt teruggezet naar de geladen stand</value>
   </data>
-  <data name="AngerLevel" xml:space="preserve">
-    <value>Woede</value>
-  </data>
   <data name="CannibalAngerNow" xml:space="preserve">
     <value>Nu gemiddeld {0}%</value>
   </data>
@@ -1793,9 +1790,6 @@ Nee houdt ze zodat je eerst kunt opslaan</value>
   </data>
   <data name="ShowMenus" xml:space="preserve">
     <value>Menu's Tonen</value>
-  </data>
-  <data name="TeleportCopies" xml:space="preserve">
-    <value>{0}, {1} Kopieën</value>
   </data>
   <data name="Filters" xml:space="preserve">
     <value>Filters</value>
@@ -1898,6 +1892,9 @@ Nee houdt de editor open zodat je eerst kunt opslaan</value>
   <data name="JoinedGameName" xml:space="preserve">
     <value>{0} {1} Dagen</value>
   </data>
+  <data name="JoinedGameNameOneDay" xml:space="preserve">
+    <value>{0} {1} Dag</value>
+  </data>
   <data name="Files" xml:space="preserve">
     <value>Andere Bestanden</value>
   </data>
@@ -1983,7 +1980,7 @@ Nee houdt de editor open zodat je eerst kunt opslaan</value>
     <value>{0} Verwijderen</value>
   </data>
   <data name="DeleteBackupsConfirm" xml:space="preserve">
-    <value>{0} back-ups worden definitief verwijderd</value>
+    <value>Back-ups die definitief worden verwijderd: {0}</value>
   </data>
   <data name="Back" xml:space="preserve">
     <value>Terug</value>
@@ -1995,7 +1992,7 @@ Nee houdt de editor open zodat je eerst kunt opslaan</value>
     <value>Volgers kunnen niet mee een grot in, verlaat eerst de grot</value>
   </data>
   <data name="NoArrival" xml:space="preserve">
-    <value>Nergens om te spawnen: je bent in een grot en er is geen volger buiten</value>
+    <value>Nergens om te spawnen: Je bent in een grot en er is geen volger buiten</value>
   </data>
   <data name="ResetFilters" xml:space="preserve">
     <value>Filters Wissen</value>
@@ -2148,7 +2145,7 @@ Nee houdt de editor open zodat je eerst kunt opslaan</value>
     <value>De inventaris wordt de lijst uit het bestand, ontbrekende items worden verwijderd. Pas Opslaan schrijft het weg</value>
   </data>
   <data name="ImportedItems" xml:space="preserve">
-    <value>{0} items geïmporteerd</value>
+    <value>Items geïmporteerd: {0}</value>
   </data>
   <data name="NothingToImport" xml:space="preserve">
     <value>Het bestand bevat geen bekende items</value>
@@ -2173,9 +2170,6 @@ Nee houdt de editor open zodat je eerst kunt opslaan</value>
   </data>
   <data name="Statistics" xml:space="preserve">
     <value>Statistieken</value>
-  </data>
-  <data name="Bunkers" xml:space="preserve">
-    <value>Bunkers</value>
   </data>
   <data name="ActionCameraVideos" xml:space="preserve">
     <value>Actiecameravideo's</value>
@@ -2277,13 +2271,13 @@ Nee houdt de editor open zodat je eerst kunt opslaan</value>
     <value>Elke 3D-printer krijgt 1.000 ml hars, genoeg voor elke afdruk</value>
   </data>
   <data name="GardensRipened" xml:space="preserve">
-    <value>{0} planten zijn klaar om te plukken</value>
+    <value>Planten klaar om te plukken: {0}, sla op om ze te bewaren</value>
   </data>
   <data name="NothingGrowing" xml:space="preserve">
     <value>Er groeit niets</value>
   </data>
   <data name="PrintersFilled" xml:space="preserve">
-    <value>{0} printers gevuld</value>
+    <value>Printers gevuld: {0}, sla op om ze te bewaren</value>
   </data>
   <data name="PrintersFull" xml:space="preserve">
     <value>Elke printer heeft al genoeg hars</value>
@@ -2305,6 +2299,9 @@ Nee houdt de editor open zodat je eerst kunt opslaan</value>
   </data>
   <data name="GameSavedOverEdits" xml:space="preserve">
     <value>Het spel heeft deze savegame opgeslagen. Herladen toont die save en gooit je niet-opgeslagen wijzigingen weg</value>
+  </data>
+  <data name="GameSavedMeanwhile" xml:space="preserve">
+    <value>Het spel heeft deze savegame intussen opgeslagen, dus je wijzigingen zijn niet geschreven. Herlaad of sla opnieuw op</value>
   </data>
   <data name="ReloadedAfterGameSave" xml:space="preserve">
     <value>Herladen, het spel heeft deze savegame opgeslagen</value>
@@ -2355,7 +2352,7 @@ Nee houdt de editor open zodat je eerst kunt opslaan</value>
     <value>Nog niemand heeft dit spel bezocht</value>
   </data>
   <data name="GuestRolesChanged" xml:space="preserve">
-    <value>Rol van {0} spelers gewijzigd, sla op om ze te houden</value>
+    <value>Spelers met een gewijzigde rol: {0}, sla op om ze te houden</value>
   </data>
   <data name="GuestRoleGuest" xml:space="preserve">
     <value>Gast</value>
@@ -2374,5 +2371,14 @@ Nee houdt de editor open zodat je eerst kunt opslaan</value>
   </data>
   <data name="ShowIn" xml:space="preserve">
     <value>Pagina Openen: {0}</value>
+  </data>
+  <data name="SomethingWentWrong" xml:space="preserve">
+    <value>Er ging iets mis, zie het logbestand</value>
+  </data>
+  <data name="UnableToStart" xml:space="preserve">
+    <value>Kan niet starten, zie het logbestand in {0}</value>
+  </data>
+  <data name="WebView2Missing" xml:space="preserve">
+    <value>De Microsoft Edge WebView2 Runtime ontbreekt, installeer hem en start de editor opnieuw</value>
   </data>
 </root>

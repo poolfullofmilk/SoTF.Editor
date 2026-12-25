@@ -27,6 +27,7 @@ paths:
 - A height from over `FarMetres` away warns, and the action stays clickable. A joined save knows few surface points, so most of its clicks are far.
 - Cave F and Cave G share graph mask 4096: moving the player to such an actor asks Which Cave, nothing picked.
 - Cave H and the Raft share graph mask 1 with the Surface and read as Surface.
+- An area the game data lacks says so and blocks Teleport, Spawn and Bring to Player, since its other mask is unknown.
 - A map teleport of Kelvin or Virginia moves every copy, a step apart.
 - A joined save disables every point action but Teleport Player Here.
 - Teleport and Bring to Player grey out within `NearbyMetres` with Already There. The player's point offers Teleport to Coordinates instead.
@@ -34,6 +35,7 @@ paths:
 ## Points And Clicks
 
 - With no saved choice the map shows places, own things, player, followers and ziplines, no items, vehicles, loot, water or structures.
+- A first choice starts from those defaults, or a group the open savegame lacks is saved as hidden.
 - A group checkbox checks or clears from what its groups show: MudBlazor's cycle went from clear to mixed and selected nothing.
 - The title sits on the page, everything else in one panel, and only the group list scrolls (the owner).
 - Stacked icons open N Points Here, not a stack zoom (the owner). The list stops at 40 rows: 432 points sent 711 KB.

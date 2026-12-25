@@ -12,6 +12,7 @@ public static class SaveJson
     {
         Formatting = Formatting.None,
         ContractResolver = new DefaultContractResolver(),
+        DateParseHandling = DateParseHandling.None,
     };
 
     public static T? DeserializeFromFile<T>(string path)

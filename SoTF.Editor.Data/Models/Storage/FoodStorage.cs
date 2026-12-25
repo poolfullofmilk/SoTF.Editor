@@ -1,6 +1,4 @@
-using NLog;
 using SoTF.Editor.Data.Models.SaveData.Storage;
-using SoTF.Editor.Data.Models.SaveData.Storage.Module;
 
 namespace SoTF.Editor.Data.Models.Storage;
 
@@ -9,143 +7,59 @@ public sealed class FoodStorage(StorageDefinition definition, ItemList itemList,
 {
     private const int DefaultItemIdForUnselectedSlot = 436;
     private const int DefaultVariantForUnselectedSlot = 4;
-    private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
     public override void SetSaveData(StorageSaveData saveData)
     {
-        var currentSlot = 0;
-
-        Pos = saveData.Pos;
-
-        var supportedItems = SupportedItems;
-
-        foreach (
-            var itemBlock in saveData.Storages.SelectMany(storageBlock => storageBlock.ItemBlocks)
-        )
-        {
-            if (supportedItems.All(supportedItem => supportedItem.Item.Id != itemBlock.ItemId))
+        base.SetSaveData(
+            new StorageSaveData
             {
-                s_logger.Warn($"Skipped Unsupported Item {itemBlock.ItemId}");
-                continue;
+                Storages =
+                [
+                    .. saveData
+                        .Storages.SelectMany(storageBlock => storageBlock.ItemBlocks)
+                        .SelectMany(PlacesOf)
+                        .Select(place => new StorageBlock { ItemBlocks = [place] }),
+                ],
             }
+        );
+    }
 
-            foreach (var uniqueItem in itemBlock.UniqueItems)
+    private static IEnumerable<StorageItemBlock> PlacesOf(StorageItemBlock itemBlock)
+    {
+        return itemBlock.UniqueItems.Count == 0
+            ? [itemBlock]
+            : itemBlock.UniqueItems.Select(uniqueItem => new StorageItemBlock
             {
-                if (currentSlot >= Slots.Count)
-                {
-                    Slots.Add(new StorageSlot());
-                }
-
-                var foodSpoilStorageModule = uniqueItem
-                    .Modules.OfType<FoodSpoilStorageModule>()
-                    .FirstOrDefault();
-                var selectedItem =
-                    foodSpoilStorageModule == null
-                        ? null
-                        : supportedItems.FirstOrDefault(itemWrapper =>
-                            itemWrapper.Item.Id == itemBlock.ItemId
-                            && (
-                                itemWrapper.FoodSpoilStorageModuleWrapper?.FoodSpoilStorageModule.IsEqualTo(
-                                    foodSpoilStorageModule
-                                ) ?? false
-                            )
-                        );
-
-                Slots[currentSlot++]
-                    .StoredItems.Add(
-                        uniqueItem.Modules.Count == 0
-                            ? new StoredItem(null, 0, supportedItems, Definition.MaxPerSlot)
-                            : new StoredItem(
-                                selectedItem,
-                                selectedItem == null ? 0 : 1,
-                                supportedItems,
-                                Definition.MaxPerSlot,
-                                [uniqueItem]
-                            )
-                    );
-            }
-        }
-
-        foreach (var storageSlot in Slots.Where(slot => slot.StoredItems.Count == 0))
-        {
-            storageSlot.StoredItems.Add(
-                new StoredItem(null, 0, supportedItems, Definition.MaxPerSlot)
-            );
-        }
+                ItemId = itemBlock.ItemId,
+                TotalCount = 1,
+                UniqueItems = [uniqueItem],
+            });
     }
 
     public override StorageSaveData ToStorageSaveData()
     {
-        var storageBlock = new StorageBlock();
-        foreach (
-            var group in Slots
-                .SelectMany(slot => slot.StoredItems)
-                .Where(item => item is { Count: > 0, SelectedItem: not null })
-                .GroupBy(item => item.SelectedItem!.Item.Id)
-        )
+        return new StorageSaveData
         {
-            storageBlock.ItemBlocks.Add(
-                new StorageItemBlock
+            Id = Definition.Id,
+            Storages =
+            [
+                new StorageBlock
                 {
-                    TotalCount = group.Count(),
-                    ItemId = group.Key,
-                    UniqueItems =
+                    ItemBlocks =
                     [
-                        .. group.Select(storedItem => new UniqueItem
-                        {
-                            Modules = SelectModules(storedItem, storedItem.SelectedItem!),
-                        }),
+                        .. base.ToStorageSaveData()
+                            .Storages.SelectMany(storageBlock => storageBlock.ItemBlocks)
+                            .GroupBy(place => place.ItemId)
+                            .Select(places => new StorageItemBlock
+                            {
+                                TotalCount = places.Sum(place => place.TotalCount),
+                                ItemId = places.Key,
+                                UniqueItems = [.. places.SelectMany(place => place.UniqueItems)],
+                            }),
                     ],
-                }
-            );
-        }
-
-        return new StorageSaveData { Id = Definition.Id, Storages = [storageBlock] };
-    }
-
-    private static List<BaseStorageModule> SelectModules(
-        StoredItem storedItem,
-        ItemWrapper selectedItem
-    )
-    {
-        var chosenFoodModule = selectedItem.FoodSpoilStorageModuleWrapper?.FoodSpoilStorageModule;
-        var modules = storedItem
-            .Modules?.Where(module =>
-                module switch
-                {
-                    FoodSpoilStorageModule => selectedItem.Item.FoodSpoilModuleDefinition != null,
-                    SourceActorStorageModule => selectedItem.Item.SourceActorModuleDefinition
-                        != null,
-                    _ => true,
-                }
-            )
-            .Select(module =>
-                module is FoodSpoilStorageModule foodModule
-                && chosenFoodModule != null
-                && !foodModule.IsEqualTo(chosenFoodModule)
-                    ? chosenFoodModule
-                    : module
-            )
-            .ToList()
-            ?? [];
-
-        if (
-            selectedItem.Item.FoodSpoilModuleDefinition is { } foodSpoilModuleDefinition
-            && !modules.OfType<FoodSpoilStorageModule>().Any()
-        )
-        {
-            modules.Add(chosenFoodModule ?? foodSpoilModuleDefinition.BuildNewModuleWithDefaults());
-        }
-
-        if (
-            selectedItem.Item.SourceActorModuleDefinition is { } sourceActorModuleDefinition
-            && !modules.OfType<SourceActorStorageModule>().Any()
-        )
-        {
-            modules.Add(sourceActorModuleDefinition.BuildNewModuleWithDefaults());
-        }
-
-        return modules;
+                },
+            ],
+        };
     }
 
     public override void SetAllToMax()

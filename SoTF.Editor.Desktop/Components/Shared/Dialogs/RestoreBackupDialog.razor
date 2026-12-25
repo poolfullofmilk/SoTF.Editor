@@ -1,12 +1,9 @@
 <MudDialog Class="dialog-page"
            ContentClass="fill-column gap-2">
 
-    <TitleContent>
-        <MudText Typo="Typo.h6">@AppText.Get("RestoreBackupTitle")</MudText>
-    </TitleContent>
     <DialogContent>
         <MudText Typo="Typo.body2"
-                 Class="mud-text-secondary">
+                 Class="mud-text-secondary text-relaxed">
             @AppText.Get(_deleting ? "DeleteBackupsText" : "RestoreBackupText")
         </MudText>
         @if (_gameRunning && !_deleting)
@@ -92,10 +89,13 @@
                            Color="@(_showDifferences ? Color.Default : Color.Info)"
                            OnClick="() => _showDifferences = false">
                     @AppText.Get("SavedAfterBackup")
-                    <MudElement HtmlTag="span"
-                                Class="mud-text-secondary ml-2">
-                        @CountOf(_savedChanges)
-                    </MudElement>
+                    @if (_savedChanges.Count > 0)
+                    {
+                        <MudElement HtmlTag="span"
+                                    Class="mud-text-secondary ml-2">
+                            @CountOf(_savedChanges).ToString("N0")
+                        </MudElement>
+                    }
                 </MudButton>
                 <MudButton Variant="Variant.Filled"
                            Size="Size.Small"
@@ -106,13 +106,13 @@
                     {
                         <MudElement HtmlTag="span"
                                     Class="mud-text-secondary ml-2">
-                            @CountOf(_differences)
+                            @CountOf(_differences).ToString("N0")
                         </MudElement>
                     }
                 </MudButton>
             </MudButtonGroup>
             <MudStack Spacing="2"
-                      Class="inset rounded-panel pa-4 fit overflow-y-auto">
+                      Class="@ViewClass">
                 @if (ViewText is { } text)
                 {
                     <MudText Typo="Typo.caption"

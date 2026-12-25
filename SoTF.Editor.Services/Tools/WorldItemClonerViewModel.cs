@@ -9,6 +9,8 @@ namespace SoTF.Editor.Services.Tools;
 
 public sealed class WorldItemClonerViewModel(Savegame savegame)
 {
+    private const int StateTaken = 1;
+
     private static readonly Dictionary<int, WorldItemType> s_typesByItemId = new()
     {
         [626] = WorldItemType.HangGlider,
@@ -27,6 +29,8 @@ public sealed class WorldItemClonerViewModel(Savegame savegame)
 
     public WorldItemType? SelectedWorldItemType { get; set; }
 
+    public int CopyCount => Copies().Count;
+
     public static List<WorldItemState> Load(Savegame savegame)
     {
         if (WorldItemStatesOf(savegame) is not (_, var worldItemStates))
@@ -38,7 +42,10 @@ public sealed class WorldItemClonerViewModel(Savegame savegame)
         var worldItemTypeCounts = new Dictionary<WorldItemType, int>();
         foreach (var worldItemState in worldItemStates)
         {
-            if (worldItemState["Position"]?.ToObject<Position>() is not { } position)
+            if (
+                worldItemState["State"]?.Value<int>() == StateTaken
+                || worldItemState["Position"]?.ToObject<Position>() is not { } position
+            )
             {
                 continue;
             }
@@ -60,8 +67,7 @@ public sealed class WorldItemClonerViewModel(Savegame savegame)
                     $"{group} #{worldItemTypeCounts[worldItemType]}",
                     group,
                     position,
-                    worldItemType,
-                    IsRuntimeCreated(worldItemState)
+                    worldItemType
                 )
             );
         }
@@ -105,50 +111,48 @@ public sealed class WorldItemClonerViewModel(Savegame savegame)
             : WorldItemType.Unknown;
     }
 
+    private List<JToken> Copies()
+    {
+        return
+        [
+            .. (WorldItemStatesOf(savegame)?.States ?? []).Where(worldItemState =>
+                TypeOf(worldItemState) == SelectedWorldItemType && IsRuntimeCreated(worldItemState)
+            ),
+        ];
+    }
+
     public string RemoveAllOfThisType()
     {
-        if (SelectedWorldItemType is not { } selectedType)
-        {
-            return "";
-        }
-
-        if (WorldItemStatesOf(savegame) is not (var saveDataWrapper, var worldItemStates))
-        {
-            return AppText.Get("NothingToRemove");
-        }
-
-        var clones = worldItemStates
-            .Where(worldItemState =>
-                TypeOf(worldItemState) == selectedType && IsRuntimeCreated(worldItemState)
-            )
-            .ToList();
-        if (clones.Count == 0)
+        var copies = Copies();
+        if (
+            copies.Count == 0
+            || SelectedWorldItemType is not { } selectedType
+            || WorldItemStatesOf(savegame) is not (var saveDataWrapper, _)
+        )
         {
             return AppText.Get("NothingToRemove");
         }
 
-        clones.ForEach(clone => clone.Remove());
+        copies.ForEach(copy => copy.Remove());
         saveDataWrapper.MarkAsModified(Constants.JsonKeys.WorldItemManager);
         return AppText.Format(
             "ClonesRemoved",
-            clones.Count,
+            copies.Count,
             GameNames.Get(TextKeys.WorldItem(selectedType))
         );
     }
 
     public string CloneObjectAtPlayerPos(Position playerPos)
     {
-        if (!HasModifiableWorldItemTypeSelected())
+        if (
+            !HasModifiableWorldItemTypeSelected()
+            || WorldItemStatesOf(savegame) is not (var saveDataWrapper, var worldItemStates)
+        )
         {
-            return "";
+            return AppText.Get("NothingToChange");
         }
 
         var selectedType = SelectedWorldItemType!.Value;
-        if (WorldItemStatesOf(savegame) is not (var saveDataWrapper, var worldItemStates))
-        {
-            return AppText.Get("NothingToMove");
-        }
-
         var objectNameId = selectedType == WorldItemType.Radio ? "" : Guid.NewGuid().ToString();
         worldItemStates.Add(
             new JObject

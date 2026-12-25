@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SoTF.Editor.Data.Helpers;
 
@@ -50,7 +50,7 @@ public sealed class SaveDataWrapper(JToken parent)
         }
 
         var text = token.ToString();
-        var parsed = JToken.Parse(text);
+        var parsed = Parse(text);
         _jsonStringNodes.Add(selector, parsed);
         _loadedTexts.Add(selector, text);
         return parsed;
@@ -63,11 +63,17 @@ public sealed class SaveDataWrapper(JToken parent)
             && _loadedTexts.TryGetValue(selector, out var text)
         )
         {
-            loaded = JToken.Parse(text);
+            loaded = Parse(text);
             _loadedNodes.Add(selector, loaded);
         }
 
         return loaded;
+    }
+
+    private static JToken Parse(string text)
+    {
+        return SaveJson.DeserializeFromString<JToken>(text)
+            ?? throw new JsonReaderException("Found An Empty Document");
     }
 
     public JToken? LoadedCopy(string selector)

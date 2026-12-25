@@ -1,9 +1,10 @@
-<MudDialog Class="dialog-page">
+<MudDialog Class="dialog-page"
+           DefaultFocus="DefaultFocus.None">
 
     <DialogContent>
         <MudStack Spacing="4">
             <MudText Typo="Typo.body2"
-                     Class="text-relaxed">
+                     Class="mud-text-secondary text-relaxed">
                 @AppText.Get("TeleportToCoordinatesHint")
             </MudText>
 
@@ -41,11 +42,9 @@
                                      Format="F2" />
                     </MudStack>
                     <RoundedSelect T="Area"
-                                   Variant="Variant.Outlined"
                                    @bind-Value="_viewModel.Area"
                                    Label="@AppText.Get("Area")"
-                                   ToStringFunc="area => area?.Name ?? string.Empty"
-                                   Dense>
+                                   ToStringFunc="area => area?.Name ?? string.Empty">
                         @foreach (var area in _viewModel.Areas)
                         {
                             <MudSelectItem Value="area">@area.Name</MudSelectItem>
@@ -56,7 +55,6 @@
         </MudStack>
     </DialogContent>
     <DialogActions>
-        <MudSpacer />
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    StartIcon="@Icons.Material.Rounded.NearMe"

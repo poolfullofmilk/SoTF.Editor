@@ -9,7 +9,7 @@ using SoTF.Editor.Services.Pages;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class MapPoints
+public sealed partial class MapPoints
 {
     private const int DefaultSize = 32;
 

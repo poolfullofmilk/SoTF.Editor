@@ -1,4 +1,4 @@
-﻿namespace SoTF.Editor.Data.Models.Map.Static;
+namespace SoTF.Editor.Data.Models.Map.Static;
 
 public sealed record RawItemPoi(
     string? Description,

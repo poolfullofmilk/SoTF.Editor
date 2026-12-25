@@ -10,7 +10,7 @@ using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class EditActorDialog
+public sealed partial class EditActorDialog
 {
     private static readonly Selection[] s_selections =
     [
@@ -54,6 +54,9 @@ public partial class EditActorDialog
     [Inject]
     public required FollowerPageViewModel FollowerPage { get; set; }
 
+    [Inject]
+    public required PlayerPageViewModel PlayerPage { get; set; }
+
     private EditActorViewModel _viewModel = null!;
 
     private List<Area> _caveChoices = [];
@@ -95,12 +98,12 @@ public partial class EditActorDialog
     public static async Task ShowAsync(IDialogService dialogService, Actor actor)
     {
         var dialog = await dialogService.ShowAsync<EditActorDialog>(
-            null,
+            actor.PrintableTitle,
             new DialogParameters<EditActorDialog>
             {
                 { editActorDialog => editActorDialog.Actor, actor },
             },
-            new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true }
+            new DialogOptions { MaxWidth = MaxWidth.Large }
         );
         await dialog.Result;
     }
@@ -121,6 +124,14 @@ public partial class EditActorDialog
         && _caveChoices.Count > 0;
 
     private bool MissesCave => NeedsCave && _viewModel.ModifyOptions.PlayerArea is null;
+
+    private bool IsAreaUnknown =>
+        _viewModel.ModifyOptions.TeleportMode switch
+        {
+            ActorTeleport.NpcToPlayer => !PlayerPage.PlayerState.Pos.Area.TakesActors,
+            ActorTeleport.PlayerToNpc => Actor.Position?.Area.TakesPlayer != true,
+            _ => false,
+        };
 
     private int CountFor(short selection)
     {
@@ -151,14 +162,18 @@ public partial class EditActorDialog
     private string CountLabel(string labelKey)
     {
         return MatchCount > 1
-            ? AppText.Format(labelKey + "Count", MatchCount)
+            ? AppText.Format(labelKey + "Count", MatchCount.ToString("N0"))
             : AppText.Get(labelKey);
     }
 
     private async Task RemoveAsync()
     {
         if (
-            !await DialogService.ConfirmAsync(CountLabel("Remove"), AppText.Get("RemoveActorsText"))
+            !await DialogService.ConfirmAsync(
+                CountLabel("Remove"),
+                AppText.Get("RemoveActorsText"),
+                true
+            )
         )
         {
             return;
@@ -172,7 +187,7 @@ public partial class EditActorDialog
     {
         MainViewModel.ModifyActors(savegame => ActorModifier.Modify(savegame, _viewModel));
         Snackbar.Add(AppText.Get("ChangesAdded"), Severity.Info);
-        MudDialog.Close(DialogResult.Ok(true));
+        MudDialog.Close();
     }
 
     private sealed record ActorDetail(string Label, string? Value);

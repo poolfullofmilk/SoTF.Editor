@@ -29,14 +29,14 @@
                                 <MudButton Variant="Variant.Text"
                                            Size="Size.Small"
                                            StartIcon="@Icons.Material.Rounded.NearMe"
-                                           Disabled="@(!IsInSave(FollowerPage.KelvinState))"
+                                           Disabled="@(!CanMoveTo(FollowerPage.KelvinState))"
                                            OnClick="() => PlayerPage.MoveToFollower(FollowerPage.KelvinState)">
                                     @AppText.Get("MoveToKelvin")
                                 </MudButton>
                                 <MudButton Variant="Variant.Text"
                                            Size="Size.Small"
                                            StartIcon="@Icons.Material.Rounded.NearMe"
-                                           Disabled="@(!IsInSave(FollowerPage.VirginiaState))"
+                                           Disabled="@(!CanMoveTo(FollowerPage.VirginiaState))"
                                            OnClick="() => PlayerPage.MoveToFollower(FollowerPage.VirginiaState)">
                                     @AppText.Get("MoveToVirginia")
                                 </MudButton>
@@ -53,7 +53,8 @@
                                       Spacing="1">
                                 <MudText Typo="Typo.body2"
                                          Class="mud-text-secondary selectable-text">
-                                    @($"{AppText.Get("Position")}: {State.Pos.PrintableShort} · {AppText.Get("Area")}: {State.Pos.Area.Name}")
+                                    @AppText.Format("LabelValue", AppText.Get("Position"), State.Pos.PrintableShort)
+                                    · @AppText.Format("LabelValue", AppText.Get("Area"), State.Pos.Area.Name)
                                     <ChangedDot When="@PlayerPage.IsChanged(nameof(PlayerState.Pos))" />
                                 </MudText>
                                 <Tooltip Text="@AppText.Get("CopyCoordinates")"
@@ -114,13 +115,15 @@
                                         Changed="@PlayerPage.IsChanged(nameof(PlayerState.FullnessBuff))"
                                         @bind-Value="State.FullnessBuff"
                                         Min="-100"
-                                        Max="65535" />
+                                        Max="65535"
+                                        NumberOnly />
                             <StatSlider Label="@AppText.Get("HydrationBuff")"
                                         Tint="@StatColors.Hydration"
                                         Changed="@PlayerPage.IsChanged(nameof(PlayerState.HydrationBuff))"
                                         @bind-Value="State.HydrationBuff"
                                         Min="-100"
-                                        Max="65535" />
+                                        Max="65535"
+                                        NumberOnly />
                             <StatSlider Label="@AppText.Get("RestBuff")"
                                         Tint="@StatColors.Rest"
                                         Changed="@PlayerPage.IsChanged(nameof(PlayerState.RestBuff))"
@@ -136,10 +139,8 @@
                                 <ChangedBadge When="@PlayerPage.IsChanged(nameof(PlayerState.SelectedCloth))"
                                               Class="d-block">
                                     <RoundedSelect T="Item"
-                                                   Variant="Variant.Outlined"
                                                    @bind-Value="State.SelectedCloth"
                                                    ToStringFunc="item => item?.Name ?? string.Empty"
-                                                   Dense
                                                    Margin="Margin.Dense">
                                         @foreach (var cloth in PlayerPage.AvailableClothes)
                                         {

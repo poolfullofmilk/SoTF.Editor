@@ -1,16 +1,12 @@
-using NLog;
 using SoTF.Editor.Data.Models.SaveData.Storage;
 
 namespace SoTF.Editor.Data.Models.Storage;
 
 public sealed class AdvancedItemsStorage : IStorage
 {
-    private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
     private readonly AdvancedStorageDefinition _definition;
     private readonly int _index;
     private readonly ItemList _items;
-
-    public Position? Pos { get; set; }
 
     public AdvancedItemsStorage(AdvancedStorageDefinition definition, ItemList items, int index)
     {
@@ -24,6 +20,8 @@ public sealed class AdvancedItemsStorage : IStorage
         }
     }
 
+    public Position? Pos { get; init; }
+
     public List<StorageSlot> Slots { get; } = [];
 
     public List<ItemWrapper> SupportedItems => GetSupportedItems();
@@ -34,113 +32,73 @@ public sealed class AdvancedItemsStorage : IStorage
 
     public void SetSaveData(StorageSaveData saveData)
     {
-        Pos = saveData.Pos;
-        var currentSlot = 0;
-        var storedItems = new Dictionary<int, StoredItem>();
-
-        foreach (
-            var itemBlock in saveData.Storages.Select(storageBlock =>
-                storageBlock.ItemBlocks.FirstOrDefault()
-            )
+        var blockIndex = 0;
+        for (
+            var slotNumber = 0;
+            slotNumber < Slots.Count || blockIndex < saveData.Storages.Count;
+            slotNumber++
         )
         {
-            if (itemBlock == null)
+            if (slotNumber == Slots.Count)
             {
-                currentSlot++;
-                continue;
+                Slots.Add(new StorageSlot());
             }
 
-            if (GetSlotIndex(currentSlot) is not { } slotIndex)
-            {
-                break;
-            }
-
-            var supportedItems = GetSupportedItems(slotIndex);
-            var candidate = supportedItems.FirstOrDefault(item => item.Item.Id == itemBlock.ItemId);
-
-            if (candidate == null)
-            {
-                s_logger.Warn(
-                    $"Skipped Item {itemBlock.ItemId} Not Supported By {_definition.Name} ({_definition.Id})"
-                );
-                continue;
-            }
-
-            var storedItem = new StoredItem(
-                candidate,
-                itemBlock.TotalCount,
-                supportedItems,
-                null,
-                itemBlock.UniqueItems
+            var supportedItems = GetSupportedItems(slotNumber);
+            var blockCount = BlockCountOf(slotNumber);
+            var storedItems = Slots[slotNumber].StoredItems;
+            storedItems.Clear();
+            storedItems.AddRange(
+                saveData
+                    .Storages.Skip(blockIndex)
+                    .Take(blockCount)
+                    .Index()
+                    .SelectMany(block =>
+                        block.Item.ItemBlocks.Select(itemBlock => new StoredItem(
+                            supportedItems.Find(item => item.Item.Id == itemBlock.ItemId)
+                                ?? new ItemWrapper(_items.GetItemOrUnknown(itemBlock.ItemId), null),
+                            itemBlock.TotalCount,
+                            supportedItems,
+                            null,
+                            itemBlock.UniqueItems,
+                            block.Index
+                        ))
+                    )
             );
-            if (!storedItems.TryAdd(slotIndex, storedItem))
+            if (storedItems.Count == 0)
             {
-                s_logger.Warn($"Found More Than One Item For Slot {slotIndex}");
-                continue;
+                storedItems.Add(new StoredItem(null, 0, supportedItems, null));
             }
 
-            currentSlot++;
-        }
-
-        for (var slotNumber = 0; slotNumber < Slots.Count; slotNumber++)
-        {
-            var slot = Slots[slotNumber];
-            slot.StoredItems.Clear();
-            slot.StoredItems.Add(
-                storedItems.GetValueOrDefault(slotNumber)
-                    ?? new StoredItem(null, 0, GetSupportedItems(slotNumber), null)
-            );
+            blockIndex += blockCount;
         }
     }
 
     public StorageSaveData ToStorageSaveData()
     {
-        var storageSaveData = new StorageSaveData
+        var storages = new List<StorageBlock>();
+        foreach (var (slotNumber, slot) in Slots.Index())
         {
-            Id = _definition.Id,
-            Storages = [],
-            Pos = Pos,
-        };
-
-        for (var slotNumber = 0; slotNumber < Slots.Count; slotNumber++)
-        {
-            var slot = Slots[slotNumber];
-            var slotDefinition = _definition.Slots[slotNumber];
-            if (
-                slot.StoredItems.FirstOrDefault()
-                    is not { SelectedItem: { } selectedItem } storedItem
-                || storedItem.Count == 0
-                || !slotDefinition.SlotOrder.TryGetValue(selectedItem.Item.Id, out var slotOrder)
-            )
+            var firstBlock = storages.Count;
+            for (var blockIndex = 0; blockIndex < BlockCountOf(slotNumber); blockIndex++)
             {
-                for (var orderIndex = 0; orderIndex < slotDefinition.SlotOrder.Count; orderIndex++)
-                {
-                    storageSaveData.Storages.Add(new StorageBlock());
-                }
-
-                continue;
+                storages.Add(new StorageBlock());
             }
 
-            for (var orderIndex = 0; orderIndex < slotDefinition.SlotOrder.Count; orderIndex++)
+            foreach (var storedItem in slot.StoredItems)
             {
-                var storageBlock = new StorageBlock();
-
-                if (slotOrder == orderIndex)
+                if (storedItem.ToItemBlock() is not { } itemBlock)
                 {
-                    var storageItemBlock = new StorageItemBlock
-                    {
-                        ItemId = selectedItem.Item.Id,
-                        TotalCount = storedItem.Count,
-                        UniqueItems = storedItem.UniqueItemsToSave(),
-                    };
-                    storageBlock.ItemBlocks.Add(storageItemBlock);
+                    continue;
                 }
 
-                storageSaveData.Storages.Add(storageBlock);
+                var blockIndex = storedItem.BlockIndex
+                    ?? _definition.Slots[slotNumber].SlotOrder[itemBlock.ItemId];
+                storages[firstBlock + blockIndex].ItemBlocks.Add(itemBlock);
             }
         }
 
-        return storageSaveData;
+        return new StorageSaveData { Id = _definition.Id, Storages = storages };
     }
 
     public void SetAllToMax()
@@ -158,7 +116,9 @@ public sealed class AdvancedItemsStorage : IStorage
 
     public void ApplyFrom(IStorage storage)
     {
+        var slotCount = Slots.Count;
         SetSaveData(storage.ToStorageSaveData());
+        Slots.RemoveRange(slotCount, Slots.Count - slotCount);
     }
 
     private List<ItemWrapper> GetSupportedItems()
@@ -187,7 +147,6 @@ public sealed class AdvancedItemsStorage : IStorage
     {
         if (slotIndex >= _definition.Slots.Count)
         {
-            s_logger.Warn($"Skipped Extra Slots For {_definition.Name} ({_definition.Id})");
             return [];
         }
 
@@ -203,13 +162,10 @@ public sealed class AdvancedItemsStorage : IStorage
         return itemWrappers;
     }
 
-    private int? GetSlotIndex(int currentSlot)
+    private int BlockCountOf(int slotNumber)
     {
-        if (_definition.Id != 58)
-        {
-            return currentSlot;
-        }
-
-        return currentSlot <= 10 ? (currentSlot - 1) / 2 : null;
+        return slotNumber < _definition.Slots.Count
+            ? _definition.Slots[slotNumber].SlotOrder.Count
+            : 1;
     }
 }

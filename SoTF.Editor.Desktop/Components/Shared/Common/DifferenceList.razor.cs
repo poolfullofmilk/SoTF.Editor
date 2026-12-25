@@ -7,7 +7,7 @@ using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class DifferenceList
+public sealed partial class DifferenceList
 {
     [Parameter]
     public required Dictionary<string, List<Change>> Changes { get; set; }

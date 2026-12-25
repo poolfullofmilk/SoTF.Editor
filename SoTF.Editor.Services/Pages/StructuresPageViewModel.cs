@@ -12,6 +12,45 @@ public sealed class StructuresPageViewModel
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
+    private static readonly (
+        SavegameStore.FileType FileType,
+        string JsonKey,
+        string Name,
+        Func<int?, bool> Covers
+    )[] s_parallelLists =
+    [
+        (
+            SavegameStore.FileType.GardenPlotManagerSaveData,
+            Constants.JsonKeys.GardenPlotManager,
+            "_gardenPlotsData",
+            typeId => typeId is 23 or 40
+        ),
+        (
+            SavegameStore.FileType.ScrewTrapsSaveData,
+            Constants.JsonKeys.ScrewTraps,
+            "_tarpStructureData",
+            typeId => typeId is 42 or 45 or 63 or 92
+        ),
+        (
+            SavegameStore.FileType.RainCatcherManagerSaveData,
+            Constants.JsonKeys.RainCatcherManager,
+            "_rainCatchersData",
+            typeId => typeId == 56
+        ),
+        (
+            SavegameStore.FileType.RaftManagerSaveData,
+            Constants.JsonKeys.RaftManager,
+            "_raftSaveData",
+            typeId => typeId is 117 or 119
+        ),
+        (
+            SavegameStore.FileType.ScrewStructureLinkerManagerSaveData,
+            Constants.JsonKeys.ScrewStructureLinkerManager,
+            "_builtLinkersData",
+            typeId => typeId is not (55 or 58 or 59)
+        ),
+    ];
+
     private readonly Dictionary<int, ScrewStructure> _structuresById;
 
     public StructuresPageViewModel(GameData gameData)
@@ -50,21 +89,27 @@ public sealed class StructuresPageViewModel
         }
     }
 
+    private static (SavegameStore.FileType FileType, string JsonKey) DocumentOf(
+        ScrewStructureOrigin origin
+    )
+    {
+        return origin == ScrewStructureOrigin.Unfinished
+            ? (
+                SavegameStore.FileType.ScrewStructureNodeInstancesSaveData,
+                Constants.JsonKeys.ScrewStructureNodeInstances
+            )
+            : (
+                SavegameStore.FileType.ScrewStructureInstancesSaveData,
+                Constants.JsonKeys.ScrewStructureInstances
+            );
+    }
+
     private List<ScrewStructureWrapper> LoadStructures(
         Savegame savegame,
         ScrewStructureOrigin origin
     )
     {
-        var (fileType, jsonKey) =
-            origin == ScrewStructureOrigin.Unfinished
-                ? (
-                    SavegameStore.FileType.ScrewStructureNodeInstancesSaveData,
-                    Constants.JsonKeys.ScrewStructureNodeInstances
-                )
-                : (
-                    SavegameStore.FileType.ScrewStructureInstancesSaveData,
-                    Constants.JsonKeys.ScrewStructureInstances
-                );
+        var (fileType, jsonKey) = DocumentOf(origin);
         if (
             savegame.SavegameStore.LoadJsonRaw(fileType)?.GetJsonBasedToken(jsonKey)?["_structures"]
             is not JArray structures
@@ -88,7 +133,9 @@ public sealed class StructuresPageViewModel
                 : null;
             if (screwStructure == null && screwStructureId != null)
             {
-                s_logger.Debug($"Found Unknown {origin} Structure {screwStructureId}");
+                s_logger.Debug(
+                    $"Found Unknown Structure Origin={origin}, TypeId={screwStructureId}"
+                );
             }
 
             var added =
@@ -110,164 +157,209 @@ public sealed class StructuresPageViewModel
         return wrappers;
     }
 
-    public bool Update(Savegame savegame)
+    public void Update(Savegame savegame)
     {
-        var modified = Structures
+        var targets = Structures
             .Where(wrapper =>
                 wrapper.ModificationMode is not (null or ScrewStructureModificationMode.None)
                 && wrapper.Token.Parent != null
             )
-            .ToList();
-
-        if (modified.Count == 0)
-        {
-            return false;
-        }
-
-        if (
-            savegame.SavegameStore.LoadJsonRaw(
-                SavegameStore.FileType.ScrewStructureNodeInstancesSaveData
-            )
-                is not { } unfinishedSaveDataWrapper
-            || unfinishedSaveDataWrapper
-                .GetJsonBasedToken(Constants.JsonKeys.ScrewStructureNodeInstances)
-                ?["_structures"]
-                is not JArray unfinishedStructures
-        )
-        {
-            s_logger.Info("Skipped Saving Structures, Found No Node Instances");
-            return false;
-        }
-
-        if (
-            savegame.SavegameStore.LoadJsonRaw(
-                SavegameStore.FileType.ScrewStructureInstancesSaveData
-            )
-                is not { } finishedSaveDataWrapper
-            || finishedSaveDataWrapper
-                .GetJsonBasedToken(Constants.JsonKeys.ScrewStructureInstances)
-                ?["_structures"]
-                is not JArray finishedStructures
-        )
-        {
-            s_logger.Info("Skipped Saving Structures, Found No Instances");
-            return false;
-        }
-
-        var targets = modified
             .Select(wrapper =>
                 (
                     Wrapper: wrapper,
-                    Token: (
-                        wrapper.Origin == ScrewStructureOrigin.Unfinished
-                            ? unfinishedStructures
-                            : finishedStructures
-                    )[((JArray)wrapper.Token.Parent!).IndexOf(wrapper.Token)]
+                    Token: StructuresToWrite(savegame, wrapper.Origin)[
+                        ((JArray)wrapper.Token.Parent!).IndexOf(wrapper.Token)
+                    ]
                 )
             )
             .ToList();
-        var unfinishedChanged = false;
-        var finishedChanged = false;
+        RemoveParallelRows(
+            savegame,
+            [
+                .. targets
+                    .Where(target => target.Wrapper.Origin == ScrewStructureOrigin.Finished)
+                    .Select(target => target.Token),
+            ]
+        );
         foreach (var (wrapper, token) in targets)
         {
-            var (unfinished, finished) =
-                wrapper.Origin == ScrewStructureOrigin.Unfinished
-                    ? ApplyToUnfinished(wrapper, token, finishedStructures)
-                    : ApplyToFinished(wrapper, token, unfinishedStructures);
-            unfinishedChanged |= unfinished;
-            finishedChanged |= finished;
+            if (wrapper.Origin == ScrewStructureOrigin.Unfinished)
+            {
+                ApplyToUnfinished(savegame, wrapper, token);
+            }
+            else
+            {
+                ApplyToFinished(savegame, wrapper, token);
+            }
         }
-
-        if (unfinishedChanged)
-        {
-            unfinishedSaveDataWrapper.MarkAsModified(
-                Constants.JsonKeys.ScrewStructureNodeInstances
-            );
-        }
-
-        if (finishedChanged)
-        {
-            finishedSaveDataWrapper.MarkAsModified(Constants.JsonKeys.ScrewStructureInstances);
-        }
-
-        return unfinishedChanged || finishedChanged;
     }
 
-    private static (bool Unfinished, bool Finished) ApplyToUnfinished(
+    private static JArray StructuresToWrite(Savegame savegame, ScrewStructureOrigin origin)
+    {
+        var (fileType, jsonKey) = DocumentOf(origin);
+        if (
+            savegame.SavegameStore.LoadJsonRaw(fileType) is not { } saveDataWrapper
+            || saveDataWrapper.GetJsonBasedToken(jsonKey) is not JObject instances
+        )
+        {
+            throw new InvalidDataException($"Found No {fileType} To Write");
+        }
+
+        if (instances["_structures"] is not JArray structures)
+        {
+            structures = [];
+            instances["_structures"] = structures;
+        }
+
+        saveDataWrapper.MarkAsModified(jsonKey);
+        return structures;
+    }
+
+    private static void RemoveParallelRows(Savegame savegame, HashSet<JToken> leaving)
+    {
+        if (leaving.Count == 0)
+        {
+            return;
+        }
+
+        var structures = StructuresToWrite(savegame, ScrewStructureOrigin.Finished);
+        var savedCount = structures.Count;
+        while (savedCount > 1 && (structures[savedCount - 1] as JObject)?["SaveId"] == null)
+        {
+            savedCount--;
+        }
+
+        var saved = structures.Take(savedCount).OfType<JObject>().ToList();
+        foreach (var (fileType, jsonKey, name, covers) in s_parallelLists)
+        {
+            var covered = saved.Where(structure => covers(structure["Id"]?.Value<int>())).ToList();
+            var newRows = new Dictionary<int, int>();
+            for (var row = 0; row < covered.Count; row++)
+            {
+                if (!leaving.Contains(covered[row]))
+                {
+                    newRows.Add(row, newRows.Count);
+                }
+            }
+
+            if (newRows.Count == covered.Count)
+            {
+                continue;
+            }
+
+            if (
+                savegame.SavegameStore.LoadJsonRaw(fileType) is not { } saveDataWrapper
+                || saveDataWrapper.GetJsonBasedToken(jsonKey)?[name] is not JArray rows
+                || rows.Count != covered.Count
+            )
+            {
+                s_logger.Warn($"Left Rows As They Are List={name}, Structures={covered.Count}");
+                continue;
+            }
+
+            for (var row = rows.Count - 1; row >= 0; row--)
+            {
+                if (!newRows.ContainsKey(row))
+                {
+                    rows.RemoveAt(row);
+                }
+            }
+
+            foreach (var link in rows.OfType<JObject>().ToList())
+            {
+                if (link["_supportingStructureIds"] is not JArray supports)
+                {
+                    continue;
+                }
+
+                var kept = supports
+                    .Select(support => support.Value<int>())
+                    .Where(newRows.ContainsKey)
+                    .Select(support => newRows[support])
+                    .ToList();
+                if (kept.Count == 0)
+                {
+                    link.Replace(JValue.CreateNull());
+                }
+                else
+                {
+                    link["_supportingStructureIds"] = new JArray(kept);
+                }
+            }
+
+            saveDataWrapper.MarkAsModified(jsonKey);
+        }
+    }
+
+    private static void ApplyToUnfinished(
+        Savegame savegame,
         ScrewStructureWrapper wrapper,
-        JToken token,
-        JArray finishedStructures
+        JToken token
     )
     {
-        var id = wrapper.ChangedTypeId ?? token["Id"]?.Value<int>();
+        var id = wrapper.ChangedTypeId ?? token["Id"]!.Value<int>();
         switch (wrapper.ModificationMode)
         {
             case ScrewStructureModificationMode.Remove:
                 token.Remove();
-                return (true, false);
-            case ScrewStructureModificationMode.Finish when id is { } finishedId:
-                finishedStructures.Add(
-                    JToken.FromObject(
-                        new StorageSaveData
-                        {
-                            Id = finishedId,
-                            Pos = wrapper.Position,
-                            Rot = token["Rot"],
-                        }
-                    )
-                );
+                break;
+            case ScrewStructureModificationMode.Finish:
+                StructuresToWrite(savegame, ScrewStructureOrigin.Finished)
+                    .Add(
+                        JToken.FromObject(
+                            new StorageSaveData
+                            {
+                                Id = id,
+                                Pos = wrapper.Position,
+                                Rot = token["Rot"],
+                            }
+                        )
+                    );
                 token.Remove();
-                return (true, true);
-            case ScrewStructureModificationMode.AlmostFinish
-            or ScrewStructureModificationMode.Unfinish when id is { } unfinishedId:
-                token["Id"] = unfinishedId;
-                token["Added"] =
-                    wrapper.ModificationMode == ScrewStructureModificationMode.AlmostFinish
-                        ? wrapper.AlmostFinishedAdded
-                        : 0;
-                return (true, false);
+                break;
             default:
-                return (false, false);
+                token["Id"] = id;
+                token["Added"] = NewAdded(wrapper);
+                break;
         }
     }
 
-    private static (bool Unfinished, bool Finished) ApplyToFinished(
+    private static void ApplyToFinished(
+        Savegame savegame,
         ScrewStructureWrapper wrapper,
-        JToken token,
-        JArray unfinishedStructures
+        JToken token
     )
     {
-        var id = wrapper.ChangedTypeId ?? token["Id"]?.Value<int>();
-        switch (wrapper.ModificationMode)
+        if (wrapper.ModificationMode != ScrewStructureModificationMode.Remove)
         {
-            case ScrewStructureModificationMode.Remove:
-                token.Remove();
-                return (false, true);
-            case ScrewStructureModificationMode.AlmostFinish
-            or ScrewStructureModificationMode.Unfinish
-                when id is { } unfinishedId
-                    && wrapper.Position is { } position
-                    && token["Rot"] is { } rotation:
-                var added =
-                    wrapper.ModificationMode == ScrewStructureModificationMode.AlmostFinish
-                        ? wrapper.AlmostFinishedAdded
-                        : 0;
-                unfinishedStructures.Add(
+            var id = wrapper.ChangedTypeId ?? token["Id"]!.Value<int>();
+            if (wrapper.Position is not { } position || token["Rot"] is not { } rotation)
+            {
+                throw new InvalidDataException($"Found No Place Of Structure TypeId={id}");
+            }
+
+            StructuresToWrite(savegame, ScrewStructureOrigin.Unfinished)
+                .Add(
                     JToken.FromObject(
                         new
                         {
-                            Id = unfinishedId,
+                            Id = id,
                             Pos = position,
                             Rot = rotation,
-                            Added = added,
+                            Added = NewAdded(wrapper),
                         }
                     )
                 );
-                token.Remove();
-                return (true, true);
-            default:
-                return (false, false);
         }
+
+        token.Remove();
+    }
+
+    private static int NewAdded(ScrewStructureWrapper wrapper)
+    {
+        return wrapper.ModificationMode == ScrewStructureModificationMode.AlmostFinish
+            ? wrapper.AlmostFinishedAdded
+            : 0;
     }
 
     public static int CountSetAll(

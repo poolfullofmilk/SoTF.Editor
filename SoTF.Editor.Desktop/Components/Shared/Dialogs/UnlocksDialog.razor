@@ -1,8 +1,5 @@
 <MudDialog>
 
-    <TitleContent>
-        <MudText Typo="Typo.h6">@AppText.Get("Unlocks")</MudText>
-    </TitleContent>
     <DialogContent>
         @if (_viewModel is null)
         {
@@ -23,8 +20,18 @@
         }
     </DialogContent>
     <DialogActions>
+        @if (_gameRunning)
+        {
+            <MudText Typo="Typo.caption"
+                     Color="Color.Warning"
+                     Class="px-2">
+                @AppText.Get("GameRunningWarning")
+            </MudText>
+        }
+        <MudSpacer />
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
+                   StartIcon="@Icons.Material.Rounded.Save"
                    Disabled="@(_viewModel?.HasChanges != true)"
                    OnClick="Save">
             @AppText.Get("Save")

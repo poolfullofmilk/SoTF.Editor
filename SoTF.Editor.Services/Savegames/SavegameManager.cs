@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO.Compression;
 using Microsoft.VisualBasic.FileIO;
@@ -13,6 +13,7 @@ public static class SavegameManager
 {
     public const string SinglePlayerFolder = "SinglePlayer";
     public const string MultiplayerFolder = "Multiplayer";
+    public const string MultiplayerClientFolder = "MultiplayerClient";
 
     private const int FirstSaveId = 1_000_000_000;
 
@@ -27,7 +28,7 @@ public static class SavegameManager
     public static List<Savegame> GetSavegames()
     {
         var savesPath = GetSavePath();
-        s_logger.Info($"Started Reading Savegames From {savesPath}");
+        s_logger.Info($"Started Reading Savegames Path={savesPath}");
         if (!Directory.Exists(savesPath))
         {
             return [];
@@ -66,7 +67,7 @@ public static class SavegameManager
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            s_logger.Error(exception, $"Failed To Read Savegame {path}");
+            s_logger.Error(exception, $"Failed To Read Savegame Path={path}");
             return null;
         }
     }
@@ -92,7 +93,7 @@ public static class SavegameManager
 
         if (AppInfo.SandboxRoot != null && !AppInfo.IsInSandbox(custom))
         {
-            s_logger.Warn($"Ignored Saves Folder Outside The Sandbox {custom}");
+            s_logger.Warn($"Ignored Saves Folder Outside The Sandbox Path={custom}");
             return GetSavegamePathFromAppData();
         }
 
@@ -159,13 +160,13 @@ public static class SavegameManager
         }
         catch
         {
-            Directory.Delete(target, true);
+            BackupManager.DeleteUnfinished(target);
             throw;
         }
 
         UserSettings.Current.CopiedSavegames.Add(target);
         UserSettings.Current.Save();
-        s_logger.Info($"Copied {source.FullName} To {target}");
+        s_logger.Info($"Copied Savegame Source={source.FullName}, Target={target}");
         return target;
     }
 
@@ -205,7 +206,7 @@ public static class SavegameManager
             }
             catch
             {
-                File.Delete(target);
+                BackupManager.DeleteUnfinished(target);
                 throw;
             }
         }
@@ -221,7 +222,7 @@ public static class SavegameManager
                 includeBaseDirectory: true
             )
         );
-        s_logger.Info($"Exported {savegame.FullPath} To {target}");
+        s_logger.Info($"Exported Savegame Source={savegame.FullPath}, Target={target}");
         return target;
     }
 
@@ -236,7 +237,7 @@ public static class SavegameManager
         if (AppInfo.SandboxRoot != null)
         {
             directory.Delete(true);
-            s_logger.Info($"Deleted Copy {directory.FullName}");
+            s_logger.Info($"Deleted Copy Path={directory.FullName}");
             return;
         }
 
@@ -256,7 +257,7 @@ public static class SavegameManager
             );
         }
 
-        s_logger.Info($"Moved Copy {directory.FullName} To The Recycle Bin");
+        s_logger.Info($"Moved Copy To The Recycle Bin Path={directory.FullName}");
     }
 
     private static string GetSavegamePathFromAppData()

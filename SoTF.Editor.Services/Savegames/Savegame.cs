@@ -11,7 +11,7 @@ using static SoTF.Editor.Data.Helpers.Constants.Actors;
 
 namespace SoTF.Editor.Services.Savegames;
 
-public partial class Savegame
+public sealed partial class Savegame
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
@@ -45,7 +45,7 @@ public partial class Savegame
     private string? JoinedGameName =>
         IsMultiPlayerClient() && Summary is { GameType: { } gameType } summary
             ? AppText.Format(
-                "JoinedGameName",
+                summary.Days == 1 ? "JoinedGameNameOneDay" : "JoinedGameName",
                 AppText.Get(TextKeys.GameMode(gameType)),
                 summary.Days
             )
@@ -64,11 +64,7 @@ public partial class Savegame
                 ? Constants.GameStateKeys.IsRobbyDead
                 : Constants.GameStateKeys.IsVirginiaDead;
 
-        var modifyGameStateResult = ModifyGameState(
-            new Dictionary<string, object> { { gameStateKey, false } }
-        );
-
-        return reviveResult || modifyGameStateResult;
+        return ModifyGameState(gameStateKey, false) || reviveResult;
     }
 
     private bool ReviveFollowerInSaveData(
@@ -100,7 +96,7 @@ public partial class Savegame
             var strengthLevel = PlayerEntries
                 .ByName(PlayerEntries.Of(store)?.Entries)
                 .GetValueOrDefault("StrengthLevel")
-                ?["IntValue"];
+                ?[Constants.SettingValueKeys.IntValue];
             var itemBlocks =
                 ObjectOf(
                     store
@@ -129,7 +125,7 @@ public partial class Savegame
                         or OverflowException
             )
         {
-            s_logger.Warn(exception, $"Failed To Read Summary Of {FullPath}");
+            s_logger.Warn(exception, $"Failed To Read Summary Path={FullPath}");
             return null;
         }
     }
@@ -169,58 +165,41 @@ public partial class Savegame
         var patternMatch = NameFilePattern().Match(Path.GetFileName(nameFile));
         if (!patternMatch.Success)
         {
-            s_logger.Warn($"Found Unexpected Name In {nameFile}, Using The File Name");
+            s_logger.Warn($"Found Unexpected Name File Path={nameFile}");
             return Path.GetFileNameWithoutExtension(nameFile).Replace("_", " ");
         }
 
         return patternMatch.Groups[1].Value.Replace("_", " ");
     }
 
-    public bool ModifyGameState(Dictionary<string, object> values)
+    public bool ModifyGameState(string key, object value)
     {
+        var newToken = JToken.FromObject(value);
         if (
             SavegameStore.LoadJsonRaw(SavegameStore.FileType.GameStateSaveData)
                 is not { } saveDataWrapper
             || saveDataWrapper.GetJsonBasedToken(Constants.JsonKeys.GameState)
                 is not JObject gameState
+            || gameState[key] is not { } token
+            || JToken.DeepEquals(token, newToken)
         )
         {
             return false;
         }
 
-        var hasChanges = false;
-
-        foreach (var keyValuePair in values)
-        {
-            var token = gameState[keyValuePair.Key];
-            var valueAsToken = JToken.FromObject(keyValuePair.Value);
-            if (token == null || JToken.DeepEquals(token, valueAsToken))
-            {
-                continue;
-            }
-
-            token.Replace(valueAsToken);
-            hasChanges = true;
-        }
-
-        if (!hasChanges)
-        {
-            return false;
-        }
-
+        token.Replace(newToken);
         saveDataWrapper.MarkAsModified(Constants.JsonKeys.GameState);
-
         return true;
     }
 
     public bool IsMultiPlayer()
     {
-        return ParentDirIs("multiplayer");
+        return ParentDirIs(SavegameManager.MultiplayerFolder);
     }
 
     public bool IsMultiPlayerClient()
     {
-        return ParentDirIs("multiplayerclient");
+        return ParentDirIs(SavegameManager.MultiplayerClientFolder);
     }
 
     private bool ParentDirIs(string value)

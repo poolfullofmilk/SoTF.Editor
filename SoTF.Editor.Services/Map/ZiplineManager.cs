@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Linq;
 using SoTF.Editor.Data.Helpers;
 using SoTF.Editor.Data.Models;
 using SoTF.Editor.Data.Models.Map;
@@ -10,18 +10,21 @@ public static class ZiplineManager
 {
     public const int ZiplineTypeId = 55;
 
-    public static void MoveAnchor(ZipPointPoi point, Savegame savegame, Position newPosition)
+    public static bool MoveAnchor(ZipPointPoi point, Savegame savegame, Position newPosition)
     {
         var zipline = point.Parent;
         var posAOld = zipline.PointA.Position;
         var posBOld = zipline.PointB.Position;
         point.Position = newPosition;
 
-        if (!Move(savegame, zipline, posAOld, posBOld))
+        if (Move(savegame, zipline, posAOld, posBOld))
         {
-            zipline.PointA.Position = posAOld;
-            zipline.PointB.Position = posBOld;
+            return true;
         }
+
+        zipline.PointA.Position = posAOld;
+        zipline.PointB.Position = posBOld;
+        return false;
     }
 
     public static JObject? CreateNew(Savegame savegame, Position anchorA, Position anchorB)

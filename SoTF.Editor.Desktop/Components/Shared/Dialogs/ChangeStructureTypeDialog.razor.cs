@@ -5,7 +5,7 @@ using SoTF.Editor.Services.Pages;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class ChangeStructureTypeDialog
+public sealed partial class ChangeStructureTypeDialog
 {
     [CascadingParameter]
     public required IMudDialogInstance MudDialog { get; set; }

@@ -30,11 +30,6 @@ public sealed class PoiLoader(
         SaveJson.DeserializeFromString<RawItemPoiCollection>(ResourceFile.Read("ItemPois.json"))
         ?? throw new InvalidDataException("Found No Item Points");
 
-    public IEnumerable<IPoiGrouper> Load(HashSet<int> inventoryItems)
-    {
-        return [.. LoadRawPois(inventoryItems), LoadItemPois(inventoryItems)];
-    }
-
     public Position? PlacePosition(string title)
     {
         return _rawPois
@@ -108,7 +103,6 @@ public sealed class PoiLoader(
             )
             .OfType<ItemPoi>()
             .GroupBy(poi => poi.Item.Item.Type)
-            .OrderBy(group => group.Key)
             .Select(group =>
             {
                 var pois = group.ToList();
@@ -200,19 +194,19 @@ public sealed class PoiLoader(
             }
         }
 
-        poiGroups.AddRange(Load(ownedItemIds));
-
+        poiGroups.AddRange(LoadRawPois(ownedItemIds));
+        poiGroups.Add(LoadItemPois(ownedItemIds));
         poiGroups.Add(
             new PoiGroup(
                 true,
                 [new PlayerPoi(playerPageViewModel.PlayerState.Pos) { Enabled = true }],
                 AppText.Get("Player"),
                 PoiGroupType.Player,
-                "images/icons/" + PlayerPoi.IconFile
+                BasePoi.BaseIcon(PlayerPoi.IconFile)
             )
         );
 
-        return [.. poiGroups.OrderBy(group => group.Title)];
+        return poiGroups;
     }
 
     public static PoiGroup ZiplineGroup(IEnumerable<ZiplinePoi> ziplines)
@@ -222,22 +216,17 @@ public sealed class PoiLoader(
             ziplines.SelectMany(zipline => new IPoi[] { zipline.PointA, zipline.PointB, zipline }),
             AppText.Get("Ziplines"),
             PoiGroupType.ZipLines,
-            "images/icons/" + ZipPointPoi.IconFile
+            BasePoi.BaseIcon(ZipPointPoi.IconFile)
         );
     }
 
     private List<PoiGroup> GetActorPois()
     {
-        var actorPois = npcsPageViewModel
-            .AllActors.Select(actor => new ActorPoi(actor)
-            {
-                Enabled = actor.ActorType?.IsFollower() ?? false,
-            })
-            .ToList();
+        var actorPois = npcsPageViewModel.AllActors.Select(actor => new ActorPoi(actor)).ToList();
         var result = new List<PoiGroup>();
         var followerPois = actorPois
-            .Where(poi => poi.Enabled)
-            .OrderBy(poi => poi.Actor.ActorType?.Name ?? "???")
+            .Where(poi => poi.IsFollower)
+            .OrderBy(poi => poi.Actor.ActorType?.Name)
             .ToList();
         if (followerPois.Count > 0)
         {
@@ -246,7 +235,7 @@ public sealed class PoiLoader(
                     true,
                     followerPois,
                     AppText.Get("Followers"),
-                    PoiGroupKeys.Actors + "_followers",
+                    PoiGroupKeys.Followers,
                     PoiGroupType.Followers,
                     gameData
                         .ActorTypes.FirstOrDefault(type => type.Id == Constants.Actors.KelvinTypeId)
@@ -257,9 +246,8 @@ public sealed class PoiLoader(
 
         result.AddRange(
             actorPois
-                .Where(poi => !poi.Enabled)
-                .GroupBy(poi => poi.Actor.ActorType ?? new ActorType(-1, "???"))
-                .OrderBy(group => group.Key.Name)
+                .Where(poi => !poi.IsFollower)
+                .GroupBy(poi => poi.Actor.ActorType!)
                 .Select(group => new PoiGroup(
                     false,
                     [.. group],
@@ -280,7 +268,6 @@ public sealed class PoiLoader(
             )
             .Select(structure => new StructurePoi(structure))
             .GroupBy(poi => poi.ScrewStructureWrapper.Name)
-            .OrderBy(group => group.Key)
             .Select(group => new PoiGroup(
                 false,
                 [.. group],

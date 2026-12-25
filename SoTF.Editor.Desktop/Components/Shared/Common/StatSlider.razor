@@ -19,7 +19,11 @@
                       Warning />
         }
     </MudStack>
-    @if (ReadOnly)
+    @if (NumberOnly)
+    {
+        <MudSpacer />
+    }
+    else if (ReadOnly)
     {
         <MudProgressLinear Value="Value"
                            Min="Min"

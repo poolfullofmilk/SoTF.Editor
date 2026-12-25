@@ -8,7 +8,7 @@ using SoTF.Editor.Services.Pages;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class FollowerPanel : EditorPageBase
+public sealed partial class FollowerPanel : EditorPageBase
 {
     [Parameter]
     public int TypeId { get; set; }
@@ -54,7 +54,8 @@ public partial class FollowerPanel : EditorPageBase
     private bool CanRevive =>
         Copies.Count == 0
             ? Follower.IsMarkedDead && HasArrival
-            : Copies.Exists(copy => copy.State != Constants.Actors.StateAlive);
+            : Copies.Exists(copy => FollowerState.CanRevive(copy.State));
+
     private Data.Models.Position? MapPosition => InSave ? Follower.Pos : null;
 
     private bool IsInfluenceChanged(Influence influence, string propertyName)
@@ -85,7 +86,7 @@ public partial class FollowerPanel : EditorPageBase
 
     private async Task RemoveCopyAsync()
     {
-        if (await ConfirmAsync("RemoveCopy", "RemoveCopyText"))
+        if (await ConfirmAsync("RemoveCopy", "RemoveCopyText", true))
         {
             MainViewModel.RemoveFollower(Follower);
         }
@@ -109,10 +110,13 @@ public partial class FollowerPanel : EditorPageBase
             return;
         }
 
-        var message = MainViewModel.SpawnFollower(Follower.TypeId);
-        if (!string.IsNullOrEmpty(message))
+        if (MainViewModel.SpawnFollower(Follower.TypeId))
         {
-            Snackbar.Add(message, Severity.Success);
+            Snackbar.Add(AppText.Format("FollowerSpawned", Name), Severity.Success);
+        }
+        else
+        {
+            Snackbar.Add(AppText.Get("UnableToSpawnFollowers"), Severity.Error);
         }
     }
 }

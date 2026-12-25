@@ -10,7 +10,7 @@ using SoTF.Editor.Services.Pages;
 
 namespace SoTF.Editor.Desktop.Components.Pages;
 
-public partial class Inventory : EditorPageBase
+public sealed partial class Inventory : EditorPageBase
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
@@ -31,7 +31,11 @@ public partial class Inventory : EditorPageBase
             ?
             [
                 .. Directory
-                    .EnumerateFiles(AppInfo.LoadoutsDirectory, "*.txt")
+                    .EnumerateFiles(
+                        AppInfo.LoadoutsDirectory,
+                        "*.txt",
+                        new EnumerationOptions { IgnoreInaccessible = true }
+                    )
                     .Order(StringComparer.CurrentCultureIgnoreCase),
             ]
             : [];
@@ -42,9 +46,9 @@ public partial class Inventory : EditorPageBase
 
     private async Task RemoveAllAsync()
     {
-        if (await ConfirmAsync("RemoveAll", "RemoveAllText"))
+        if (await ConfirmAsync("RemoveAll", "RemoveAllText", true))
         {
-            InventoryPage.RemoveAllEquipped();
+            InventoryPage.RemoveAll();
         }
     }
 

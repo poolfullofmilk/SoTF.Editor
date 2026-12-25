@@ -1,4 +1,4 @@
-﻿using SoTF.Editor.Data.Enums;
+using SoTF.Editor.Data.Enums;
 using SoTF.Editor.Data.Models;
 using SoTF.Editor.Data.Models.Actors;
 using SoTF.Editor.Data.Models.Map;
@@ -20,7 +20,7 @@ public sealed class MapSpawnActorsViewModel
     {
         AllFamilyIds = [-1, .. allFamilyIds];
         AllActorTypes = destination.IsUnderground
-            ? [.. allActorTypes.Where(actorType => !actorType.IsFollower())]
+            ? [.. allActorTypes.Where(actorType => !ActorType.IsFollower(actorType.Id))]
             : allActorTypes;
         _destination = destination;
         Landing = new Landing(destination, 1);
@@ -59,25 +59,21 @@ public sealed class MapSpawnActorsViewModel
 
     public bool CanSpawn()
     {
-        return SelectedActorType != null && SpawnCount > 0;
+        return SelectedActorType != null && SpawnCount > 0 && Landing.Area.TakesActors;
     }
 
-    public void DoSpawn(Savegame savegame)
+    public bool DoSpawn(Savegame savegame)
     {
-        if (SelectedActorType == null)
-        {
-            return;
-        }
-
-        ActorModifier.Spawn(
-            savegame,
-            Landing.At(),
-            SelectedActorType,
-            SpawnCount,
-            FamilyId == -1 ? null : FamilyId,
-            [.. Influences],
-            SpaceBetween,
-            SelectedSpawnPattern
-        );
+        return CanSpawn()
+            && ActorModifier.Spawn(
+                savegame,
+                Landing.At(),
+                SelectedActorType!,
+                SpawnCount,
+                FamilyId == -1 ? null : FamilyId,
+                [.. Influences],
+                SpaceBetween,
+                SelectedSpawnPattern
+            );
     }
 }

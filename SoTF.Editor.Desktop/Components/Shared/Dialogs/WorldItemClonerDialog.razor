@@ -1,8 +1,5 @@
 <MudDialog>
 
-    <TitleContent>
-        <MudText Typo="Typo.h6">@AppText.Get("WorldItemCloner")</MudText>
-    </TitleContent>
     <DialogContent>
         <MudStack Spacing="2">
             <MudText Typo="Typo.subtitle2">@AppText.Get("WorldItem")</MudText>
@@ -27,13 +24,13 @@
                 }
             </MudButtonGroup>
             <MudText Typo="Typo.body2"
-                     Class="mud-text-secondary">
+                     Class="mud-text-secondary text-relaxed">
                 @AppText.Get("CloneAtPlayerTooltip")
             </MudText>
         </MudStack>
     </DialogContent>
     <DialogActions>
-        <Tooltip Text="@AppText.Get("RemoveAllCopiesTooltip")"
+        <Tooltip Text="@RemoveText"
                  Disabled="@(!_viewModel.HasModifiableWorldItemTypeSelected())">
             <MudButton Color="Color.Error"
                        Disabled="@(!_viewModel.HasModifiableWorldItemTypeSelected())"

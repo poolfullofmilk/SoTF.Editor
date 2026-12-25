@@ -68,7 +68,7 @@ public sealed class ScrewStructureWrapper
     public ScrewStructureOrigin Origin { get; }
     public int Index { get; }
 
-    public string Name => ScrewStructure?.Name ?? "???";
+    public string Name => ScrewStructure?.Name ?? AppText.Get("Unknown");
     public string Category => ScrewStructure?.CategoryName ?? AppText.Get("Unknown");
     public int BuildCost => ScrewStructure?.BuildCost ?? -1;
 
@@ -99,7 +99,7 @@ public sealed class ScrewStructureWrapper
 
     public static string Printable(int pctDone)
     {
-        return pctDone == -1 ? "???" : $"{pctDone}%";
+        return pctDone == -1 ? "-" : AppText.Format("Percent", pctDone);
     }
 
     private static int PctOf(ScrewStructure? screwStructure, int added)

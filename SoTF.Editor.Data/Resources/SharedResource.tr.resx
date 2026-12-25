@@ -73,9 +73,6 @@
   <data name="Yes" xml:space="preserve">
     <value>Evet</value>
   </data>
-  <data name="Ok" xml:space="preserve">
-    <value>Tamam</value>
-  </data>
   <data name="Position" xml:space="preserve">
     <value>Konum</value>
   </data>
@@ -231,9 +228,6 @@
   </data>
   <data name="RemoveSpawnerTooltip" xml:space="preserve">
     <value>NPC bir daha oluşmaz</value>
-  </data>
-  <data name="ReplaceType" xml:space="preserve">
-    <value>Türü Değiştir</value>
   </data>
   <data name="TeleportManyWarning" xml:space="preserve">
     <value>Çok sayıda aktörü tek bir noktaya ışınlamak oyunu çökertebilir</value>
@@ -559,9 +553,6 @@
   <data name="AddAll" xml:space="preserve">
     <value>Tümünü Ekle</value>
   </data>
-  <data name="Max" xml:space="preserve">
-    <value>Maks</value>
-  </data>
   <data name="RemoveAll" xml:space="preserve">
     <value>Tümünü Kaldır</value>
   </data>
@@ -588,6 +579,9 @@
   </data>
   <data name="SurfaceOnly" xml:space="preserve">
     <value>Yalnızca Yüzey</value>
+  </data>
+  <data name="Surface" xml:space="preserve">
+    <value>Yüzey</value>
   </data>
   <data name="UndergroundOnly" xml:space="preserve">
     <value>Yalnızca Mağaralar ve Sığınaklar</value>
@@ -637,9 +631,6 @@
   <data name="Owned" xml:space="preserve">
     <value>Sahip Olunan</value>
   </data>
-  <data name="IsCopy" xml:space="preserve">
-    <value>Klonlanmış</value>
-  </data>
   <data name="Underground" xml:space="preserve">
     <value>Yeraltı</value>
   </data>
@@ -668,7 +659,7 @@
     <value>Aralık</value>
   </data>
   <data name="SpaceBetweenTooltip" xml:space="preserve">
-    <value>Her aktör arasındaki boşluk, 0'ın üstü onları ızgaraya dizer</value>
+    <value>Her aktör arasındaki boşluk, 0'ın üstü onları seçilen düzene dizer</value>
   </data>
   <data name="SpawnPattern" xml:space="preserve">
     <value>Oluşturma Düzeni</value>
@@ -714,6 +705,9 @@
   </data>
   <data name="PickCaveText" xml:space="preserve">
     <value>Kayıt bu NPC için bu mağaraları ayırt etmez. İçinde durduğu mağarayı seçin, yoksa oyuncu haritanın altına düşer</value>
+  </data>
+  <data name="UnknownArea" xml:space="preserve">
+    <value>Düzenleyici bu bölgeyi tanımıyor, bu yüzden kimse oraya taşınamaz</value>
   </data>
   <data name="ToTeleport" xml:space="preserve">
     <value>Işınlanacak</value>
@@ -848,7 +842,7 @@
     <value>Diğer</value>
   </data>
   <data name="StructureCategoryStorage" xml:space="preserve">
-    <value>Depolama</value>
+    <value>Depo</value>
   </data>
   <data name="StructureCategoryTraps" xml:space="preserve">
     <value>Tuzaklar</value>
@@ -870,6 +864,12 @@
   </data>
   <data name="PercentDone" xml:space="preserve">
     <value>Tamamlanma Yüzdesi</value>
+  </data>
+  <data name="LabelValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Percent" xml:space="preserve">
+    <value>%{0}</value>
   </data>
   <data name="StructureModeNone" xml:space="preserve">
     <value>Koru</value>
@@ -1043,7 +1043,7 @@
     <value>Şurada oyuncu profili bulunamadı: {0}</value>
   </data>
   <data name="CloneAtPlayer" xml:space="preserve">
-    <value>Oyuncu Konumunda Klonla</value>
+    <value>Oyuncu Konumuna Kopyala</value>
   </data>
   <data name="CloneAtPlayerTooltip" xml:space="preserve">
     <value>Oyuncunun yanında bir kopya oluşturur</value>
@@ -1052,16 +1052,13 @@
     <value>Tüm Kopyaları Kaldır</value>
   </data>
   <data name="RemoveAllCopiesTooltip" xml:space="preserve">
-    <value>Bu türün her kopyasını haritadan kaldırır</value>
+    <value>Kaldırılacak kopya: {0}. Oyuncuların bıraktığı araçlar ve telsizler de kopya sayılır</value>
   </data>
   <data name="ClonesRemoved" xml:space="preserve">
     <value>{0} kopya kaldırıldı: {1}</value>
   </data>
   <data name="NothingToRemove" xml:space="preserve">
     <value>Kaldırılacak bir şey yok</value>
-  </data>
-  <data name="NothingToMove" xml:space="preserve">
-    <value>Taşınacak bir şey yok</value>
   </data>
   <data name="ObjectCloned" xml:space="preserve">
     <value>Oyuncunun yanına kopyalandı: {0}, korumak için kaydedin</value>
@@ -1073,7 +1070,10 @@
     <value>Dünya Eşyası</value>
   </data>
   <data name="UnableToSave" xml:space="preserve">
-    <value>Kaydedilemedi: {0}</value>
+    <value>Kaydedilemedi, günlüğe bakın</value>
+  </data>
+  <data name="UnableToShowPage" xml:space="preserve">
+    <value>Bu sayfa gösterilemedi, günlüğe bakın</value>
   </data>
   <data name="DiscardChangesTitle" xml:space="preserve">
     <value>Kaydedilmemiş Değişiklikleri At</value>
@@ -1477,7 +1477,7 @@ Hayır onları tutar, böylece önce kaydedebilirsiniz</value>
     <value>Sahip olunmayan her eşya envantere eklenir</value>
   </data>
   <data name="RemoveAllText" xml:space="preserve">
-    <value>Her eşya envanterden çıkar</value>
+    <value>Her eşya envanterden çıkar, yalnızca eldeki eşya kalır</value>
   </data>
   <data name="FillAllStoragesText" xml:space="preserve">
     <value>Her depo en fazlasına kadar doldurulur</value>
@@ -1486,7 +1486,7 @@ Hayır onları tutar, böylece önce kaydedebilirsiniz</value>
     <value>Listedeki her yapı kaldırılmak üzere işaretlenir, kaydetmek onları kaldırır</value>
   </data>
   <data name="RemoveConsumedItemsText" xml:space="preserve">
-    <value>Bu listedeki her kayıt kaldırılır, böylece o eşyalar yeniden ortaya çıkabilir</value>
+    <value>Bu listedeki her kayıt kaldırılır, böylece tüm sayılar sıfıra döner</value>
   </data>
   <data name="SettingStartingDayOffset" xml:space="preserve">
     <value>Mevsim Kaydırması</value>
@@ -1510,7 +1510,7 @@ Hayır onları tutar, böylece önce kaydedebilirsiniz</value>
     <value>Oyun en yüksek sağlığı güç seviyesinden belirler</value>
   </data>
   <data name="ClientSaveHasNoWorld" xml:space="preserve">
-    <value>İstemci kaydı yalnızca oyuncunuzu içerir, dünya oyunu kuranın kaydındadır</value>
+    <value>Katıldığınız bir oyunun kaydı yalnızca oyuncunuzu içerir, dünya oyunu kuranın kaydındadır</value>
   </data>
   <data name="Season" xml:space="preserve">
     <value>Mevsim</value>
@@ -1687,10 +1687,10 @@ Hayır onları tutar, böylece önce kaydedebilirsiniz</value>
     <value>Kesilen ağaçlar seçilen oran kadar yeniden büyür</value>
   </data>
   <data name="WorldItemClonerText" xml:space="preserve">
-    <value>Bir golf arabasını, planörü, Knight V'yi ya da telsizi durduğunuz yere kopyalar</value>
+    <value>Bir planörü, Knight V'yi ya da telsizi durduğunuz yere kopyalar</value>
   </data>
   <data name="ConsumedItemsText" xml:space="preserve">
-    <value>Oyun kullandığınız tek seferlik eşyaları hatırlar. Onları kaldırmak yeniden kullanmanızı sağlar</value>
+    <value>Oyun yediklerinizi ve kullandıklarınızı sayar. Bir kaydı kaldırmak sayısını sıfırlar</value>
   </data>
   <data name="UnlocksText" xml:space="preserve">
     <value>Son ve Yaratıcı Mod gibi profil kilitleri, her kayıt için</value>
@@ -1753,13 +1753,13 @@ Hayır onları tutar, böylece önce kaydedebilirsiniz</value>
     <value>İndirme doğrulanamadı, bu yüzden kendiniz indirmeniz için sürüm sayfası açılır</value>
   </data>
   <data name="SavedAfterBackup" xml:space="preserve">
-    <value>Bu Yedekten Sonra Kaydedilenler</value>
+    <value>Sonra Kaydedilenler</value>
   </data>
   <data name="ChangesNotRecorded" xml:space="preserve">
     <value>Bu yedek için kaydedilmedi</value>
   </data>
   <data name="DiffersFromNow" xml:space="preserve">
-    <value>Şimdikinden Farklı Olanlar</value>
+    <value>Şimdikinden Farklı</value>
   </data>
   <data name="Comparing" xml:space="preserve">
     <value>Şimdiki kayıtla karşılaştırılıyor</value>
@@ -1782,9 +1782,6 @@ Hayır onları tutar, böylece önce kaydedebilirsiniz</value>
   <data name="RevertPageText" xml:space="preserve">
     <value>{0} sayfasındaki kaydedilmemiş her değişiklik yüklendiği hâline döner</value>
   </data>
-  <data name="AngerLevel" xml:space="preserve">
-    <value>Öfke</value>
-  </data>
   <data name="CannibalAngerNow" xml:space="preserve">
     <value>Şu an ortalama %{0}</value>
   </data>
@@ -1793,9 +1790,6 @@ Hayır onları tutar, böylece önce kaydedebilirsiniz</value>
   </data>
   <data name="ShowMenus" xml:space="preserve">
     <value>Menüleri Göster</value>
-  </data>
-  <data name="TeleportCopies" xml:space="preserve">
-    <value>{0}, {1} Kopya</value>
   </data>
   <data name="Filters" xml:space="preserve">
     <value>Filtreler</value>
@@ -1898,6 +1892,9 @@ Hayır düzenleyiciyi açık tutar, böylece önce kaydedebilirsiniz</value>
   <data name="JoinedGameName" xml:space="preserve">
     <value>{0} {1} Gün</value>
   </data>
+  <data name="JoinedGameNameOneDay" xml:space="preserve">
+    <value>{0} {1} Gün</value>
+  </data>
   <data name="Files" xml:space="preserve">
     <value>Diğer Dosyalar</value>
   </data>
@@ -1995,7 +1992,7 @@ Hayır düzenleyiciyi açık tutar, böylece önce kaydedebilirsiniz</value>
     <value>Yoldaşlar sizi mağaralara takip edemez, önce mağaradan çıkın</value>
   </data>
   <data name="NoArrival" xml:space="preserve">
-    <value>Oluşturulacak yer yok: bir mağaradasınız ve dışarıda yoldaş yok</value>
+    <value>Oluşturulacak yer yok: Bir mağaradasınız ve dışarıda yoldaş yok</value>
   </data>
   <data name="ResetFilters" xml:space="preserve">
     <value>Filtreleri Sıfırla</value>
@@ -2174,9 +2171,6 @@ Hayır düzenleyiciyi açık tutar, böylece önce kaydedebilirsiniz</value>
   <data name="Statistics" xml:space="preserve">
     <value>İstatistikler</value>
   </data>
-  <data name="Bunkers" xml:space="preserve">
-    <value>Sığınaklar</value>
-  </data>
   <data name="ActionCameraVideos" xml:space="preserve">
     <value>Aksiyon Kamerası Videoları</value>
   </data>
@@ -2277,13 +2271,13 @@ Hayır düzenleyiciyi açık tutar, böylece önce kaydedebilirsiniz</value>
     <value>Her 3D yazıcı 1.000 ml reçine alır, her baskı için yeterli</value>
   </data>
   <data name="GardensRipened" xml:space="preserve">
-    <value>{0} bitki toplanmaya hazır</value>
+    <value>{0} bitki toplanmaya hazır, korumak için kaydedin</value>
   </data>
   <data name="NothingGrowing" xml:space="preserve">
     <value>Büyüyen bir şey yok</value>
   </data>
   <data name="PrintersFilled" xml:space="preserve">
-    <value>{0} yazıcı dolduruldu</value>
+    <value>{0} yazıcı dolduruldu, korumak için kaydedin</value>
   </data>
   <data name="PrintersFull" xml:space="preserve">
     <value>Her yazıcıda zaten yeterli reçine var</value>
@@ -2305,6 +2299,9 @@ Hayır düzenleyiciyi açık tutar, böylece önce kaydedebilirsiniz</value>
   </data>
   <data name="GameSavedOverEdits" xml:space="preserve">
     <value>Oyun bu kaydı kaydetti. Yeniden yüklemek onun kaydını gösterir ve kaydedilmemiş değişikliklerinizi siler</value>
+  </data>
+  <data name="GameSavedMeanwhile" xml:space="preserve">
+    <value>Oyun bu arada bu kaydı kaydetti, bu yüzden değişiklikleriniz yazılmadı. Yeniden yükleyin ya da tekrar kaydedin</value>
   </data>
   <data name="ReloadedAfterGameSave" xml:space="preserve">
     <value>Yeniden yüklendi, oyun bu kaydı kaydetti</value>
@@ -2374,5 +2371,14 @@ Hayır düzenleyiciyi açık tutar, böylece önce kaydedebilirsiniz</value>
   </data>
   <data name="ShowIn" xml:space="preserve">
     <value>Sayfayı Aç: {0}</value>
+  </data>
+  <data name="SomethingWentWrong" xml:space="preserve">
+    <value>Bir sorun oluştu, günlüğe bakın</value>
+  </data>
+  <data name="UnableToStart" xml:space="preserve">
+    <value>Başlatılamadı, günlüğe bakın: {0}</value>
+  </data>
+  <data name="WebView2Missing" xml:space="preserve">
+    <value>Microsoft Edge WebView2 Runtime eksik, yükleyin ve düzenleyiciyi yeniden açın</value>
   </data>
 </root>

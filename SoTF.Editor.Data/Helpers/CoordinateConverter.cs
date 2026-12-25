@@ -1,4 +1,4 @@
-﻿namespace SoTF.Editor.Data.Helpers;
+namespace SoTF.Editor.Data.Helpers;
 
 public static class CoordinateConverter
 {

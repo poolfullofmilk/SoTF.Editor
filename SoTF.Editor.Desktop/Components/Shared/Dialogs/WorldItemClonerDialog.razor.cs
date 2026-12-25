@@ -7,7 +7,7 @@ using SoTF.Editor.Services.Tools;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class WorldItemClonerDialog
+public sealed partial class WorldItemClonerDialog
 {
     [CascadingParameter]
     public required IMudDialogInstance MudDialog { get; set; }
@@ -26,6 +26,8 @@ public partial class WorldItemClonerDialog
 
     private WorldItemClonerViewModel _viewModel = null!;
 
+    private string RemoveText => AppText.Format("RemoveAllCopiesTooltip", _viewModel.CopyCount);
+
     protected override void OnInitialized()
     {
         _viewModel = new WorldItemClonerViewModel(MainViewModel.SelectedSavegame!);
@@ -38,12 +40,7 @@ public partial class WorldItemClonerDialog
 
     private async Task RemoveAllAsync()
     {
-        if (
-            await DialogService.ConfirmAsync(
-                AppText.Get("RemoveAllCopies"),
-                AppText.Get("RemoveAllCopiesTooltip")
-            )
-        )
+        if (await DialogService.ConfirmAsync(AppText.Get("RemoveAllCopies"), RemoveText, true))
         {
             Close(_viewModel.RemoveAllOfThisType());
         }
@@ -51,12 +48,8 @@ public partial class WorldItemClonerDialog
 
     private void Close(string message)
     {
-        if (!string.IsNullOrEmpty(message))
-        {
-            Snackbar.Add(message, Severity.Info);
-        }
-
-        MudDialog.Close(DialogResult.Ok(true));
+        Snackbar.Add(message, Severity.Info);
+        MudDialog.Close();
     }
 
     private static string ItemName(WorldItemType type)

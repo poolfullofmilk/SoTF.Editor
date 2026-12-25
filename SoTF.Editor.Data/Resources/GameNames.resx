@@ -104,7 +104,7 @@
     <value>Billy</value>
   </data>
   <data name="ActorType16" xml:space="preserve">
-    <value>GoldMask</value>
+    <value>Gold Mask</value>
   </data>
   <data name="ActorType17" xml:space="preserve">
     <value>Moose</value>
@@ -242,7 +242,7 @@
     <value>Helicopter</value>
   </data>
   <data name="ActorType100" xml:space="preserve">
-    <value>PlayerRobby</value>
+    <value>Player Robby</value>
   </data>
   <data name="Item78" xml:space="preserve">
     <value>Log</value>
@@ -347,7 +347,7 @@
     <value>Grenade</value>
   </data>
   <data name="Item382" xml:space="preserve">
-    <value>GrenadeAmmo</value>
+    <value>Grenade Ammo</value>
   </data>
   <data name="Item383" xml:space="preserve">
     <value>Rifle Rail Mod</value>
@@ -365,7 +365,7 @@
     <value>Molotov</value>
   </data>
   <data name="Item389" xml:space="preserve">
-    <value>MolotovAmmo</value>
+    <value>Molotov Ammo</value>
   </data>
   <data name="Item390" xml:space="preserve">
     <value>Printer Resin</value>
@@ -722,7 +722,7 @@
     <value>Silk Pajamas</value>
   </data>
   <data name="Item488" xml:space="preserve">
-    <value>Blue TShirt</value>
+    <value>Blue T-Shirt</value>
   </data>
   <data name="Item489" xml:space="preserve">
     <value>Tactical Pants</value>
@@ -833,13 +833,13 @@
     <value>Putter</value>
   </data>
   <data name="Item526" xml:space="preserve">
-    <value>Mr Puffy Will</value>
+    <value>Mr. Puffy Will</value>
   </data>
   <data name="Item527" xml:space="preserve">
     <value>Batteries</value>
   </data>
   <data name="Item528" xml:space="preserve">
-    <value>MrPuffy Financials</value>
+    <value>Mr. Puffy Financials</value>
   </data>
   <data name="Item529" xml:space="preserve">
     <value>GPS Locator</value>
@@ -941,16 +941,16 @@
     <value>Printed Flower Pot</value>
   </data>
   <data name="Item562" xml:space="preserve">
-    <value>HolovilleNoticeA</value>
+    <value>Holoville Notice A</value>
   </data>
   <data name="Item563" xml:space="preserve">
-    <value>HolovilleNoticeB</value>
+    <value>Holoville Notice B</value>
   </data>
   <data name="Item564" xml:space="preserve">
-    <value>HolovilleNoticeC</value>
+    <value>Holoville Notice C</value>
   </data>
   <data name="Item565" xml:space="preserve">
-    <value>HolovilleNoticeD</value>
+    <value>Holoville Notice D</value>
   </data>
   <data name="Item566" xml:space="preserve">
     <value>Maintenance Key Card</value>
@@ -1043,7 +1043,7 @@
     <value>Blackberries</value>
   </data>
   <data name="Item596" xml:space="preserve">
-    <value>AloeVera Seed</value>
+    <value>Aloe Vera Seed</value>
   </data>
   <data name="Item597" xml:space="preserve">
     <value>Arrowleaf Seed</value>
@@ -1055,7 +1055,7 @@
     <value>Blueberry Seed</value>
   </data>
   <data name="Item600" xml:space="preserve">
-    <value>DevilsClub Seed</value>
+    <value>Devil's Club Seed</value>
   </data>
   <data name="Item601" xml:space="preserve">
     <value>Fireweed Seed</value>
@@ -1073,7 +1073,7 @@
     <value>Chicory Seed</value>
   </data>
   <data name="Item606" xml:space="preserve">
-    <value>Yarro Seed</value>
+    <value>Yarrow Seed</value>
   </data>
   <data name="Item607" xml:space="preserve">
     <value>Rock Storage Blueprint</value>
@@ -1145,7 +1145,7 @@
     <value>Rain Catcher Blueprint</value>
   </data>
   <data name="Item630" xml:space="preserve">
-    <value>KnightV</value>
+    <value>Knight V</value>
   </data>
   <data name="Item631" xml:space="preserve">
     <value>The Realm Beyond</value>
@@ -1163,7 +1163,7 @@
     <value>Light Bulb</value>
   </data>
   <data name="Item636" xml:space="preserve">
-    <value>TemplateD</value>
+    <value>Template D</value>
   </data>
   <data name="Item637" xml:space="preserve">
     <value>Action Camera</value>
@@ -1463,7 +1463,7 @@
     <value>Hoodie</value>
   </data>
   <data name="Outfit9Id5" xml:space="preserve">
-    <value>Blue TShirt</value>
+    <value>Blue T-Shirt</value>
   </data>
   <data name="Outfit9Id6" xml:space="preserve">
     <value>Blazer</value>
@@ -1726,9 +1726,6 @@
   <data name="Structure99" xml:space="preserve">
     <value>Medium Platform</value>
   </data>
-  <data name="Structure100" xml:space="preserve">
-    <value>Plater Counter</value>
-  </data>
   <data name="Structure101" xml:space="preserve">
     <value>Gold Armor Plater</value>
   </data>
@@ -1751,7 +1748,7 @@
     <value>House Boat</value>
   </data>
   <data name="Structure109" xml:space="preserve">
-    <value>Knight-V Holder</value>
+    <value>Knight V Holder</value>
   </data>
   <data name="Structure110" xml:space="preserve">
     <value>Bird House</value>

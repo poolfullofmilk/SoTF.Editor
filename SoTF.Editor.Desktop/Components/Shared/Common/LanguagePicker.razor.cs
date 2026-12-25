@@ -7,7 +7,7 @@ using SoTF.Editor.Services.Settings;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class LanguagePicker
+public sealed partial class LanguagePicker
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 

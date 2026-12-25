@@ -7,7 +7,8 @@
 <MudDialogProvider BackdropClick="false"
                    CloseButton="true"
                    CloseOnEscapeKey="true"
-                   MaxWidth="MaxWidth.False" />
+                   MaxWidth="MaxWidth.Small"
+                   FullWidth="true" />
 <MudSnackbarProvider />
 
 <MudScrollToTop>
@@ -62,7 +63,7 @@
                         <MudDivider />
                         <MudMenuItem Icon="@Icons.Material.Rounded.Info"
                                      Label="@AppText.Get("About")"
-                                     OnClick="() => ShowDialogAsync<AboutDialog>()" />
+                                     OnClick="ShowAboutAsync" />
                     </MudMenu>
                 </MudBadge>
             </Tooltip>
@@ -83,53 +84,48 @@
                 </Tooltip>
             }
 
-            <MudStack Row
-                      AlignItems="AlignItems.Center"
-                      Spacing="2">
-                <Tooltip Text="@AppText.Get("Backups")"
-                         Disabled="@(!HasSavegame)"
-                         RootClass="d-flex">
-                    <MudMenu Icon="@Icons.Material.Rounded.Restore"
-                             AriaLabel="@AppText.Get("Backups")"
-                             Size="Size.Small"
-                             Dense
-                             AnchorOrigin="Origin.BottomRight"
-                             TransformOrigin="Origin.TopRight"
-                             Disabled="@(!HasSavegame)">
-                        <MudMenuItem Icon="@Icons.Material.Rounded.Folder"
-                                     Label="@AppText.Get("OpenSavegameFolder")"
-                                     OnClick="OpenSavegameFolder" />
-                        <MudMenuItem Icon="@Icons.Material.Rounded.SnippetFolder"
-                                     Label="@AppText.Get("OpenBackupFolder")"
-                                     OnClick="OpenBackupFolder" />
-                        <MudDivider />
-                        <MudMenuItem Icon="@Icons.Material.Rounded.History"
-                                     Label="@AppText.Get("RestoreBackupTitle")"
-                                     Disabled="@(!HasBackups)"
-                                     OnClick="RestoreBackupAsync" />
-                    </MudMenu>
-                </Tooltip>
+            <Tooltip Text="@AppText.Get("Backups")"
+                     Disabled="@(!HasSavegame)"
+                     RootClass="d-flex">
+                <MudMenu Icon="@Icons.Material.Rounded.Restore"
+                         AriaLabel="@AppText.Get("Backups")"
+                         Size="Size.Small"
+                         Dense
+                         AnchorOrigin="Origin.BottomRight"
+                         TransformOrigin="Origin.TopRight"
+                         Disabled="@(!HasSavegame)">
+                    <MudMenuItem Icon="@Icons.Material.Rounded.Folder"
+                                 Label="@AppText.Get("OpenSavegameFolder")"
+                                 OnClick="OpenSavegameFolder" />
+                    <MudMenuItem Icon="@Icons.Material.Rounded.SnippetFolder"
+                                 Label="@AppText.Get("OpenBackupFolder")"
+                                 OnClick="OpenBackupFolder" />
+                    <MudDivider />
+                    <MudMenuItem Icon="@Icons.Material.Rounded.History"
+                                 Label="@AppText.Get("RestoreBackupTitle")"
+                                 Disabled="@(!HasBackups)"
+                                 OnClick="RestoreBackupAsync" />
+                </MudMenu>
+            </Tooltip>
 
-                <Tooltip Text="@AppText.Get("ReloadSavegame")"
-                         Disabled="@(!HasSavegame)"
-                         RootClass="d-flex">
-                    <MudIconButton Icon="@Icons.Material.Rounded.Refresh"
-                                   aria-label="@AppText.Get("ReloadSavegame")"
-                                   Size="Size.Small"
-                                   Disabled="@(!HasSavegame)"
-                                   OnClick="ReloadAsync" />
-                </Tooltip>
+            <Tooltip Text="@AppText.Get("ReloadSavegame")"
+                     Disabled="@(!HasSavegame)"
+                     RootClass="d-flex">
+                <MudIconButton Icon="@Icons.Material.Rounded.Refresh"
+                               aria-label="@AppText.Get("ReloadSavegame")"
+                               Size="Size.Small"
+                               Disabled="@(!HasSavegame)"
+                               OnClick="ReloadAsync" />
+            </Tooltip>
 
-                <MudButton Variant="Variant.Filled"
-                           Color="Color.Info"
-                           Size="Size.Small"
-                           StartIcon="@Icons.Material.Rounded.Save"
-                           Disabled="@(!MainViewModel.HasUnsavedChanges())"
-                           OnClick="SaveAsync">
-                    @AppText.Get("Save")
-                </MudButton>
-
-            </MudStack>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Info"
+                       Size="Size.Small"
+                       StartIcon="@Icons.Material.Rounded.Save"
+                       Disabled="@(!MainViewModel.HasUnsavedChanges())"
+                       OnClick="SaveAsync">
+                @AppText.Get("Save")
+            </MudButton>
         </MudStack>
     </MudAppBar>
 
@@ -159,7 +155,7 @@
                                     @AppText.Get(link.LabelKey)
                                     <ChangedDot When="@MainViewModel.HasChanges(link.Href)" />
                                 </MudNavLink>
-                                @if (CanRevert(link))
+                                @if (MainViewModel.HasChanges(link.Href))
                                 {
                                     <Tooltip Text="@AppText.Get("RevertPage")"
                                              RootClass="nav-action">
@@ -173,7 +169,7 @@
                             </MudElement>
                         }
                     }
-                    @if (IsClientSave)
+                    @if (MainViewModel.IsClientSave)
                     {
                         <MudText Typo="Typo.caption"
                                  Align="Align.Center"
@@ -187,23 +183,23 @@
             <MudElement HtmlTag="section"
                         Class="flex-grow-1"
                         Style="min-width:0">
-                <ErrorBoundary @ref="_errorBoundary">
+                <PageErrorBoundary @ref="_errorBoundary">
                     <ChildContent>
                         @Body
                     </ChildContent>
-                    <ErrorContent Context="exception">
+                    <ErrorContent>
                         <EmptyState Icon="@Icons.Material.Rounded.Error"
                                     Color="Color.Error"
-                                    Text="@exception.Message">
+                                    Text="@AppText.Get("UnableToShowPage")">
                             <MudButton Variant="Variant.Filled"
                                        Color="Color.Info"
                                        Size="Size.Small"
                                        OnClick="RecoverFromError">
-                                @AppText.Get("Ok")
+                                @AppText.Get("Reload")
                             </MudButton>
                         </EmptyState>
                     </ErrorContent>
-                </ErrorBoundary>
+                </PageErrorBoundary>
             </MudElement>
         </MudStack>
     </MudMainContent>

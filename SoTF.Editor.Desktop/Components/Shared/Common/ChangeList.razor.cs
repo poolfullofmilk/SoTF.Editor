@@ -5,7 +5,7 @@ using SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class ChangeList
+public sealed partial class ChangeList
 {
     private const int ShownChanges = 6;
 
@@ -42,14 +42,13 @@ public partial class ChangeList
     private async Task ShowAllAsync()
     {
         var dialog = await DialogService.ShowAsync<ChangesDialog>(
-            (string?)null,
+            Label ?? AppText.Get("Changes"),
             new DialogParameters<ChangesDialog>
             {
                 { changesDialog => changesDialog.Icon, Icon },
-                { changesDialog => changesDialog.Label, Label },
                 { changesDialog => changesDialog.Changes, Changes },
             },
-            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true }
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall }
         );
         await dialog.Result;
     }

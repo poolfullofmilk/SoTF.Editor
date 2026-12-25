@@ -75,7 +75,7 @@
                                         </MudElement>
                                         <MudText Typo="Typo.body2"
                                                  Class="mud-text-secondary">
-                                            @collection.Actors.Count
+                                            @collection.Actors.Count.ToString("N0")
                                         </MudText>
                                     </MudStack>
                                 </MudElement>
@@ -100,7 +100,7 @@
                     <TitleContent>
                         <MudText Typo="Typo.h5"
                                  Class="mud-text-secondary">
-                            @selected.Actors.Count
+                            @selected.Actors.Count.ToString("N0")
                         </MudText>
                     </TitleContent>
                     <ChildContent>
@@ -162,7 +162,7 @@
                                     </MudTd>
                                     <MudTd Class="mud-typography-nowrap"
                                            title="@context.Position?.Area.Name">
-                                        @context.Position?.Area.Name
+                                        @(context.Position?.Area.Name ?? "-")
                                     </MudTd>
                                     <MudTd Style="text-align:right">
                                         <ShowOnMapButton Position="context.Position" />
@@ -174,10 +174,7 @@
                                     </MudTd>
                                 </RowTemplate>
                                 <NoRecordsContent>
-                                    <MudText Typo="Typo.body2"
-                                             Class="mud-text-secondary">
-                                        @AppText.Get("NothingFound")
-                                    </MudText>
+                                    <NoRecords />
                                 </NoRecordsContent>
 
                             </MudTable>

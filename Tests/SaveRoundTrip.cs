@@ -242,7 +242,7 @@ try
     );
 
     var actor = npcs.AllActors.First(candidate =>
-        candidate.ActorType?.IsFollower() != true && candidate.Stats?.ContainsKey("Health") == true
+        !ActorType.IsFollower(candidate.TypeId) && candidate.Stats?.ContainsKey("Health") == true
     );
     var actorId = actor.UniqueId;
     EditAndCheck(
@@ -302,7 +302,7 @@ try
         () =>
             setup.SelectedMode == GameSetupPageViewModel.CustomGameMode
             && setup.GetString(Constants.GameSetupKeys.AnimalSpawnRate, "")
-                == GameSetupPageViewModel.SettingValueLOW
+                == GameSetupPageViewModel.SettingValueLowUpper
     );
 
     var target = new Position(-900, 120, 850) { Area = player.PlayerState.Pos.Area };
@@ -458,11 +458,25 @@ try
         return "";
     });
 
-    var plating = new ItemPlaterViewModel(gameData).AddPlating(main.SelectedSavegame!);
-    main.SaveWrappers(plating.WrappersToSave);
+    var platedSave = FreshSample(sandbox, "Plated");
+    var platedArchive = Path.Combine(platedSave, "SaveData.zip");
+    ZipFile.ExtractToDirectory(platedArchive, platedSave);
+    File.Delete(platedArchive);
+    var looseFiles = HashFiles(platedSave);
+    var plater = new ItemPlaterViewModel(gameData);
+    plater.ConstructionCategories.UnionWith(ItemPlaterViewModel.PlatableConstructionCategories);
+    var plated = new Savegame(platedSave, "1000000001", new SavegameStore(platedSave));
+    var platedDraft = plated.WithStore(plated.SavegameStore.Draft());
+    plater.AddPlating(platedDraft);
+    platedDraft.SavegameStore.BackUpLoaded(null);
+    platedDraft.SavegameStore.SaveAllModified();
+    var platedFiles = HashFiles(platedSave);
     Check(
-        main.SelectedSavegame != null && !main.SaveChanges(),
-        "Item Plater Leaves Nothing Unsaved"
+        platedFiles["ConstructionsSaveData.json"] != looseFiles["ConstructionsSaveData.json"]
+            && platedFiles["PlayerInventorySaveData.json"]
+                != looseFiles["PlayerInventorySaveData.json"]
+            && plater.AddPlating(plated.WithStore(new SavegameStore(platedSave))) == 0,
+        "Item Plater Plates A Draft Of Loose Files"
     );
 
     var profilePath = Path.Combine(work, SampleSteamId, "PlayerProfile.json");
@@ -510,10 +524,10 @@ try
     );
     Check(foodSlot.Count == 1 && main.HasChanges("Storage"), "Food State Shows As Changed");
     main.RevertPage("Storage");
-    Check(main.SaveChanges() && !main.SaveChanges(), "Edits Left After Revert Save");
+    Check(SaveAndReload() && !main.SaveChanges(), "Edits Left After Revert Save");
 
     var copiesBefore = followers.CopiesOf(Constants.Actors.KelvinTypeId).Count;
-    var removedNpc = npcs.AllActors.First(candidate => candidate.ActorType?.IsFollower() != true);
+    var removedNpc = npcs.AllActors.First(candidate => !ActorType.IsFollower(candidate.TypeId));
     main.SpawnFollower(Constants.Actors.KelvinTypeId);
 
     var kelvins = npcs
@@ -980,7 +994,7 @@ try
     }
 
     var exportedInventory = inventory.ExportText();
-    inventory.RemoveAllEquipped();
+    inventory.RemoveAll();
     Check(
         inventory.Inventory.All(item => item.IsEquipped) && !inventory.CanRemoveAll(),
         "Remove All Keeps The Item In Hand"
@@ -1099,7 +1113,7 @@ try
         .First(entry => entry["Name"]?.ToString() == "Sickness")
         .Remove();
     playerWrapper.MarkAsModified(Constants.JsonKeys.PlayerState);
-    Check(main.SaveChanges(), "Save Without Sickness Writes");
+    Check(SaveAndReload(), "Save Without Sickness Writes");
     EditAndCheck(
         "Missing Stat",
         "Player",
@@ -1108,7 +1122,7 @@ try
     );
 
     player.PlayerState.Fullness = 44;
-    Check(main.SaveChanges(new() { ["Player"] = [new Change("Fullness")] }), "Listed Change Saves");
+    Check(SaveAndReload(new() { ["Player"] = [new Change("Fullness")] }), "Listed Change Saves");
     var newest = BackupManager.List(savegamePath)[0];
     Check(
         BackupManager.ChangesOf(newest.Path).GetValueOrDefault("Player") is [{ Name: "Fullness" }],
@@ -1167,6 +1181,25 @@ try
     }
 
     Check(BackupManager.List(savegamePath).Count == backupCount, "Failed Backup Leaves No Folder");
+
+    var nameFile = new FileInfo(Directory.GetFiles(savegamePath, "*.name")[0]);
+    nameFile.IsReadOnly = true;
+    using (File.Open(archivePath, FileMode.Open, FileAccess.Read, FileShare.None))
+    {
+        Check(
+            Throws(() => BackupManager.Create(savegamePath))
+                && BackupManager.List(savegamePath).Count == backupCount
+                && BackupManager.Count(savegamePath) == backupCount,
+            "Half Backup That Cannot Be Deleted Is Never Listed"
+        );
+    }
+
+    foreach (
+        var file in new DirectoryInfo(sandbox).GetFiles(nameFile.Name, SearchOption.AllDirectories)
+    )
+    {
+        file.IsReadOnly = false;
+    }
 
     File.WriteAllText(archivePath, "Not A Zip");
     var damagedOpened = true;
@@ -1429,7 +1462,7 @@ try
     );
     player.PlayerState.Fullness = 21;
     Check(
-        main.SaveChanges()
+        SaveAndReload()
             && Math.Abs(player.PlayerState.Fullness - 21) < 0.01
             && SettingOf(gameState.Settings, Constants.GameStateKeys.GameDays).IntValue
                 == mixedDays + 1,
@@ -1499,7 +1532,7 @@ try
     SetDenied(unreadableBackup, true);
     player.PlayerState.Fullness = 44;
     Check(
-        NoThrow(() => main.SaveChanges()) && Math.Abs(player.PlayerState.Fullness - 44) < 0.01,
+        NoThrow(() => SaveAndReload()) && Math.Abs(player.PlayerState.Fullness - 44) < 0.01,
         "Unreadable Old Backup Never Blocks A Save"
     );
     Check(
@@ -1806,6 +1839,247 @@ try
     );
     main.RevertPage("Game");
 
+    var unknownSave = FreshSample(sandbox, "Unknown");
+    var unknownStore = new SavegameStore(unknownSave);
+    var unknownWrapper = unknownStore.LoadJsonRaw(
+        SavegameStore.FileType.ScrewStructureInstancesSaveData
+    )!;
+    const int weaponRack = 19;
+    unknownWrapper.GetJsonBasedToken(Constants.JsonKeys.ScrewStructureInstances)![
+        "_structures"
+    ]!.First(structure => structure["Id"]!.Value<int>() == weaponRack)["Storages"]![0]![
+        "ItemBlocks"
+    ] = new JArray(new JObject { ["ItemId"] = 99999, ["TotalCount"] = 1 });
+    unknownWrapper.MarkAsModified(Constants.JsonKeys.ScrewStructureInstances);
+    unknownStore.SaveAllModified();
+    main.SelectSavegame(SavegameManager.Load(unknownSave));
+    var rackItemId = 0;
+    EditAndCheck(
+        "Storage Beside An Unknown Item",
+        "Storage",
+        () =>
+        {
+            var slot = RackSlot(1);
+            slot.SelectedItem = slot.SupportedItems.First(item =>
+                item.Item.Id != slot.SelectedItem?.Item.Id
+            );
+            rackItemId = slot.SelectedItem.Item.Id;
+        },
+        () =>
+            RackSlot(0) is { Count: 1, SelectedItem.Item.Id: 99999 }
+            && RackSlot(1).SelectedItem?.Item.Id == rackItemId
+    );
+
+    StoredItem RackSlot(int slot)
+    {
+        return storage
+            .StorageCollections.First(collection => collection.StorageTypeId == weaponRack)
+            .Storages[0]
+            .Slots[slot]
+            .StoredItems[0];
+    }
+
+    (
+        SavegameStore.FileType FileType,
+        string JsonKey,
+        string Name,
+        Func<int, bool> Covers
+    )[] rowLists =
+    [
+        (
+            SavegameStore.FileType.GardenPlotManagerSaveData,
+            Constants.JsonKeys.GardenPlotManager,
+            "_gardenPlotsData",
+            typeId => typeId is 23 or 40
+        ),
+        (
+            SavegameStore.FileType.ScrewTrapsSaveData,
+            Constants.JsonKeys.ScrewTraps,
+            "_tarpStructureData",
+            typeId => typeId is 42 or 45 or 63 or 92
+        ),
+        (
+            SavegameStore.FileType.RainCatcherManagerSaveData,
+            Constants.JsonKeys.RainCatcherManager,
+            "_rainCatchersData",
+            typeId => typeId == 56
+        ),
+        (
+            SavegameStore.FileType.RaftManagerSaveData,
+            Constants.JsonKeys.RaftManager,
+            "_raftSaveData",
+            typeId => typeId is 117 or 119
+        ),
+        (
+            SavegameStore.FileType.ScrewStructureLinkerManagerSaveData,
+            Constants.JsonKeys.ScrewStructureLinkerManager,
+            "_builtLinkersData",
+            typeId => typeId is not (55 or 58 or 59)
+        ),
+    ];
+    var testSave = Path.Combine(
+        SourceDirectory(),
+        "Test",
+        SampleSteamId,
+        "SinglePlayer",
+        "1019037398"
+    );
+    Check(
+        RowsOf(testSave).Keys.DistinctBy(key => key.List).Count() == rowLists.Length,
+        "Rows Fit The Structures Of The Test Save"
+    );
+    foreach (
+        var mode in new[]
+        {
+            ScrewStructureModificationMode.Remove,
+            ScrewStructureModificationMode.Unfinish,
+            ScrewStructureModificationMode.AlmostFinish,
+        }
+    )
+    {
+        var rowSave = FreshSample(sandbox, $"Rows{mode}");
+        EditRows(rowSave, rows =>
+        {
+            foreach (var (index, row) in rows.OfType<JObject>().Index())
+            {
+                row["Mark"] = index;
+            }
+        });
+        main.SelectSavegame(SavegameManager.Load(rowSave));
+        structures
+            .Structures.First(wrapper =>
+                wrapper.ModificationModes.Contains(ScrewStructureModificationMode.Finish)
+            )
+            .ModificationMode = ScrewStructureModificationMode.Finish;
+        SaveAndReload();
+
+        var rowsBefore = RowsOf(rowSave);
+        var planters = rowsBefore
+            .Values.SelectMany(row => row.Supports)
+            .Where(saveId => rowsBefore.ContainsKey(("_gardenPlotsData", saveId)))
+            .ToList();
+        int[] leaving =
+        [
+            planters[0],
+            planters[^1],
+            MiddleOf(rowsBefore, "_tarpStructureData"),
+            MiddleOf(rowsBefore, "_rainCatchersData"),
+        ];
+        foreach (
+            var wrapper in structures.Structures.Where(wrapper =>
+                wrapper.Origin == ScrewStructureOrigin.Finished
+                && leaving.Contains(wrapper.Token["SaveId"]?.Value<int>() ?? 0)
+            )
+        )
+        {
+            if (mode == ScrewStructureModificationMode.AlmostFinish)
+            {
+                wrapper.Update(
+                    gameData.ScrewStructures.First(structure =>
+                        structure.CanFinish && structure.Id != wrapper.ScrewStructure!.Id
+                    )
+                );
+            }
+            else
+            {
+                wrapper.ModificationMode = mode;
+            }
+        }
+
+        var rowsSaved = SaveAndReload();
+        var rowsAfter = RowsOf(rowSave);
+        Check(
+            rowsSaved
+                && rowsAfter.Count == rowsBefore.Keys.Count(key => !leaving.Contains(key.SaveId))
+                && rowsAfter.All(pair =>
+                {
+                    var (row, supports) = rowsBefore[pair.Key];
+                    var kept = supports.Except(leaving).ToList();
+                    return pair.Value.Row
+                            == (kept.Count < supports.Count && kept.Count == 0 ? "null" : row)
+                        && pair.Value.Supports.SequenceEqual(kept);
+                }),
+            $"{mode} Leaves Every Other Structure Its Row And Links"
+        );
+        var rowFiles = HashFiles(rowSave);
+        Check(
+            !main.SaveChanges() && SameHashes(rowFiles, HashFiles(rowSave)),
+            $"{mode} Leaves Nothing To Write"
+        );
+    }
+
+    var oddSave = FreshSample(sandbox, "OddRows");
+    EditRows(oddSave, rows => rows.Add(new JObject()));
+    var oddRows = EntryHash(oddSave, "RainCatcherManagerSaveData.json");
+    main.SelectSavegame(SavegameManager.Load(oddSave));
+    structures
+        .Structures.First(wrapper => wrapper.Token["Id"]!.Value<int>() == 56)
+        .ModificationMode = ScrewStructureModificationMode.Remove;
+    Check(
+        SaveAndReload() && EntryHash(oddSave, "RainCatcherManagerSaveData.json") == oddRows,
+        "Rows That Do Not Fit The Structures Stay"
+    );
+
+    void EditRows(string savegame, Action<JArray> edit)
+    {
+        var rowStore = new SavegameStore(savegame);
+        foreach (var (fileType, jsonKey, name, _) in rowLists[..3])
+        {
+            var wrapper = rowStore.LoadJsonRaw(fileType)!;
+            edit((JArray)wrapper.GetJsonBasedToken(jsonKey)![name]!);
+            wrapper.MarkAsModified(jsonKey);
+        }
+
+        rowStore.SaveAllModified();
+    }
+
+    Dictionary<(string List, int SaveId), (string Row, List<int> Supports)> RowsOf(string savegame)
+    {
+        var rowStore = new SavegameStore(savegame);
+        var placed = rowStore
+            .LoadJsonRaw(SavegameStore.FileType.ScrewStructureInstancesSaveData)!
+            .GetJsonBasedToken(Constants.JsonKeys.ScrewStructureInstances)![
+            "_structures"
+        ]!.ToList();
+        var savedCount = placed.FindLastIndex(structure => structure["SaveId"] != null) + 1;
+        var result = new Dictionary<(string List, int SaveId), (string Row, List<int> Supports)>();
+        foreach (var (fileType, jsonKey, name, covers) in rowLists)
+        {
+            var saveIds = placed
+                .Take(savedCount)
+                .Where(structure => covers(structure["Id"]!.Value<int>()))
+                .Select(structure => structure["SaveId"]?.Value<int>() ?? 0)
+                .ToList();
+            var rows = rowStore.LoadJsonRaw(fileType)!.GetJsonBasedToken(jsonKey)![name]!.ToList();
+            if (rows.Count != saveIds.Count)
+            {
+                continue;
+            }
+
+            foreach (var (index, row) in rows.Index())
+            {
+                var supports = ((row as JObject)?["_supportingStructureIds"] ?? new JArray())
+                    .Select(support => saveIds[support.Value<int>()])
+                    .ToList();
+                result.Add(
+                    (name, saveIds[index]),
+                    (supports.Count == 0 ? row.ToString(Formatting.None) : "", supports)
+                );
+            }
+        }
+
+        return result;
+    }
+
+    static int MiddleOf(
+        Dictionary<(string List, int SaveId), (string Row, List<int> Supports)> rows,
+        string list
+    )
+    {
+        var saveIds = rows.Keys.Where(key => key.List == list).Select(key => key.SaveId).ToList();
+        return saveIds[saveIds.Count / 2];
+    }
+
     UserSettings.Current.SavegamePath = Path.GetPathRoot(Path.GetTempPath())!;
     var ignoredOutside = IsInside(SavegameManager.GetSavePath(), sandbox);
     UserSettings.Current.SavegamePath = "";
@@ -1868,6 +2142,7 @@ try
 
     var resources = Path.Combine(SourceDirectory(), "..", "SoTF.Editor.Data", "Resources");
     var englishTexts = ResxTexts(Path.Combine(resources, "SharedResource.resx"));
+    Check(!englishTexts.Values.Any(text => text.Contains('\\')), "English Holds No Backslash");
     foreach (
         var (culture, name) in AppText.Languages.Where(language =>
             language.Culture != AppText.DefaultCulture
@@ -1880,6 +2155,7 @@ try
                 && englishTexts.All(pair =>
                     texts.TryGetValue(pair.Key, out var text)
                     && text.Trim().Length > 0
+                    && !text.Contains('\\')
                     && Placeholders(text) == Placeholders(pair.Value)
                 ),
             $"{name} Holds Every Text"
@@ -1893,10 +2169,21 @@ try
             ?.GetJsonBasedToken(Constants.JsonKeys.PlayerInventory);
     }
 
+    bool SaveAndReload(Dictionary<string, List<Change>>? changes = null)
+    {
+        var saved = main.SaveChanges(changes);
+        if (saved)
+        {
+            main.ReloadSavegame();
+        }
+
+        return saved;
+    }
+
     void ToolCheck(string tool, Func<string> run)
     {
         run();
-        main.SaveChanges();
+        SaveAndReload();
         Check(
             main.SelectedSavegame != null && !main.SaveChanges(),
             $"{tool} Leaves Nothing Unsaved"
@@ -1907,7 +2194,7 @@ try
     {
         edit();
         Check(main.HasChanges(route), $"{page} Edit Shows As Changed");
-        Check(main.SaveChanges(), $"{page} Edit Saves");
+        Check(SaveAndReload(), $"{page} Edit Saves");
         Check(!main.HasChanges(route), $"{page} Shows No Changes After Saving");
         Check(readBack(), $"{page} Edit Reads Back After Reload");
         Check(!main.SaveChanges(), $"{page} Leaves Nothing Unsaved");

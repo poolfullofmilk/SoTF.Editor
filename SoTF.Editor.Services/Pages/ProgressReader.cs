@@ -6,20 +6,21 @@ using SoTF.Editor.Data.Resources;
 using SoTF.Editor.Data.ViewModels.Progress;
 using SoTF.Editor.Services.Map;
 using SoTF.Editor.Services.Savegames;
+using SoTF.Editor.Services.Tools;
 
 namespace SoTF.Editor.Services.Pages;
 
 public static class ProgressReader
 {
-    private static readonly (string Flag, string Place)[] s_bunkers =
+    private static readonly (string Flag, string Name, string? Place)[] s_bunkers =
     [
-        ("Bunker A", "Maintenance A"),
-        ("Bunker B", "Maintenance B"),
-        ("Bunker C", "Maintenance C"),
-        ("Bunker Entertainment", "Cave leading to Entertainment Bunker"),
-        ("Bunker Food", "Food and Dining Bunker"),
-        ("Bunker Luxury", "Luxury Bunker"),
-        ("Bunker Residential", "Residential Bunker"),
+        ("Bunker A", "Maintenance A", null),
+        ("Bunker B", "Maintenance B", null),
+        ("Bunker C", "Maintenance C", null),
+        ("Bunker Entertainment", "Entertainment Bunker", "Cave leading to Entertainment Bunker"),
+        ("Bunker Food", "Food and Dining Bunker", null),
+        ("Bunker Luxury", "Luxury Bunker", null),
+        ("Bunker Residential", "Residential Bunker", null),
     ];
 
     private static readonly (string Flag, string Name)[] s_videos =
@@ -44,7 +45,7 @@ public static class ProgressReader
         bool IsSet(string name)
         {
             return entries.TryGetValue(name, out var entry)
-                && entry["BoolValue"]?.Value<bool>() == true;
+                && entry[Constants.SettingValueKeys.BoolValue]?.Value<bool>() == true;
         }
 
         IReadOnlyList<Tally> ItemCounts(string prefix)
@@ -60,7 +61,9 @@ public static class ProgressReader
                             out var itemId
                         )
                         && gameData.Items.GetItem(itemId) is { } item
-                        && pair.Value["IntValue"]?.Value<int>() is > 0 and var count
+                        && pair.Value[Constants.SettingValueKeys.IntValue]?.Value<int>()
+                            is > 0
+                                and var count
                             ? new Tally(item.Name, count, item.ImageUrl)
                             : null
                     )
@@ -76,12 +79,12 @@ public static class ProgressReader
         return new PlayerProgress(
             [
                 new(
-                    "Bunkers",
+                    "PoiGroupBunkers",
                     [
                         .. s_bunkers.Select(bunker => new Collectible(
-                            bunker.Flag,
+                            bunker.Name,
                             IsSet("PointOfInterestFound_" + bunker.Flag),
-                            Position: poiLoader.PlacePosition(bunker.Place)
+                            Position: poiLoader.PlacePosition(bunker.Place ?? bunker.Name)
                         )),
                     ]
                 ),
@@ -132,7 +135,7 @@ public static class ProgressReader
                 : vailWorldSim["PlayerStats"]?["CutTrees"]?.Value<int>() ?? 0,
             vailWorldSim is null ? null : KillsOf(vailWorldSim, gameData),
             ItemCounts("crafted."),
-            ItemCounts("consumed.")
+            ItemCounts(ModifyConsumedItemsViewModel.Prefix)
         );
     }
 

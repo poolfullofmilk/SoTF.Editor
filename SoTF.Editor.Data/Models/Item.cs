@@ -1,6 +1,5 @@
 using SoTF.Editor.Data.Helpers;
 using SoTF.Editor.Data.Models.SaveData.Storage.Module;
-using SoTF.Editor.Data.Models.Storage;
 using SoTF.Editor.Data.Resources;
 
 namespace SoTF.Editor.Data.Models;
@@ -8,14 +7,14 @@ namespace SoTF.Editor.Data.Models;
 public sealed record Item
 {
     public int Id { get; init; }
-    public string Name => GameNames.Get(TextKeys.Item(Id));
+    public string Name => GameNames.Get(TextKeys.Item(Id), "UnknownItem", Id);
     public string Type { get; init; } = "";
     public FoodSpoilModuleDefinition? FoodSpoilModuleDefinition { get; init; }
     public SourceActorModuleDefinition? SourceActorModuleDefinition { get; init; }
     public bool IsInventoryItem { get; init; } = true;
-    public bool IsEquippableArmor { get; init; } = false;
-    public bool IsWearableCloth { get; init; } = false;
-    public bool IsPlatable { get; init; } = false;
+    public bool IsEquippableArmor { get; init; }
+    public bool IsWearableCloth { get; init; }
+    public bool IsPlatable { get; init; }
     public DefaultMinMax? Durability { get; init; }
     public StorageMax? StorageMax { get; init; }
     public HashSet<int>? ModHashes { get; init; }
@@ -27,10 +26,7 @@ public sealed record Item
         get { return field ??= Formatter.Normalize(Name).ToLowerInvariant(); }
     }
 
-    private string NormalizedLowercaseType
-    {
-        get { return field ??= Formatter.Normalize(Type).ToLowerInvariant(); }
-    }
+    public string TypeRendered => Type.Length == 0 ? "" : AppText.Get(TextKeys.ItemType(Type));
 
     public bool Equals(Item? other)
     {
@@ -45,7 +41,9 @@ public sealed record Item
     public bool Matches(string normalizedLowercaseFullText)
     {
         return NormalizedLowercaseName.Contains(normalizedLowercaseFullText)
-            || NormalizedLowercaseType.Contains(normalizedLowercaseFullText);
+            || Formatter
+                .Normalize(TypeRendered)
+                .Contains(normalizedLowercaseFullText, StringComparison.OrdinalIgnoreCase);
     }
 }
 

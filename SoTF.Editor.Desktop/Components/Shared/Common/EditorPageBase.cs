@@ -13,8 +13,6 @@ public abstract class EditorPageBase : ComponentBase, IHandleEvent, IDisposable
     [Inject]
     public required IDialogService DialogService { get; set; }
 
-    protected bool HasSavegame => MainViewModel.SelectedSavegame != null;
-
     protected virtual bool EditsSavegame => true;
 
     protected override void OnInitialized()
@@ -22,9 +20,9 @@ public abstract class EditorPageBase : ComponentBase, IHandleEvent, IDisposable
         MainViewModel.Changed += OnChanged;
     }
 
-    protected Task<bool> ConfirmAsync(string labelKey, string textKey)
+    protected Task<bool> ConfirmAsync(string labelKey, string textKey, bool removes = false)
     {
-        return DialogService.ConfirmAsync(AppText.Get(labelKey), AppText.Get(textKey));
+        return DialogService.ConfirmAsync(AppText.Get(labelKey), AppText.Get(textKey), removes);
     }
 
     async Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem callback, object? argument)

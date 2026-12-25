@@ -117,7 +117,7 @@ public static class FileTransaction
         {
             s_logger.Error(
                 failures[0],
-                $"Failed To Undo A Partial Write: {string.Join("; ", kept)}"
+                $"Failed To Undo A Partial Write Kept={string.Join("; ", kept)}"
             );
             throw new IOException(
                 $"Failed To Undo A Partial Write, Recover By Hand: {string.Join("; ", kept)}",
@@ -137,7 +137,7 @@ public static class FileTransaction
             catch (Exception exception)
                 when (exception is IOException or UnauthorizedAccessException)
             {
-                s_logger.Warn(exception, $"Failed To Remove {Path.GetFileName(path)}");
+                s_logger.Warn(exception, $"Failed To Remove File={Path.GetFileName(path)}");
             }
         }
     }

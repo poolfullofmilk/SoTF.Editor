@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Linq;
 using NLog;
 using SoTF.Editor.Data.Enums;
 using SoTF.Editor.Data.Helpers;
@@ -116,7 +116,10 @@ public sealed class FollowerPageViewModel
 
     private bool InfluencesChanged(FollowerState follower)
     {
-        return _loaded.IsChanged($"{ScopeOf(follower)}.Influences", InfluencesOf(follower));
+        return _loaded.IsChanged(
+            $"{ScopeOf(follower)}.Influences",
+            Influence.TextOf(follower.Influences)
+        );
     }
 
     private void Remember(FollowerState follower)
@@ -127,7 +130,7 @@ public sealed class FollowerPageViewModel
             _loaded.Remember($"{ScopeOf(follower)}.Item.{item.ItemId}", item.Selected);
         }
 
-        _loaded.Remember($"{ScopeOf(follower)}.Influences", InfluencesOf(follower));
+        _loaded.Remember($"{ScopeOf(follower)}.Influences", Influence.TextOf(follower.Influences));
         foreach (var influence in follower.Influences)
         {
             _loaded.RememberProperties(ScopeOf(follower, influence), influence);
@@ -142,22 +145,6 @@ public sealed class FollowerPageViewModel
     private static string ScopeOf(FollowerState follower, Influence influence)
     {
         return $"{ScopeOf(follower)}.Influence.{influence.TypeId}";
-    }
-
-    private static string InfluencesOf(FollowerState follower)
-    {
-        return string.Join(
-            "|",
-            follower
-                .Influences.OrderBy(influence => influence.TypeId)
-                .Select(influence =>
-                    LoadedValues.Format(
-                        FormattableString.Invariant(
-                            $"{influence.TypeId} {influence.Anger} {influence.Fear} {influence.Sentiment}"
-                        )
-                    )
-                )
-        );
     }
 
     public void Select(FollowerState follower)
@@ -262,9 +249,9 @@ public sealed class FollowerPageViewModel
         foreach (var actor in vailWorldSim["Actors"] ?? Enumerable.Empty<JToken>())
         {
             if (
-                actor["TypeId"]?.Value<int>()
-                    is not ((KelvinTypeId or VirginiaTypeId) and var typeId)
-                || actor["UniqueId"]?.Value<int>() is not { } uniqueId
+                actor["TypeId"]?.Value<int>() is not { } typeId
+                || !ActorType.IsFollower(typeId)
+                || JsonModifier.UniqueIdOf(actor) is not { } uniqueId
                 || !found.Add(uniqueId)
             )
             {
@@ -310,7 +297,7 @@ public sealed class FollowerPageViewModel
                     )
                     {
                         s_logger.Warn(
-                            $"Found Unknown Item {itemId} In Follower {typeId} Inventory"
+                            $"Found Unknown Follower Item ItemId={itemId}, TypeId={typeId}"
                         );
                         var item = new Item { Id = itemId };
                         followerModel.Inventory.Add(new EquippableItem(item) { Selected = true });
@@ -332,7 +319,7 @@ public sealed class FollowerPageViewModel
         )
         {
             if (
-                influenceMemory["UniqueId"]?.Value<int>() is { } uniqueId
+                JsonModifier.UniqueIdOf(influenceMemory) is { } uniqueId
                 && StateOfActor(uniqueId) is { } followerState
             )
             {
@@ -346,16 +333,14 @@ public sealed class FollowerPageViewModel
         }
     }
 
-    public bool Update(Savegame? savegame)
+    public void Update(Savegame savegame)
     {
         if (
-            savegame?.SavegameStore.LoadJsonRaw(SavegameStore.FileType.SaveData)
-            is not { } saveDataWrapper
+            savegame.SavegameStore.LoadJsonRaw(SavegameStore.FileType.SaveData) is
+            { } saveDataWrapper
         )
         {
-            return false;
+            new FollowerModifier(saveDataWrapper).Update(_followers);
         }
-
-        return new FollowerModifier(saveDataWrapper).Update(_followers);
     }
 }

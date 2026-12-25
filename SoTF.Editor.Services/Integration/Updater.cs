@@ -10,9 +10,8 @@ namespace SoTF.Editor.Services.Integration;
 
 public static class Updater
 {
-    private const string ExecutablePrefix = "SoTF.Editor_v";
-    private const string AssetUrlFormat =
-        AppInfo.RepositoryUrl + "/releases/download/{0}/SoTF.Editor_{0}.exe";
+    private const string ExecutableName = "SoTF.Editor_";
+    private const string ExecutablePrefix = ExecutableName + "v";
     private const string AfterUpdateArgument = "--after-update";
 
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
@@ -95,6 +94,8 @@ public static class Updater
         return JObject.Parse(await response.Content.ReadAsStringAsync());
     }
 
+    private static string ExecutableOf(string tag) => $"{ExecutableName}{tag}.exe";
+
     public static bool CanInstall =>
         AppInfo.SandboxRoot == null
         && Path.GetFileName(Environment.ProcessPath)
@@ -116,7 +117,7 @@ public static class Updater
         var started = Stopwatch.StartNew();
         var targetPath = Path.Combine(
             Path.GetDirectoryName(Environment.ProcessPath)!,
-            $"SoTF.Editor_{release.Tag}.exe"
+            ExecutableOf(release.Tag)
         );
         var partialPath = $"{targetPath}.{Guid.NewGuid():N}.download";
         var expectedDigest = await ExpectedDigestAsync(release.Tag);
@@ -125,7 +126,7 @@ public static class Updater
         try
         {
             using var response = await s_downloadClient.GetAsync(
-                string.Format(AssetUrlFormat, release.Tag),
+                $"{AppInfo.RepositoryUrl}/releases/download/{release.Tag}/{ExecutableOf(release.Tag)}",
                 HttpCompletionOption.ResponseHeadersRead,
                 stall.Token
             );
@@ -166,7 +167,7 @@ public static class Updater
 
             File.Move(partialPath, targetPath, overwrite: true);
             s_logger.Info(
-                $"Downloaded Update {release.Tag} In {started.Elapsed.TotalSeconds:0.0} s To {targetPath}"
+                $"Downloaded Update Tag={release.Tag}, Seconds={started.Elapsed.TotalSeconds:0.0}, Path={targetPath}"
             );
             return targetPath;
         }
@@ -183,7 +184,7 @@ public static class Updater
         try
         {
             digest = (await GetJsonAsync(AppInfo.ReleaseApiUrl + tag))["assets"]
-                ?.FirstOrDefault(asset => asset["name"]?.ToString() == $"SoTF.Editor_{tag}.exe")
+                ?.FirstOrDefault(asset => asset["name"]?.ToString() == ExecutableOf(tag))
                 ?["digest"]?.ToString();
         }
         catch (JsonReaderException exception)
@@ -199,7 +200,7 @@ public static class Updater
 
     public static void Launch(string executablePath)
     {
-        s_logger.Info($"Started Update {executablePath}");
+        s_logger.Info($"Started Update Path={executablePath}");
         Process.Start(
             new ProcessStartInfo(executablePath, $"{AfterUpdateArgument} {Environment.ProcessId}")
             {
@@ -226,7 +227,7 @@ public static class Updater
             using var previous = Process.GetProcessById(processId);
             if (!previous.WaitForExit(s_previousExitWait))
             {
-                s_logger.Warn($"Found Previous Version {processId} Still Running");
+                s_logger.Warn($"Found Previous Version Still Running Process={processId}");
                 return;
             }
         }

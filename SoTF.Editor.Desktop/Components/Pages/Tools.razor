@@ -14,57 +14,57 @@
         @foreach (var section in s_sections)
         {
             <Header Title="@AppText.Get(section.TitleKey)">
-                <MudGrid>
+                <MudGrid Spacing="3">
 
                     @foreach (var tool in section.Tools)
                     {
                         <MudItem xs="12"
                                  sm="6"
                                  lg="4">
-                                <MudPaper Elevation="4"
-                                          Class="@CardClass(tool)"
-                                          role="button"
-                                          tabindex="@(IsAvailable(tool) ? 0 : -1)"
-                                          aria-disabled="@(IsAvailable(tool) ? "false" : "true")"
-                                          data-keyclick
-                                          @onclick="() => RunAsync(tool)">
-                                    <MudStack Spacing="1"
-                                              Class="mud-height-full">
-                                        <MudStack Row
-                                                  AlignItems="AlignItems.Center"
-                                                  Spacing="3">
-                                            <MudIcon Icon="@tool.Icon"
-                                                     Color="Color.Info" />
-                                            <MudText Typo="Typo.subtitle1"
-                                                     Class="text-tight flex-grow-1"
-                                                     Style="font-weight:700;min-width:0">
-                                                @AppText.Get(tool.TitleKey)
-                                            </MudText>
-                                            @if (ChipKey(tool) is { } chipKey)
-                                            {
-                                                <MudChip T="string"
-                                                         Variant="Variant.Text"
-                                                         Size="Size.Small"
-                                                         Color="@ChipColor(tool)"
-                                                         Class="ma-0 flex-shrink-0">
-                                                    @AppText.Get(chipKey)
-                                                </MudChip>
-                                            }
-                                        </MudStack>
-                                        <MudText Typo="Typo.body2"
-                                                 Class="mud-text-secondary text-relaxed pl-9">
-                                            @AppText.Get(tool.TextKey)
+                            <MudPaper Elevation="4"
+                                      Class="@CardClass(tool)"
+                                      role="button"
+                                      tabindex="@(IsAvailable(tool) ? 0 : -1)"
+                                      aria-disabled="@(IsAvailable(tool) ? "false" : "true")"
+                                      data-keyclick
+                                      @onclick="() => RunAsync(tool)">
+                                <MudStack Spacing="1"
+                                          Class="mud-height-full">
+                                    <MudStack Row
+                                              AlignItems="AlignItems.Center"
+                                              Spacing="3">
+                                        <MudIcon Icon="@tool.Icon"
+                                                 Color="Color.Info" />
+                                        <MudText Typo="Typo.subtitle1"
+                                                 Class="text-tight flex-grow-1"
+                                                 Style="font-weight:700;min-width:0">
+                                            @AppText.Get(tool.TitleKey)
                                         </MudText>
-                                        @if (ValueOf(tool) is { } value)
+                                        @if (ChipKey(tool) is { } chipKey)
                                         {
-                                            <MudText Typo="Typo.body2"
-                                                     Color="Color.Info"
-                                                     Class="mt-auto pt-1 pl-9">
-                                                @value
-                                            </MudText>
+                                            <MudChip T="string"
+                                                     Variant="Variant.Text"
+                                                     Size="Size.Small"
+                                                     Color="@ChipColor(tool)"
+                                                     Class="ma-0 flex-shrink-0">
+                                                @AppText.Get(chipKey)
+                                            </MudChip>
                                         }
                                     </MudStack>
-                                </MudPaper>
+                                    <MudText Typo="Typo.body2"
+                                             Class="mud-text-secondary text-relaxed pl-9">
+                                        @AppText.Get(tool.TextKey)
+                                    </MudText>
+                                    @if (ValueOf(tool) is { } value)
+                                    {
+                                        <MudText Typo="Typo.body2"
+                                                 Color="Color.Info"
+                                                 Class="mt-auto pt-1 pl-9">
+                                            @value
+                                        </MudText>
+                                    }
+                                </MudStack>
+                            </MudPaper>
                         </MudItem>
                     }
 

@@ -9,7 +9,7 @@ using SoTF.Editor.Services.Savegames;
 
 namespace SoTF.Editor.Desktop.Components.Pages;
 
-public partial class Progress : EditorPageBase
+public sealed partial class Progress : EditorPageBase
 {
     [Inject]
     public required GameData GameData { get; set; }
@@ -63,7 +63,7 @@ public partial class Progress : EditorPageBase
     {
         return group.TitleKey switch
         {
-            "Bunkers" => Icons.Material.Rounded.Warehouse,
+            "PoiGroupBunkers" => Icons.Material.Rounded.Warehouse,
             "ActionCameraVideos" => Icons.Material.Rounded.Videocam,
             "MissingSoldiers" => Icons.Material.Rounded.PersonSearch,
             _ => Icons.Material.Rounded.MenuBook,

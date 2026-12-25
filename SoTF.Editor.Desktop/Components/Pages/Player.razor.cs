@@ -9,7 +9,7 @@ using SoTF.Editor.Services.Pages;
 
 namespace SoTF.Editor.Desktop.Components.Pages;
 
-public partial class Player : EditorPageBase
+public sealed partial class Player : EditorPageBase
 {
     private const float DefaultMaxHealthCeiling = 300;
 
@@ -80,7 +80,7 @@ public partial class Player : EditorPageBase
 
     private async Task DeleteArmourAsync(ArmourData armour)
     {
-        if (await ConfirmAsync("DeleteArmour", "DeleteArmourText"))
+        if (await ConfirmAsync("DeleteArmour", "DeleteArmourText", true))
         {
             ArmorPage.RemoveArmour(armour);
         }
@@ -88,14 +88,14 @@ public partial class Player : EditorPageBase
 
     private async Task DeleteFromInventoryAsync(InventoryItem item)
     {
-        if (await ConfirmAsync("DeleteArmour", "DeleteArmourText"))
+        if (await ConfirmAsync("DeleteArmour", "DeleteArmourText", true))
         {
             ArmorPage.DeleteFromInventory(item);
         }
     }
 
-    private static bool IsInSave(FollowerState follower)
+    private static bool CanMoveTo(FollowerState follower)
     {
-        return follower.UniqueId != null;
+        return follower.UniqueId != null && follower.Pos.Area.TakesPlayer;
     }
 }

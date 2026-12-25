@@ -7,7 +7,7 @@ using SoTF.Editor.Services.Tools;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class UnlocksDialog
+public sealed partial class UnlocksDialog
 {
     private static readonly Logger s_logger = LogManager.GetCurrentClassLogger();
 
@@ -19,6 +19,8 @@ public partial class UnlocksDialog
 
     [Inject]
     public required MainViewModel MainViewModel { get; set; }
+
+    private readonly bool _gameRunning = SavegameManager.IsGameRunning();
 
     private UnlocksViewModel? _viewModel;
 
@@ -58,7 +60,6 @@ public partial class UnlocksDialog
         {
             s_logger.Error(exception, "Failed To Read Player Profile");
             _unreadable = true;
-            Snackbar.Add(AppText.Get("UnableToReadFile"), Severity.Error);
         }
     }
 
@@ -68,12 +69,12 @@ public partial class UnlocksDialog
         {
             _viewModel?.Save();
             Snackbar.Add(AppText.Get("Saved"), Severity.Success);
-            MudDialog.Close(DialogResult.Ok(true));
+            MudDialog.Close();
         }
         catch (Exception exception) when (IsProfileFailure(exception))
         {
             s_logger.Error(exception, "Failed To Save Player Profile");
-            Snackbar.Add(AppText.Format("UnableToSave", exception.Message), Severity.Error);
+            Snackbar.Add(AppText.Get("UnableToSave"), Severity.Error);
         }
     }
 }

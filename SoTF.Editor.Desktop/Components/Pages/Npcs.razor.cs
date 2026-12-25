@@ -8,7 +8,7 @@ using SoTF.Editor.Services.Pages;
 
 namespace SoTF.Editor.Desktop.Components.Pages;
 
-public partial class Npcs : EditorPageBase
+public sealed partial class Npcs : EditorPageBase
 {
     [Inject]
     public required NpcsPageViewModel NpcsPage { get; set; }

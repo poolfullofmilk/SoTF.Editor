@@ -65,20 +65,19 @@ public sealed class ItemPlaterViewModel
             || ConstructionCategories.Count > 0;
     }
 
-    public PlatingResult AddPlating(Savegame savegame)
+    public int AddPlating(Savegame savegame)
     {
         return Apply(savegame, true);
     }
 
-    public PlatingResult RemovePlating(Savegame savegame)
+    public int RemovePlating(Savegame savegame)
     {
         return Apply(savegame, false);
     }
 
-    private PlatingResult Apply(Savegame savegame, bool plate)
+    private int Apply(Savegame savegame, bool plate)
     {
         var changedCount = 0;
-        var wrappersToSave = new Dictionary<SavegameStore.FileType, SaveDataWrapper>();
 
         void Change(
             bool selected,
@@ -103,7 +102,6 @@ public sealed class ItemPlaterViewModel
             }
 
             saveDataWrapper.MarkAsModified(jsonKey);
-            wrappersToSave.TryAdd(fileType, saveDataWrapper);
             changedCount += count;
         }
 
@@ -144,10 +142,7 @@ public sealed class ItemPlaterViewModel
             constructions => ChangeConstructions(constructions, plate)
         );
 
-        return new PlatingResult(
-            AppText.Format(plate ? "PlatingAdded" : "PlatingRemoved", changedCount),
-            wrappersToSave
-        );
+        return changedCount;
     }
 
     private int ChangeItems(JToken? items, bool isEquipped, bool plate)
@@ -353,8 +348,3 @@ public sealed class ItemPlaterViewModel
         ];
     }
 }
-
-public sealed record PlatingResult(
-    string Message,
-    Dictionary<SavegameStore.FileType, SaveDataWrapper> WrappersToSave
-);

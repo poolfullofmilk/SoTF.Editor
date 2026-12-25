@@ -7,7 +7,7 @@ using SoTF.Editor.Services.Tools;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class GuestRolesDialog
+public sealed partial class GuestRolesDialog
 {
     [CascadingParameter]
     public required IMudDialogInstance MudDialog { get; set; }
@@ -51,6 +51,6 @@ public partial class GuestRolesDialog
             WorldTools.SetGuestRoles(MainViewModel.SelectedSavegame, _roles),
             Severity.Info
         );
-        MudDialog.Close(DialogResult.Ok(true));
+        MudDialog.Close();
     }
 }

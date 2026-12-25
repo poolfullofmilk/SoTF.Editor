@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using SoTF.Editor.Data.Models.Map;
 using SoTF.Editor.Data.Models.SaveData.Actor;
 using SoTF.Editor.Data.Resources;
 
@@ -17,7 +18,7 @@ public sealed class Actor
     public int State { get; set; }
 
     [JsonIgnore]
-    public string StatePrintable => AppText.Get(TextKeys.ActorState(State), $"??? ({State})");
+    public string StatePrintable => StateText(State);
 
     public Dictionary<string, float>? Stats { get; set; }
     public int TypeId { get; set; }
@@ -29,7 +30,12 @@ public sealed class Actor
     public string ImageUrl =>
         ActorType?.Image is { } image
             ? $"images/actors/{image}"
-            : ActorType?.IconPath ?? "images/icons/question-mark.svg";
+            : ActorType?.IconPath ?? BasePoi.DefaultIcon;
 
     public string PrintableTitle => $"{ActorType?.Name ?? "???"} · {UniqueId}";
+
+    public static string StateText(int state)
+    {
+        return AppText.Get(TextKeys.ActorState(state), $"??? ({state})");
+    }
 }

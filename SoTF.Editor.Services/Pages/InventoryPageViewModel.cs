@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using Newtonsoft.Json.Linq;
 using NLog;
 using SoTF.Editor.Data.Enums;
@@ -56,7 +56,6 @@ public sealed class InventoryPageViewModel
                 .Where(item => item.IsInventoryItem)
                 .Select(item => item.Type)
                 .Distinct()
-                .Order()
                 .Select(type => new Category(type)),
         ];
     }
@@ -86,7 +85,9 @@ public sealed class InventoryPageViewModel
                     normalizedFilter,
                     StringComparison.OrdinalIgnoreCase
                 )
-                || item.TypeRendered.Contains(normalizedFilter, StringComparison.OrdinalIgnoreCase)
+                || Formatter
+                    .Normalize(item.TypeRendered)
+                    .Contains(normalizedFilter, StringComparison.OrdinalIgnoreCase)
                 || item.Id.ToString().Contains(normalizedFilter)
             )
             .OrderBy(item => item.Name);
@@ -152,7 +153,7 @@ public sealed class InventoryPageViewModel
         {
             _inventory.AddRange(
                 playerInventory.ItemInstanceManagerData.ItemBlocks.Select(
-                    itemBlock => new InventoryItem(itemBlock, ItemHolding(itemBlock))
+                    itemBlock => new InventoryItem(itemBlock, _itemList.GetItem(itemBlock.ItemId))
                 )
             );
 
@@ -182,47 +183,33 @@ public sealed class InventoryPageViewModel
         }
     }
 
-    private Item? ItemHolding(ItemBlockModel itemBlock)
-    {
-        var item = _itemList.GetItem(itemBlock.ItemId);
-        if (item?.StorageMax is not { } storageMax || storageMax.Inventory >= itemBlock.TotalCount)
-        {
-            return item;
-        }
-
-        s_logger.Info(
-            $"Found Item {item.Id} Count {itemBlock.TotalCount} Above Its Max {storageMax.Inventory}"
-        );
-        return item with { StorageMax = storageMax with { Inventory = itemBlock.TotalCount } };
-    }
-
-    public bool Update(Savegame savegame)
+    public void Update(Savegame savegame)
     {
         if (
             savegame.SavegameStore.LoadJsonRaw(SavegameStore.FileType.PlayerInventorySaveData)
             is not { } saveDataWrapper
         )
         {
-            return false;
+            return;
         }
 
-        var hasChanges =
+        if (
             saveDataWrapper.GetJsonBasedToken(Constants.JsonKeys.PlayerInventory)
                 is { } playerInventory
-            && PlayerInventoryModel.Merge(playerInventory, _inventory);
-        if (hasChanges)
+            && PlayerInventoryModel.Merge(playerInventory, _inventory)
+        )
         {
             saveDataWrapper.MarkAsModified(Constants.JsonKeys.PlayerInventory);
         }
 
-        return UpdateBlueprintPages(savegame.SavegameStore) | hasChanges;
+        UpdateBlueprintPages(savegame.SavegameStore);
     }
 
-    private bool UpdateBlueprintPages(SavegameStore savegameStore)
+    private void UpdateBlueprintPages(SavegameStore savegameStore)
     {
         if (PlayerEntries.Of(savegameStore) is not (var saveDataWrapper, var entries))
         {
-            return false;
+            return;
         }
 
         var heldItemIds = _inventory.Select(item => item.Id).ToHashSet();
@@ -247,9 +234,9 @@ public sealed class InventoryPageViewModel
 
             listedItemIds.Add(itemId);
             var isHeld = heldItemIds.Contains(itemId);
-            if ((pageEntry["BoolValue"]?.Value<bool>() ?? false) != isHeld)
+            if ((pageEntry[Constants.SettingValueKeys.BoolValue]?.Value<bool>() ?? false) != isHeld)
             {
-                pageEntry["BoolValue"] = isHeld;
+                pageEntry[Constants.SettingValueKeys.BoolValue] = isHeld;
                 hasChanges = true;
             }
         }
@@ -261,7 +248,11 @@ public sealed class InventoryPageViewModel
         )
         {
             entries.Add(
-                new JObject { { "Name", BlueprintPagePrefix + itemId }, { "BoolValue", true } }
+                new JObject
+                {
+                    { "Name", BlueprintPagePrefix + itemId },
+                    { Constants.SettingValueKeys.BoolValue, true },
+                }
             );
             hasChanges = true;
         }
@@ -270,8 +261,6 @@ public sealed class InventoryPageViewModel
         {
             saveDataWrapper.MarkAsModified(Constants.JsonKeys.PlayerState);
         }
-
-        return hasChanges;
     }
 
     private IEnumerable<InventoryItem> CountableItems =>
@@ -287,7 +276,7 @@ public sealed class InventoryPageViewModel
         return CountableItems.Any(inventoryItem => inventoryItem.TotalCount != inventoryItem.Max);
     }
 
-    public void SetAllEquippedToMin()
+    public void SetAllToMin()
     {
         foreach (var inventoryItem in CountableItems)
         {
@@ -295,7 +284,7 @@ public sealed class InventoryPageViewModel
         }
     }
 
-    public void SetAllEquippedToMax()
+    public void SetAllToMax()
     {
         foreach (var inventoryItem in CountableItems)
         {
@@ -303,7 +292,7 @@ public sealed class InventoryPageViewModel
         }
     }
 
-    public void RemoveAllEquipped()
+    public void RemoveAll()
     {
         foreach (var inventoryItem in CountableItems.ToList())
         {
@@ -353,7 +342,7 @@ public sealed class InventoryPageViewModel
                 writer.Write(ExportText());
             }
         );
-        s_logger.Info($"Exported Inventory To {target}");
+        s_logger.Info($"Exported Inventory Path={target}");
         return target;
     }
 

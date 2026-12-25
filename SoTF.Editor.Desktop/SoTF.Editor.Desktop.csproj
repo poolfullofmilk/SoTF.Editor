@@ -11,9 +11,9 @@
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
         <DebugType>embedded</DebugType>
-        <Description>A Savegame Editor For Sons Of The Forest</Description>
+        <Description>A Savegame Editor for Sons Of The Forest</Description>
         <Copyright>Copyright (c) 2026 poolfullofmilk</Copyright>
-        <Version>4.2.12</Version>
+        <Version>4.2.13</Version>
         <AssemblyTitle>SoTF Editor</AssemblyTitle>
         <Product>SoTF Editor</Product>
         <Company>poolfullofmilk</Company>

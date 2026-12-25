@@ -3,7 +3,7 @@ using MudBlazor;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class Tooltip
+public sealed partial class Tooltip
 {
     [Parameter]
     public string? Text { get; set; }

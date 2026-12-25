@@ -6,7 +6,7 @@ using SoTF.Editor.Services.Tools;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class ConsumedItemsDialog
+public sealed partial class ConsumedItemsDialog
 {
     [CascadingParameter]
     public required IMudDialogInstance MudDialog { get; set; }
@@ -36,7 +36,8 @@ public partial class ConsumedItemsDialog
         if (
             await DialogService.ConfirmAsync(
                 AppText.Get("RemoveAll"),
-                AppText.Get("RemoveConsumedItemsText")
+                AppText.Get("RemoveConsumedItemsText"),
+                true
             )
         )
         {
@@ -59,6 +60,6 @@ public partial class ConsumedItemsDialog
     private void Close()
     {
         Snackbar.Add(AppText.Get("ChangesAdded"), Severity.Info);
-        MudDialog.Close(DialogResult.Ok(true));
+        MudDialog.Close();
     }
 }

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Common;
 
-public partial class MaxButton
+public sealed partial class MaxButton
 {
     [Parameter]
     public int Max { get; set; }
@@ -12,7 +12,4 @@ public partial class MaxButton
 
     [Parameter]
     public EventCallback OnClick { get; set; }
-
-    [Parameter]
-    public string? Class { get; set; }
 }

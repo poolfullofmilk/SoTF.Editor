@@ -13,8 +13,8 @@
                      Disabled="@(!IsSpawnedCopy)">
                 <MudIconButton Icon="@Icons.Material.Rounded.Delete"
                                aria-label="@AppText.Get("RemoveCopy")"
-                               Color="Color.Error"
                                Size="Size.Small"
+                               Class="danger-hover"
                                Disabled="@(!IsSpawnedCopy)"
                                OnClick="RemoveCopyAsync" />
             </Tooltip>
@@ -44,9 +44,7 @@
                                                    Value="Follower"
                                                    ValueChanged="FollowerPage.Select"
                                                    ToStringFunc="CopyLabel"
-                                                   Variant="Variant.Outlined"
-                                                   Margin="Margin.Dense"
-                                                   Dense>
+                                                   Margin="Margin.Dense">
                                         @foreach (var copy in Copies)
                                         {
                                             <MudSelectItem Value="copy">@CopyLabel(copy)</MudSelectItem>
@@ -56,11 +54,12 @@
                             }
                             <MudText Typo="Typo.body2"
                                      Class="mud-text-secondary selectable-text">
-                                @($"{AppText.Get("UniqueId")}: {Follower.UniqueId?.ToString() ?? "-"}")
+                                @AppText.Format("LabelValue", AppText.Get("UniqueId"), Follower.UniqueId?.ToString() ?? "-")
                             </MudText>
                             <MudText Typo="Typo.body2"
                                      Class="mud-text-secondary selectable-text">
-                                @($"{AppText.Get("Position")}: {Follower.Pos.PrintableShort} · {AppText.Get("Area")}: {Follower.Pos.Area.Name}")
+                                @AppText.Format("LabelValue", AppText.Get("Position"), Follower.Pos.PrintableShort)
+                                · @AppText.Format("LabelValue", AppText.Get("Area"), Follower.Pos.Area.Name)
                                 <ChangedDot When="@FollowerPage.IsChanged(Follower, nameof(FollowerState.Pos))" />
                             </MudText>
                         </MudStack>
@@ -137,10 +136,9 @@
                         <ChangedBadge When="@FollowerPage.IsChanged(Follower, nameof(FollowerState.Outfit))"
                                       Class="d-block">
                             <RoundedSelect T="Outfit"
-                                           Variant="Variant.Outlined"
                                            @bind-Value="Follower.Outfit"
                                            ToStringFunc="outfit => outfit?.Name ?? string.Empty"
-                                           Dense
+                                           Placeholder="@AppText.Get("Unknown")"
                                            Margin="Margin.Dense">
                                 @foreach (var outfit in Follower.Outfits.OrderBy(outfit => outfit.Name))
                                 {
@@ -155,11 +153,7 @@
                         <MudText Typo="Typo.subtitle2">
                             @AppText.Get("Equipment")
                         </MudText>
-                        <RoundedChipSet T="string"
-                                        SelectionMode="SelectionMode.MultiSelection"
-                                        CheckMark
-                                        Variant="Variant.Text"
-                                        SelectedColor="Color.Info">
+                        <RoundedChipSet T="string">
                             @foreach (var equippableItem in Follower.Inventory.OrderBy(item => item.Name))
                             {
                                 <MudChip T="string"

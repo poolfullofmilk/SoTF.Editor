@@ -10,21 +10,18 @@
             @Poi.Title
         </MudText>
         <MudSpacer />
-        <MudIconButton Icon="@Icons.Material.Rounded.Close"
-                       aria-label="@AppText.Get("Close")"
-                       Size="Size.Small"
-                       OnClick="CloseAsync" />
+        <Tooltip Text="@AppText.Get("Close")"
+                 RootClass="d-flex">
+            <MudIconButton Icon="@Icons.Material.Rounded.Close"
+                           aria-label="@AppText.Get("Close")"
+                           Size="Size.Small"
+                           OnClick="CloseAsync" />
+        </Tooltip>
     </MudStack>
 
     @if (Poi is LocationPoi { HeightIsFarGuess: true, HeightSourceMetres: { } metres })
     {
-        <MudAlert Severity="Severity.Warning"
-                  Icon="@Icons.Material.Rounded.Warning"
-                  Dense
-                  Elevation="4"
-                  Class="rounded-panel mud-warning-text">
-            @AppText.Format("HeightFromFar", Formatter.FormatDistance(metres))
-        </MudAlert>
+        <WarningAlert Text="@AppText.Format("HeightFromFar", Formatter.FormatDistance(metres))" />
     }
     else if (!string.IsNullOrEmpty(Poi.Description))
     {
@@ -55,11 +52,13 @@
                             </MudText>
                             @if (detail.Copies)
                             {
-                                <MudIconButton Icon="@Icons.Material.Rounded.ContentCopy"
-                                               aria-label="@AppText.Get("CopyCoordinates")"
-                                               title="@AppText.Get("CopyCoordinates")"
-                                               Size="Size.Small"
-                                               OnClick="CopyCoordinatesAsync" />
+                                <Tooltip Text="@AppText.Get("CopyCoordinates")"
+                                         RootClass="d-flex">
+                                    <MudIconButton Icon="@Icons.Material.Rounded.ContentCopy"
+                                                   aria-label="@AppText.Get("CopyCoordinates")"
+                                                   Size="Size.Small"
+                                                   OnClick="CopyCoordinatesAsync" />
+                                </Tooltip>
                             }
                         </MudStack>
                     </td>
@@ -77,8 +76,8 @@
                 <MudStack Row
                           AlignItems="AlignItems.Center"
                           Spacing="2">
-                    <MudIcon Icon="@(wrapper.HasItem ? Icons.Material.Rounded.CheckCircle : Icons.Material.Rounded.Cancel)"
-                             Color="@(wrapper.HasItem ? Color.Success : Color.Error)"
+                    <MudIcon Icon="@(wrapper.HasItem ? Icons.Material.Rounded.CheckCircle : Icons.Material.Rounded.RadioButtonUnchecked)"
+                             Color="@(wrapper.HasItem ? Color.Success : Color.Default)"
                              Size="Size.Small" />
                     <ItemLabel Name="@wrapper.Item.Name"
                                ImageUrl="@wrapper.Item.ImageUrl" />
@@ -98,11 +97,11 @@
         </MudButton>
     }
 
-    @if (Poi is StructurePoi structurePoi && !IsClientSave)
+    @if (Poi is StructurePoi structurePoi && !MainViewModel.IsClientSave)
     {
         <MudButton Variant="Variant.Text"
                    Size="Size.Small"
-                   StartIcon="@Icons.Material.Rounded.OpenInNew"
+                   StartIcon="@Icons.Material.Rounded.ArrowForward"
                    Class="align-self-center"
                    OnClick="() => ShowStructure(structurePoi)">
             @AppText.Format("ShowIn", AppText.Get(StorageAt(structurePoi) is null ? "Structures" : "Storage"))
@@ -112,15 +111,15 @@
     @if (Poi is ActorPoi actorPoi)
     {
         <DetailsSection Title="@AppText.Get("Actor")"
-                        HostOnly="IsClientSave">
+                        HostOnly="MainViewModel.IsClientSave">
             <Tooltip Text="@AppText.Get("AlreadyThere")"
-                     Disabled="@(IsClientSave || !IsWithPlayer(actorPoi))"
+                     Disabled="@(MainViewModel.IsClientSave || !IsWithPlayer(actorPoi))"
                      RootClass="d-flex">
                 <MudButton Variant="Variant.Filled"
                            Color="Color.Info"
                            Size="Size.Small"
                            StartIcon="@Icons.Material.Rounded.NearMe"
-                           Disabled="@(IsClientSave || IsWithPlayer(actorPoi))"
+                           Disabled="@(MainViewModel.IsClientSave || IsWithPlayer(actorPoi))"
                            OnClick="() => BringToPlayerAsync(actorPoi)">
                     @AppText.Get("BringToPlayer")
                 </MudButton>
@@ -128,7 +127,7 @@
             <MudButton Variant="Variant.Text"
                        Size="Size.Small"
                        StartIcon="@Icons.Material.Rounded.Edit"
-                       Disabled="IsClientSave"
+                       Disabled="MainViewModel.IsClientSave"
                        OnClick="() => EditActorAsync(actorPoi)">
                 @AppText.Get("Edit")
             </MudButton>
@@ -136,8 +135,8 @@
             {
                 <MudButton Variant="Variant.Text"
                            Size="Size.Small"
-                           StartIcon="@Icons.Material.Rounded.OpenInNew"
-                           Disabled="IsClientSave"
+                           StartIcon="@Icons.Material.Rounded.ArrowForward"
+                           Disabled="MainViewModel.IsClientSave"
                            OnClick="() => ShowFollower(actorPoi)">
                     @AppText.Format("ShowIn", AppText.Get("Followers"))
                 </MudButton>
@@ -148,14 +147,14 @@
     @if (Poi is ZipPointPoi or LocationPoi)
     {
         <DetailsSection Title="@AppText.Get("Zipline")"
-                        HostOnly="IsClientSave">
+                        HostOnly="MainViewModel.IsClientSave">
             @if (Poi is ZipPointPoi)
             {
                 <MudButton Variant="@PickVariant(false)"
                            Color="@PickColor(false)"
                            Size="Size.Small"
                            StartIcon="@Icons.Material.Rounded.OpenWith"
-                           Disabled="IsClientSave"
+                           Disabled="MainViewModel.IsClientSave"
                            OnClick="() => TogglePickAsync(false)">
                     @AppText.Get("MoveAnchor")
                 </MudButton>
@@ -164,7 +163,7 @@
                        Color="@PickColor(true)"
                        Size="Size.Small"
                        StartIcon="@Icons.Material.Rounded.Timeline"
-                       Disabled="IsClientSave"
+                       Disabled="MainViewModel.IsClientSave"
                        OnClick="() => TogglePickAsync(true)">
                 @AppText.Get("NewZiplineFromHere")
             </MudButton>
@@ -174,7 +173,7 @@
                            Color="Color.Error"
                            Size="Size.Small"
                            StartIcon="@Icons.Material.Rounded.Delete"
-                           Disabled="IsClientSave"
+                           Disabled="MainViewModel.IsClientSave"
                            OnClick="() => RemoveZiplineAsync(zipPointPoi.Parent)">
                     @AppText.Get("RemoveZipline")
                 </MudButton>
@@ -208,7 +207,7 @@
                 </MudButton>
             </Tooltip>
         }
-        @if (!IsClientSave)
+        @if (!MainViewModel.IsClientSave)
         {
             <Tooltip Text="@AppText.Get("AlreadyThere")"
                      Disabled="@(!IsThere(Constants.Actors.KelvinTypeId))"

@@ -93,15 +93,17 @@ window.sotfShell = {
     isInUse: () =>
         document.querySelector(".mud-dialog, .mud-popover-open:not(.mud-tooltip)") !== null ||
         document.activeElement?.matches("input:not([type=checkbox], [type=radio]), textarea") === true,
-    setLanguage: (culture) => {
+    setLanguage: (culture, errorText, reloadText) => {
         document.documentElement.lang = culture;
+        document.querySelector("#blazor-error-ui span").textContent = errorText;
+        document.querySelector("#blazor-error-ui .reload").textContent = reloadText;
     },
 };
 
 document.addEventListener("dragover", (event) => event.preventDefault());
 document.addEventListener("drop", (event) => {
     event.preventDefault();
-    if (event.dataTransfer?.files.length && window.chrome?.webview) {
+    if (event.dataTransfer?.files.length && window.chrome?.webview && !document.querySelector(".mud-dialog")) {
         window.chrome.webview.postMessageWithAdditionalObjects("SavegameDropped", event.dataTransfer.files);
     }
 });

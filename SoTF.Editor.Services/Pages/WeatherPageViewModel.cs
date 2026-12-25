@@ -57,11 +57,7 @@ public sealed class WeatherPageViewModel
         }
 
         Settings.Add(
-            new GenericSetting(
-                "_startingDayOffset",
-                GenericSetting.DataType.Decimal,
-                "_startingDayOffset"
-            )
+            new GenericSetting("_startingDayOffset", GenericSetting.DataType.Decimal)
             {
                 DecimalValue = weatherSystem["_startingDayOffset"]?.Value<double>() ?? 0,
                 MaxInt = 1000,
@@ -92,7 +88,7 @@ public sealed class WeatherPageViewModel
 
     private static GenericSetting BoolSetting(string name, JToken weatherSystem)
     {
-        return new GenericSetting(name, GenericSetting.DataType.Boolean, name)
+        return new GenericSetting(name, GenericSetting.DataType.Boolean)
         {
             BoolValue = weatherSystem[name]?.Value<bool>() ?? false,
         };
@@ -104,7 +100,7 @@ public sealed class WeatherPageViewModel
         (int Value, string LabelKey)[] options
     )
     {
-        var setting = new GenericSetting(name, GenericSetting.DataType.Enum, name)
+        var setting = new GenericSetting(name, GenericSetting.DataType.Enum)
         {
             SelectedItem = weatherSystem[name]?.Value<int>() ?? 0,
         };
@@ -116,7 +112,7 @@ public sealed class WeatherPageViewModel
         return setting;
     }
 
-    public bool Update(Savegame savegame)
+    public void Update(Savegame savegame)
     {
         var saveDataWrapper = savegame.SavegameStore.LoadJsonRaw(
             SavegameStore.FileType.WeatherSystemSaveData
@@ -126,7 +122,7 @@ public sealed class WeatherPageViewModel
             is not { } weatherSystem
         )
         {
-            return false;
+            return;
         }
 
         var hasChanges = false;
@@ -139,7 +135,5 @@ public sealed class WeatherPageViewModel
         {
             saveDataWrapper.MarkAsModified(Constants.JsonKeys.WeatherSystem);
         }
-
-        return hasChanges;
     }
 }

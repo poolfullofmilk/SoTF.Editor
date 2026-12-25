@@ -1,4 +1,4 @@
-﻿using SoTF.Editor.Data.Resources;
+using SoTF.Editor.Data.Resources;
 
 namespace SoTF.Editor.Data.Models.SaveData.Storage.Module;
 

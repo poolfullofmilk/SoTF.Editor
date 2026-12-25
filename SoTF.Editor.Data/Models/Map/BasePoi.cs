@@ -1,4 +1,4 @@
-﻿using SoTF.Editor.Data.Helpers;
+using SoTF.Editor.Data.Helpers;
 
 namespace SoTF.Editor.Data.Models.Map;
 
@@ -17,7 +17,9 @@ public abstract class BasePoi : IPoi
         _position = position;
     }
 
-    protected const string DefaultIcon = "images/icons/question-mark.svg";
+    private const string IconFolder = "images/icons/";
+
+    public const string DefaultIcon = IconFolder + "question-mark.svg";
 
     public float X { get; private set; }
 
@@ -104,9 +106,9 @@ public abstract class BasePoi : IPoi
             && !(NormalizedLowercaseDescription?.Contains(normalizedLowercaseFullText) ?? false);
     }
 
-    protected static string BaseIcon(string icon)
+    public static string BaseIcon(string icon)
     {
-        return $"images/icons/{icon}";
+        return IconFolder + icon;
     }
 }
 

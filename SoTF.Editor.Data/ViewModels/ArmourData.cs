@@ -1,4 +1,4 @@
-﻿using SoTF.Editor.Data.Models;
+using SoTF.Editor.Data.Models;
 using SoTF.Editor.Data.Models.SaveData.Armour;
 using SoTF.Editor.Data.Resources;
 
@@ -6,6 +6,8 @@ namespace SoTF.Editor.Data.ViewModels;
 
 public sealed class ArmourData(ArmourPieceModel armourPieceModel, Item? item)
 {
+    private static readonly DefaultMinMax s_unknownDurability = new();
+
     public ArmourPieceModel ArmourPiece { get; } = armourPieceModel;
 
     public Item? Item { get; private set; } = item;
@@ -16,9 +18,13 @@ public sealed class ArmourData(ArmourPieceModel armourPieceModel, Item? item)
 
     public int Slot => ArmourPiece.Slot;
 
-    public int MinDurability => Item?.Durability?.Min ?? 1;
-    public int MaxDurability => Item?.Durability?.Max ?? 65535;
-    public int DefaultDurability => Item?.Durability?.Default ?? 1;
+    public bool HasKnownDurability => Item?.Durability is not null;
+
+    public int MinDurability => Durability.Min;
+    public int MaxDurability => Durability.Max;
+    public int DefaultDurability => Durability.Default;
+
+    private DefaultMinMax Durability => Item?.Durability ?? s_unknownDurability;
 
     public void ChangeType(Item? type)
     {

@@ -25,7 +25,7 @@
                             <MudButton Variant="Variant.Filled"
                                        Color="@(mood.IsExactly(influence) ? Color.Info : Color.Default)"
                                        Size="Size.Small"
-                                       OnClick="() => Change(() => mood.ApplyTo(influence))">
+                                       OnClick="() => ChangeAsync(() => mood.ApplyTo(influence))">
                                 @AppText.Get(mood.LabelKey)
                             </MudButton>
                         }
@@ -34,26 +34,27 @@
                     {
                         <MudIconButton Icon="@Icons.Material.Rounded.Delete"
                                        aria-label="@AppText.Get("Remove")"
+                                       title="@AppText.Get("Remove")"
                                        Size="Size.Small"
                                        Class="danger-hover"
-                                       OnClick="() => Remove(influence)" />
+                                       OnClick="() => RemoveAsync(influence)" />
                     }
                 </MudStack>
                 <StatSlider Label="@AppText.Get("Sentiment")"
                             Info="@AppText.Get("SentimentInfo")"
                             Changed="@IsChanged(influence, nameof(influence.Sentiment))"
                             Value="influence.Sentiment"
-                            ValueChanged="value => Change(() => influence.Sentiment = value)"
+                            ValueChanged="value => ChangeAsync(() => influence.Sentiment = value)"
                             Min="-100" />
                 <StatSlider Label="@AppText.Get("Anger")"
                             Changed="@IsChanged(influence, nameof(influence.Anger))"
                             Value="influence.Anger"
-                            ValueChanged="value => Change(() => influence.Anger = value)"
+                            ValueChanged="value => ChangeAsync(() => influence.Anger = value)"
                             Min="-100" />
                 <StatSlider Label="@AppText.Get("Fear")"
                             Changed="@IsChanged(influence, nameof(influence.Fear))"
                             Value="influence.Fear"
-                            ValueChanged="value => Change(() => influence.Fear = value)"
+                            ValueChanged="value => ChangeAsync(() => influence.Fear = value)"
                             Min="-100" />
             </MudStack>
         </MudPaper>
@@ -69,7 +70,7 @@
                 <MudButton Variant="Variant.Text"
                            Size="Size.Small"
                            StartIcon="@Icons.Material.Rounded.Add"
-                           OnClick="() => Add(type)">
+                           OnClick="() => AddAsync(type)">
                     @TypeName(type)
                 </MudButton>
             }

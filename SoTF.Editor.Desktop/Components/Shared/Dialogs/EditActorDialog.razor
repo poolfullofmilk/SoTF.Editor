@@ -1,15 +1,11 @@
 <MudDialog Class="dialog-page">
 
-    <TitleContent>
-        <MudText Typo="Typo.h6">@_viewModel.Actor.PrintableTitle</MudText>
-    </TitleContent>
     <DialogContent>
         <MudGrid>
 
             <MudItem xs="12"
                      md="6">
                 <MudStack Spacing="4">
-
                     <MudPaper Elevation="0"
                               Class="inset rounded-panel pa-4">
                         <MudStack Row
@@ -65,7 +61,7 @@
                                         {
                                             <MudElement HtmlTag="span"
                                                         Class="mud-text-secondary ml-2">
-                                                @CountFor(selection.Value)
+                                                @CountFor(selection.Value).ToString("N0")
                                             </MudElement>
                                         }
                                     </MudButton>
@@ -80,16 +76,12 @@
                                     {
                                         <RoundedCheckBox T="bool"
                                                          @bind-Value="_viewModel.OnlyInSameAreaAsActor"
-                                                         Color="Color.Info"
-                                                         Dense
                                                          Label="@AppText.Get("OnlySameArea")" />
                                     }
                                     @if (ShowsSkipFollowers)
                                     {
                                         <RoundedCheckBox T="bool"
                                                          @bind-Value="_viewModel.SkipFollowers"
-                                                         Color="Color.Info"
-                                                         Dense
                                                          Label="@AppText.Get("SkipFollowers")" />
                                     }
                                 </MudStack>
@@ -122,6 +114,13 @@
                                     @AppText.Get("TeleportManyWarning")
                                 </MudText>
                             }
+                            @if (IsAreaUnknown)
+                            {
+                                <MudText Typo="Typo.caption"
+                                         Color="Color.Warning">
+                                    @AppText.Get("UnknownArea")
+                                </MudText>
+                            }
                             @if (NeedsCave)
                             {
                                 <MudText Typo="Typo.body2"
@@ -144,14 +143,12 @@
                             }
                         </MudStack>
                     </MudPaper>
-
                 </MudStack>
             </MudItem>
 
             <MudItem xs="12"
                      md="6">
                 <MudStack Spacing="4">
-
                     <MudPaper Elevation="0"
                               Class="inset rounded-panel pa-4">
                         <MudStack Spacing="3">
@@ -177,12 +174,10 @@
                             @if (!_viewModel.IsFollower)
                             {
                                 <RoundedSelect T="ActorType"
-                                               Variant="Variant.Outlined"
                                                @bind-Value="_viewModel.ModifyOptions.ReplaceType"
-                                               Label="@AppText.Get("ReplaceType")"
+                                               Label="@AppText.Get("ChangeType")"
                                                ToStringFunc="type => type?.Name"
-                                               Clearable
-                                               Dense>
+                                               Clearable>
                                     @foreach (var actorType in _viewModel.AllActorTypes)
                                     {
                                         <MudSelectItem Value="actorType">@actorType.Name</MudSelectItem>
@@ -216,7 +211,6 @@
                                           CanRemove
                                           OnChanged="() => _viewModel.ModifyOptions.UpdateInfluences = true" />
                     </MudStack>
-
                 </MudStack>
             </MudItem>
 
@@ -236,7 +230,7 @@
         <MudSpacer />
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
-                   Disabled="@(MatchCount == 0 || !_viewModel.ModifyOptions.HasChanges || MissesCave)"
+                   Disabled="@(MatchCount == 0 || !_viewModel.ModifyOptions.HasChanges || MissesCave || IsAreaUnknown)"
                    OnClick="Apply">
             @CountLabel("Apply")
         </MudButton>

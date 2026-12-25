@@ -1,7 +1,6 @@
-﻿using Newtonsoft.Json;
-using SoTF.Editor.Data.Models.SaveData.Storage.Module;
+using Newtonsoft.Json;
 
-namespace SoTF.Editor.Data.Models.Storage;
+namespace SoTF.Editor.Data.Models.SaveData.Storage.Module;
 
 public sealed record SourceActorStorageModule(
     [property: JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]

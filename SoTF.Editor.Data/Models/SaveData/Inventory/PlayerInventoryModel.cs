@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Linq;
 using SoTF.Editor.Data.Models.SaveData.Storage.Module;
 using SoTF.Editor.Data.ViewModels;
 
@@ -177,7 +177,10 @@ public sealed record PlayerInventoryModel
         Item item
     )
     {
-        if (previousTotalCount == selectedItem.TotalCount || item.FoodSpoilModuleDefinition == null)
+        if (
+            previousTotalCount == selectedItem.TotalCount
+            || item.FoodSpoilModuleDefinition is not { } foodSpoilModule
+        )
         {
             return;
         }
@@ -194,12 +197,7 @@ public sealed record PlayerInventoryModel
         }
         else
         {
-            var modules = new List<BaseStorageModule>();
-            if (item.FoodSpoilModuleDefinition is { } foodSpoilModule)
-            {
-                modules.Add(foodSpoilModule.BuildNewModuleWithDefaults());
-            }
-
+            List<BaseStorageModule> modules = [foodSpoilModule.BuildNewModuleWithDefaults()];
             if (item.SourceActorModuleDefinition is { } sourceActorModuleDefinition)
             {
                 modules.Add(sourceActorModuleDefinition.BuildNewModuleWithDefaults());

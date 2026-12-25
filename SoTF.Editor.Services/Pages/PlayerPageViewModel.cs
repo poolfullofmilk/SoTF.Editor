@@ -227,16 +227,17 @@ public sealed class PlayerPageViewModel
         }
     }
 
-    public bool Update(Savegame? savegame)
+    public void Update(Savegame? savegame)
     {
-        return UpdatePlayerState(savegame) | UpdateClothes(savegame);
+        UpdatePlayerState(savegame);
+        UpdateClothes(savegame);
     }
 
-    private bool UpdateClothes(Savegame? savegame)
+    private void UpdateClothes(Savegame? savegame)
     {
         if (ClothingOf(savegame) is not { } clothing)
         {
-            return false;
+            return;
         }
 
         var outfitToken = clothing.FirstOrDefault(token => OutfitOf(token.Value<int>()) != null);
@@ -245,7 +246,7 @@ public sealed class PlayerPageViewModel
         var selectedIsDefault = selectedId is null or Constants.Items.DefaultPlayerClothItemId;
         if (wornId == selectedId || (wornId == null && selectedIsDefault))
         {
-            return false;
+            return;
         }
 
         if (selectedIsDefault)
@@ -264,7 +265,6 @@ public sealed class PlayerPageViewModel
         savegame!
             .SavegameStore.LoadJsonRaw(SavegameStore.FileType.PlayerClothingSystemSaveData)!
             .MarkAsModified(Constants.JsonKeys.PlayerClothingSystem);
-        return true;
     }
 
     private bool AddMissingEntries(JArray entries)
@@ -326,11 +326,11 @@ public sealed class PlayerPageViewModel
         return added;
     }
 
-    private bool UpdatePlayerState(Savegame? savegame)
+    private void UpdatePlayerState(Savegame? savegame)
     {
         if (EntriesOf(savegame) is not { } entries)
         {
-            return false;
+            return;
         }
 
         var currentHealthChanged = entries.Any(entry =>
@@ -366,14 +366,14 @@ public sealed class PlayerPageViewModel
                 case TargetHealthEntry when currentHealthChanged:
                     hasChanges |= JsonModifier.SetFloat(
                         entry,
-                        Constants.SettingValueKeys.FloatValue,
+                        FloatValue,
                         PlayerState.CurrentHealth
                     );
                     break;
                 case { } name when s_floatEntries.TryGetValue(name, out var property):
                     hasChanges |= JsonModifier.SetFloat(
                         entry,
-                        Constants.SettingValueKeys.FloatValue,
+                        FloatValue,
                         (float)property.GetValue(PlayerState)!
                     );
                     break;
@@ -390,7 +390,7 @@ public sealed class PlayerPageViewModel
             && raftId != Guid.Empty.ToString()
         )
         {
-            raftEntry["StringValue"] = Guid.Empty.ToString();
+            raftEntry[StringValue] = Guid.Empty.ToString();
         }
 
         if (hasChanges)
@@ -399,7 +399,5 @@ public sealed class PlayerPageViewModel
                 .SavegameStore.LoadJsonRaw(SavegameStore.FileType.PlayerStateSaveData)!
                 .MarkAsModified(Constants.JsonKeys.PlayerState);
         }
-
-        return hasChanges;
     }
 }

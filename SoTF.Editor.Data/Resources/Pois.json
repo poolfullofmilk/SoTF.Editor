@@ -312,7 +312,7 @@
       {
         "id": 592,
         "title": "Laptop no.3",
-        "description": "Bunker A (Maintenance) Location",
+        "description": "Maintenance A Location",
         "x": -424,
         "y": 703,
         "isUnderground": true,
@@ -346,7 +346,7 @@
       {
         "id": 590,
         "title": "Laptop no.5",
-        "description": "Bunker D (Entertainment) Location",
+        "description": "Entertainment Bunker Location",
         "x": -1179,
         "y": 27,
         "isUnderground": true,
@@ -363,7 +363,7 @@
       {
         "id": 591,
         "title": "Laptop no.6",
-        "description": "Bunker B Location",
+        "description": "Maintenance B Location",
         "x": -1127,
         "y": -1046,
         "isUnderground": true,

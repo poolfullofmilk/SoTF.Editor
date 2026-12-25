@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using SoTF.Editor.Data.Helpers;
 using SoTF.Editor.Data.Models;
-using SoTF.Editor.Data.Resources;
 using SoTF.Editor.Desktop.Components.Shared.Common;
 using SoTF.Editor.Desktop.Theming;
 using SoTF.Editor.Services.Pages;
@@ -10,7 +9,7 @@ using static SoTF.Editor.Services.Pages.GameSetupPageViewModel;
 
 namespace SoTF.Editor.Desktop.Components.Pages;
 
-public partial class Game : EditorPageBase
+public sealed partial class Game : EditorPageBase
 {
     private static readonly ModeCard[] s_modes =
     [
@@ -37,8 +36,8 @@ public partial class Game : EditorPageBase
 
     private static readonly SettingOption[] s_lowNormalHigh =
     [
-        new(SettingValueLOW, "Low"),
-        new(SettingValueNORMAL, "Normal"),
+        new(SettingValueLowUpper, "Low"),
+        new(SettingValueNormalUpper, "Normal"),
         new(SettingValueHigh, "High"),
     ];
 
@@ -93,7 +92,7 @@ public partial class Game : EditorPageBase
                 new(
                     "AnimalSpawnRate",
                     GameSetupKeys.AnimalSpawnRate,
-                    SettingValueNORMAL,
+                    SettingValueNormalUpper,
                     s_lowNormalHigh
                 ),
                 new(
@@ -105,7 +104,7 @@ public partial class Game : EditorPageBase
                 new(
                     "BuildingResistance",
                     GameSetupKeys.BuildingResistance,
-                    SettingValueNORMAL,
+                    SettingValueNormalUpper,
                     s_lowNormalHigh
                 ),
                 new(
@@ -132,19 +131,34 @@ public partial class Game : EditorPageBase
             "Enemies",
             MudBlazor.Icons.Material.Rounded.Warning,
             [
-                new("EnemyHealth", GameSetupKeys.EnemyHealth, SettingValueNORMAL, s_lowNormalHigh),
-                new("EnemyDamage", GameSetupKeys.EnemyDamage, SettingValueNORMAL, s_lowNormalHigh),
-                new("EnemyArmor", GameSetupKeys.EnemyArmour, SettingValueNORMAL, s_lowNormalHigh),
+                new(
+                    "EnemyHealth",
+                    GameSetupKeys.EnemyHealth,
+                    SettingValueNormalUpper,
+                    s_lowNormalHigh
+                ),
+                new(
+                    "EnemyDamage",
+                    GameSetupKeys.EnemyDamage,
+                    SettingValueNormalUpper,
+                    s_lowNormalHigh
+                ),
+                new(
+                    "EnemyArmor",
+                    GameSetupKeys.EnemyArmour,
+                    SettingValueNormalUpper,
+                    s_lowNormalHigh
+                ),
                 new(
                     "EnemyAggression",
                     GameSetupKeys.EnemyAggression,
-                    SettingValueNORMAL,
+                    SettingValueNormalUpper,
                     s_lowNormalHigh
                 ),
                 new(
                     "EnemySearchParties",
                     GameSetupKeys.EnemySearchParties,
-                    SettingValueNORMAL,
+                    SettingValueNormalUpper,
                     s_lowNormalHigh
                 ),
             ],
@@ -168,7 +182,7 @@ public partial class Game : EditorPageBase
         ),
         new(
             "Multiplayer",
-            MudBlazor.Icons.Material.Rounded.Group,
+            MudBlazor.Icons.Material.Rounded.Groups,
             [new("PvpDamage", GameSetupKeys.PvpDamage, SettingValueNormal, s_pvpDamage)],
             [new("MultiplayerCheats", GameSetupKeys.MultiplayerCheats, true)]
         ),
@@ -232,17 +246,11 @@ public partial class Game : EditorPageBase
 
     private bool IsCustom => GameSetup.SelectedMode == CustomGameMode;
 
-    private static string ReadableOf(GenericSetting setting)
-    {
-        var (place, name) = Formatter.ReadableId(setting.Name);
-        return $"{place} · {name}";
-    }
-
     private IEnumerable<GenericSetting> FilteredNamedIntDatas =>
         GameState
             .NamedIntDatas.Where(setting =>
                 Formatter.Matches(setting.Name, _namedIntFilter)
-                || Formatter.Matches(ReadableOf(setting), _namedIntFilter)
+                || Formatter.Matches(Formatter.ReadableName(setting.Name), _namedIntFilter)
             )
             .OrderBy(setting => setting.Name, StringComparer.OrdinalIgnoreCase);
 

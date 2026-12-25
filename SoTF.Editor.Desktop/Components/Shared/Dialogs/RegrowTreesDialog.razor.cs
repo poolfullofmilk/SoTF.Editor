@@ -6,7 +6,7 @@ using SoTF.Editor.Services.Tools;
 
 namespace SoTF.Editor.Desktop.Components.Shared.Dialogs;
 
-public partial class RegrowTreesDialog
+public sealed partial class RegrowTreesDialog
 {
     [CascadingParameter]
     public required IMudDialogInstance MudDialog { get; set; }
@@ -34,6 +34,6 @@ public partial class RegrowTreesDialog
     private void Regrow()
     {
         Snackbar.Add(_viewModel.Save(), Severity.Info);
-        MudDialog.Close(DialogResult.Ok(true));
+        MudDialog.Close();
     }
 }

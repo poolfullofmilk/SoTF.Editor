@@ -2,14 +2,14 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using MudBlazor;
 using SoTF.Editor.Data.Helpers;
-using SoTF.Editor.Data.Models;
+using SoTF.Editor.Data.Models.Map;
 using SoTF.Editor.Data.Models.Storage;
 using SoTF.Editor.Desktop.Components.Shared.Common;
 using SoTF.Editor.Services.Pages;
 
 namespace SoTF.Editor.Desktop.Components.Pages;
 
-public partial class Storage : EditorPageBase
+public sealed partial class Storage : EditorPageBase
 {
     [Inject]
     public required StoragePageViewModel StoragePage { get; set; }
@@ -77,9 +77,7 @@ public partial class Storage : EditorPageBase
 
     private static string PictureOf(ItemWrapper item)
     {
-        return string.IsNullOrEmpty(item.Item.ImageUrl)
-            ? "images/icons/question-mark.svg"
-            : item.Item.ImageUrl;
+        return string.IsNullOrEmpty(item.Item.ImageUrl) ? BasePoi.DefaultIcon : item.Item.ImageUrl;
     }
 
     private bool HoldsMatch(IStorage storage)
